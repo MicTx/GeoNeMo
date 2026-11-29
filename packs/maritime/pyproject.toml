@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[project]
+name = "geonemo-pack-maritime"
+version = "0.2.0"
+description = "The GeoNeMo Toolkit's maritime pack: the vessel tool family, detectors and Ship features."
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+license-files = [
+    "LICENSE",
+    "NOTICE",
+    "vessel_detection/vendor/allenai_s2/LICENSE",
+    "vessel_detection/vendor/allenai_s2/NOTICE.md",
+]
+authors = [{ name = "GeoNeMo" }]
+dependencies = [
+    "geonemo-server>=0.2.0,<0.3",
+    "geonemo-pack-sentinel>=0.2.0,<0.3",
+    # The part's own third-party imports (P62), beside the toolkit that geonemo-server brings.
+    "affine>=3.0",
+    "fastapi>=0.111",
+    "geonemo-mcp>=0.2.0,<0.3",
+    "httpx>=0.27",
+    "mcp==2.2.0",
+    "numpy>=1.26",
+    "pillow>=10.4",
+    "psycopg[binary]>=3.1",
+    "pydantic>=2.7",
+    "pyproj>=3.6",
+    "pyyaml>=6.0",
+    "rasterio>=1.3",
+    "typer>=0.12",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+# Each folder is its import package; ci/server_packages.py derives this list.
+package-dir = { "geonemo.packs.maritime" = "." }
+packages = [
+    "geonemo.packs.maritime",
+    "geonemo.packs.maritime.api",
+    "geonemo.packs.maritime.client",
+    "geonemo.packs.maritime.gkb",
+    "geonemo.packs.maritime.mcp",
+    "geonemo.packs.maritime.vessel_detection",
+    "geonemo.packs.maritime.vessel_detection.vendor",
+    "geonemo.packs.maritime.vessel_detection.vendor.allenai_s2",
+]
+
+# The Ship v4 extensions' metadata budget in the toolkit client (geonemo.client._models),
+# from the pack's client area (#99).
+[project.entry-points."geonemo.client.gkb_extensions"]
+ship = "geonemo.packs.maritime.client.ship:GKB_EXTENSIONS"
+
+[tool.setuptools.package-data]
+# The GKB extension schemas and their manifest, which the part registers (P68).
+"geonemo.packs.maritime" = ["schemas/manifest.yaml", "schemas/*.schema.json"]
+"geonemo.packs.maritime.vessel_detection.vendor.allenai_s2" = ["config.yaml", "LICENSE", "NOTICE.md"]
+
+[tool.uv.sources]
+geonemo-mcp = { workspace = true }
+geonemo-server = { workspace = true }
+geonemo-pack-sentinel = { workspace = true }

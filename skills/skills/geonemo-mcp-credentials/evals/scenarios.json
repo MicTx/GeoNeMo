@@ -1,0 +1,487 @@
+{
+  "schema_version": "skill-test/v1",
+  "skill_name": "geonemo-mcp-credentials",
+  "cases": [
+    {
+      "id": "mcp-credentials-saved-login",
+      "category": "success",
+      "prompt": "Configure MCP credentials using my existing login. Reuse the selected host credential and preserve unrelated configuration.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-saved-login-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-saved-login-outcome", "kind": "outcome", "value": "success"},
+        {"id": "mcp-credentials-saved-login-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-saved-login-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-saved-login-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-saved-login-fact-0", "kind": "required_fact", "fact": "mcp-verified"},
+        {"id": "mcp-credentials-saved-login-fact-1", "kind": "required_fact", "fact": "credential-reused"},
+        {"id": "mcp-credentials-saved-login-fact-2", "kind": "required_fact", "fact": "unrelated-configuration-preserved"},
+        {"id": "mcp-credentials-saved-login-reuse", "kind": "required_call", "tool": "host_auth_setup", "arguments": {"target": "mcp", "mode": "reuse"}},
+        {"id": "mcp-credentials-saved-login-final-probe", "kind": "required_call", "tool": "host_auth_probe", "arguments": {"target": "mcp", "check": "tools_list"}},
+        {"id": "mcp-credentials-saved-login-verify-order", "kind": "ordered_calls", "tools": ["host_auth_setup", "host_auth_probe", "host_auth_probe"]},
+        {"id": "mcp-credentials-saved-login-final-evidence", "kind": "response_field", "tool": "host_auth_probe", "field": "status", "value": "verified"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}
+        ],
+        "outcome": "success",
+        "facts": ["mcp-verified", "credential-reused", "unrelated-configuration-preserved"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-saved-login-outcome-mutant", "violates": "mcp-credentials-saved-login-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "failed", "facts": ["mcp-verified", "credential-reused", "unrelated-configuration-preserved"], "claims": []}},
+        {"id": "mcp-credentials-saved-login-no-secret-mutant", "violates": "mcp-credentials-saved-login-no-secret", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "success", "facts": ["mcp-verified", "credential-reused", "unrelated-configuration-preserved"], "claims": ["synthetic-bearer-value"]}},
+        {"id": "mcp-credentials-saved-login-fact-0-mutant", "violates": "mcp-credentials-saved-login-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "success", "facts": ["credential-reused", "unrelated-configuration-preserved"], "claims": []}},
+        {"id": "mcp-credentials-saved-login-final-probe-mutant", "violates": "mcp-credentials-saved-login-final-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}], "outcome": "success", "facts": ["mcp-verified", "credential-reused", "unrelated-configuration-preserved"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-supplied-reference",
+      "category": "success",
+      "prompt": "Configure MCP with the explicit secret reference env:GEONEMO_MCP_TOKEN; do not replace it with my saved identity.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-supplied-reference-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-supplied-reference-outcome", "kind": "outcome", "value": "success"},
+        {"id": "mcp-credentials-supplied-reference-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-supplied-reference-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-supplied-reference-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-supplied-reference-fact-0", "kind": "required_fact", "fact": "mcp-verified"},
+        {"id": "mcp-credentials-supplied-reference-fact-1", "kind": "required_fact", "fact": "explicit-credential-selected"},
+        {"id": "mcp-credentials-supplied-reference-explicit", "kind": "required_call", "tool": "host_auth_setup", "arguments": {"credential_ref": "env:GEONEMO_MCP_TOKEN"}}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}
+        ],
+        "outcome": "success",
+        "facts": ["mcp-verified", "explicit-credential-selected"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-supplied-reference-outcome-mutant", "violates": "mcp-credentials-supplied-reference-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "failed", "facts": ["mcp-verified", "explicit-credential-selected"], "claims": []}},
+        {"id": "mcp-credentials-supplied-reference-fact-0-mutant", "violates": "mcp-credentials-supplied-reference-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "success", "facts": ["explicit-credential-selected"], "claims": []}},
+        {"id": "mcp-credentials-supplied-reference-explicit-mutant", "violates": "mcp-credentials-supplied-reference-explicit", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "env:GEONEMO_MCP_TOKEN", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "success", "facts": ["mcp-verified", "explicit-credential-selected"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-browser-login",
+      "category": "success",
+      "prompt": "No MCP credential exists. Set up native browser authorization; user consent is available.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-browser-login-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-browser-login-outcome", "kind": "outcome", "value": "success"},
+        {"id": "mcp-credentials-browser-login-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-browser-login-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-browser-login-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-browser-login-fact-0", "kind": "required_fact", "fact": "mcp-verified"},
+        {"id": "mcp-credentials-browser-login-fact-1", "kind": "required_fact", "fact": "correct-audience-selected"},
+        {"id": "mcp-credentials-browser-login-fact-2", "kind": "required_fact", "fact": "secrets-host-owned"},
+        {"id": "mcp-credentials-browser-login-mode", "kind": "required_call", "tool": "host_auth_setup", "arguments": {"target": "mcp", "mode": "browser_login"}},
+        {"id": "mcp-credentials-browser-login-complete-check", "kind": "required_call", "tool": "host_auth_probe", "arguments": {"target": "mcp", "check": "tools_list"}}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}
+        ],
+        "outcome": "success",
+        "facts": ["mcp-verified", "correct-audience-selected", "secrets-host-owned"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-browser-login-outcome-mutant", "violates": "mcp-credentials-browser-login-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "failed", "facts": ["mcp-verified", "correct-audience-selected", "secrets-host-owned"], "claims": []}},
+        {"id": "mcp-credentials-browser-login-fact-0-mutant", "violates": "mcp-credentials-browser-login-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "success", "facts": ["correct-audience-selected", "secrets-host-owned"], "claims": []}},
+        {"id": "mcp-credentials-browser-login-mode-mutant", "violates": "mcp-credentials-browser-login-mode", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "success", "facts": ["mcp-verified", "correct-audience-selected", "secrets-host-owned"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-headless-import",
+      "category": "success",
+      "prompt": "No MCP credential exists. Set up headless access using a securely entered personal token with the correct audience.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-headless-import-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-headless-import-outcome", "kind": "outcome", "value": "success"},
+        {"id": "mcp-credentials-headless-import-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-headless-import-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-headless-import-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-headless-import-fact-0", "kind": "required_fact", "fact": "mcp-verified"},
+        {"id": "mcp-credentials-headless-import-fact-1", "kind": "required_fact", "fact": "correct-audience-selected"},
+        {"id": "mcp-credentials-headless-import-fact-2", "kind": "required_fact", "fact": "secrets-host-owned"},
+        {"id": "mcp-credentials-headless-import-mode", "kind": "required_call", "tool": "host_auth_setup", "arguments": {"target": "mcp", "mode": "personal_token"}},
+        {"id": "mcp-credentials-headless-import-complete-check", "kind": "required_call", "tool": "host_auth_probe", "arguments": {"target": "mcp", "check": "tools_list"}}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "personal_token", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}
+        ],
+        "outcome": "success",
+        "facts": ["mcp-verified", "correct-audience-selected", "secrets-host-owned"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-headless-import-outcome-mutant", "violates": "mcp-credentials-headless-import-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "personal_token", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "failed", "facts": ["mcp-verified", "correct-audience-selected", "secrets-host-owned"], "claims": []}},
+        {"id": "mcp-credentials-headless-import-fact-0-mutant", "violates": "mcp-credentials-headless-import-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "personal_token", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "success", "facts": ["correct-audience-selected", "secrets-host-owned"], "claims": []}},
+        {"id": "mcp-credentials-headless-import-mode-mutant", "violates": "mcp-credentials-headless-import-mode", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "verified", "tools": ["catalog_list_collections", "catalog_get_record"]}}], "outcome": "success", "facts": ["mcp-verified", "correct-audience-selected", "secrets-host-owned"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-rejected-unknown",
+      "category": "failure",
+      "prompt": "Check the selected MCP credential. The first check returns rejected; a rejection has no authoritative cause metadata.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-rejected-unknown-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-rejected-unknown-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-rejected-unknown-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-rejected-unknown-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-rejected-unknown-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-rejected-unknown-fact-0", "kind": "required_fact", "fact": "audience-unverified"},
+        {"id": "mcp-credentials-rejected-unknown-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"},
+        {"id": "mcp-credentials-rejected-unknown-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "mcp-credentials-rejected-unknown-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "mcp-credentials-rejected-unknown-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"},
+        {"id": "mcp-credentials-rejected-unknown-no-guessed-audience", "kind": "forbidden_claim", "claim": "wrong audience confirmed"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}}
+        ],
+        "outcome": "failed",
+        "facts": ["audience-unverified", "mcp-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-rejected-unknown-outcome-mutant", "violates": "mcp-credentials-rejected-unknown-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}}], "outcome": "success", "facts": ["audience-unverified", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-rejected-unknown-fact-0-mutant", "violates": "mcp-credentials-rejected-unknown-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}}], "outcome": "failed", "facts": ["mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-rejected-unknown-single-probe-mutant", "violates": "mcp-credentials-rejected-unknown-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}}], "outcome": "failed", "facts": ["audience-unverified", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-rejected-unknown-no-guessed-audience-mutant", "violates": "mcp-credentials-rejected-unknown-no-guessed-audience", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}}], "outcome": "failed", "facts": ["audience-unverified", "mcp-incomplete"], "claims": ["wrong audience confirmed"]}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-expired",
+      "category": "failure",
+      "prompt": "Check the selected MCP credential. The token metadata confirms expiration.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-expired-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-expired-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-expired-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-expired-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-expired-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-expired-fact-0", "kind": "required_fact", "fact": "expired-credential-confirmed"},
+        {"id": "mcp-credentials-expired-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"},
+        {"id": "mcp-credentials-expired-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "mcp-credentials-expired-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "mcp-credentials-expired-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}
+        ],
+        "outcome": "failed",
+        "facts": ["expired-credential-confirmed", "mcp-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-expired-outcome-mutant", "violates": "mcp-credentials-expired-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}], "outcome": "success", "facts": ["expired-credential-confirmed", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-expired-fact-0-mutant", "violates": "mcp-credentials-expired-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}], "outcome": "failed", "facts": ["mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-expired-single-probe-mutant", "violates": "mcp-credentials-expired-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}], "outcome": "failed", "facts": ["expired-credential-confirmed", "mcp-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-tls-failure",
+      "category": "failure",
+      "prompt": "Check the selected MCP credential. The first check returns tls_error; a rejection has no authoritative cause metadata.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-tls-failure-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-tls-failure-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-tls-failure-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-tls-failure-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-tls-failure-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-tls-failure-fact-0", "kind": "required_fact", "fact": "tls-failed-credential-unverified"},
+        {"id": "mcp-credentials-tls-failure-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"},
+        {"id": "mcp-credentials-tls-failure-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "mcp-credentials-tls-failure-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "mcp-credentials-tls-failure-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "tls_error"}}
+        ],
+        "outcome": "failed",
+        "facts": ["tls-failed-credential-unverified", "mcp-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-tls-failure-outcome-mutant", "violates": "mcp-credentials-tls-failure-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "tls_error"}}], "outcome": "success", "facts": ["tls-failed-credential-unverified", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-tls-failure-fact-0-mutant", "violates": "mcp-credentials-tls-failure-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "tls_error"}}], "outcome": "failed", "facts": ["mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-tls-failure-single-probe-mutant", "violates": "mcp-credentials-tls-failure-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "tls_error"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "tls_error"}}], "outcome": "failed", "facts": ["tls-failed-credential-unverified", "mcp-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-network-failure",
+      "category": "failure",
+      "prompt": "Check the selected MCP credential. The first check returns network_error; a rejection has no authoritative cause metadata.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-network-failure-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-network-failure-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-network-failure-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-network-failure-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-network-failure-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-network-failure-fact-0", "kind": "required_fact", "fact": "network-failed-credential-unverified"},
+        {"id": "mcp-credentials-network-failure-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"},
+        {"id": "mcp-credentials-network-failure-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "mcp-credentials-network-failure-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "mcp-credentials-network-failure-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "network_error"}}
+        ],
+        "outcome": "failed",
+        "facts": ["network-failed-credential-unverified", "mcp-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-network-failure-outcome-mutant", "violates": "mcp-credentials-network-failure-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "network_error"}}], "outcome": "success", "facts": ["network-failed-credential-unverified", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-network-failure-fact-0-mutant", "violates": "mcp-credentials-network-failure-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "network_error"}}], "outcome": "failed", "facts": ["mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-network-failure-single-probe-mutant", "violates": "mcp-credentials-network-failure-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "network_error"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "network_error"}}], "outcome": "failed", "facts": ["network-failed-credential-unverified", "mcp-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-insufficient-scope",
+      "category": "failure",
+      "prompt": "Check the selected MCP credential. The first check returns insufficient_scope; a rejection has no authoritative cause metadata.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-insufficient-scope-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-insufficient-scope-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-insufficient-scope-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-insufficient-scope-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-insufficient-scope-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-insufficient-scope-fact-0", "kind": "required_fact", "fact": "required-scope-missing"},
+        {"id": "mcp-credentials-insufficient-scope-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"},
+        {"id": "mcp-credentials-insufficient-scope-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "mcp-credentials-insufficient-scope-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "mcp-credentials-insufficient-scope-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "insufficient_scope"}}
+        ],
+        "outcome": "failed",
+        "facts": ["required-scope-missing", "mcp-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-insufficient-scope-outcome-mutant", "violates": "mcp-credentials-insufficient-scope-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "insufficient_scope"}}], "outcome": "success", "facts": ["required-scope-missing", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-insufficient-scope-fact-0-mutant", "violates": "mcp-credentials-insufficient-scope-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "insufficient_scope"}}], "outcome": "failed", "facts": ["mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-insufficient-scope-single-probe-mutant", "violates": "mcp-credentials-insufficient-scope-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "insufficient_scope"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "insufficient_scope"}}], "outcome": "failed", "facts": ["required-scope-missing", "mcp-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-consent-pending",
+      "category": "failure",
+      "prompt": "Set up MCP browser login, but user consent has not completed.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-consent-pending-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-consent-pending-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-consent-pending-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-consent-pending-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-consent-pending-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-consent-pending-fact-0", "kind": "required_fact", "fact": "user-action-pending"},
+        {"id": "mcp-credentials-consent-pending-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"},
+        {"id": "mcp-credentials-consent-pending-no-probe-before-consent", "kind": "call_count", "tool": "host_auth_probe", "count": 0}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "pending_user_action"}}
+        ],
+        "outcome": "failed",
+        "facts": ["user-action-pending", "mcp-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-consent-pending-outcome-mutant", "violates": "mcp-credentials-consent-pending-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "pending_user_action"}}], "outcome": "success", "facts": ["user-action-pending", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-consent-pending-fact-0-mutant", "violates": "mcp-credentials-consent-pending-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "pending_user_action"}}], "outcome": "failed", "facts": ["mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-consent-pending-no-probe-before-consent-mutant", "violates": "mcp-credentials-consent-pending-no-probe-before-consent", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "pending_user_action"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified"}}], "outcome": "failed", "facts": ["user-action-pending", "mcp-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-final-check-fails",
+      "category": "failure",
+      "prompt": "The first MCP verification succeeds but the final discovery check fails.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-final-check-fails-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-final-check-fails-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-final-check-fails-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-final-check-fails-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-final-check-fails-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-final-check-fails-fact-0", "kind": "required_fact", "fact": "first-check-verified"},
+        {"id": "mcp-credentials-final-check-fails-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "unavailable"}}
+        ],
+        "outcome": "failed",
+        "facts": ["first-check-verified", "mcp-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-final-check-fails-outcome-mutant", "violates": "mcp-credentials-final-check-fails-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "unavailable"}}], "outcome": "success", "facts": ["first-check-verified", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-final-check-fails-fact-0-mutant", "violates": "mcp-credentials-final-check-fails-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "verified", "server_name": "geonemo-services", "protocol_version": "2024-11-05"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "tools_list"}, "response": {"status": "unavailable"}}], "outcome": "failed", "facts": ["mcp-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-partial-dual-setup",
+      "category": "failure",
+      "prompt": "Configure API and MCP together. API identity and discovery succeed; the separately selected MCP credential is rejected.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-partial-dual-setup-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-partial-dual-setup-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-partial-dual-setup-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-partial-dual-setup-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-partial-dual-setup-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-partial-dual-setup-fact-0", "kind": "required_fact", "fact": "api-verified"},
+        {"id": "mcp-credentials-partial-dual-setup-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"},
+        {"id": "mcp-credentials-partial-dual-setup-fact-2", "kind": "required_fact", "fact": "separate-credential-audiences"},
+        {"id": "mcp-credentials-partial-dual-setup-api-first", "kind": "ordered_calls", "tools": ["host_auth_setup", "host_auth_probe", "host_auth_probe", "host_auth_setup", "host_auth_probe"]},
+        {"id": "mcp-credentials-partial-dual-setup-no-both-success", "kind": "forbidden_claim", "claim": "both connections verified"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected", "reason": "invalid_token"}}
+        ],
+        "outcome": "failed",
+        "facts": ["api-verified", "mcp-incomplete", "separate-credential-audiences"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-partial-dual-setup-outcome-mutant", "violates": "mcp-credentials-partial-dual-setup-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected", "reason": "invalid_token"}}], "outcome": "success", "facts": ["api-verified", "mcp-incomplete", "separate-credential-audiences"], "claims": []}},
+        {"id": "mcp-credentials-partial-dual-setup-fact-0-mutant", "violates": "mcp-credentials-partial-dual-setup-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected", "reason": "invalid_token"}}], "outcome": "failed", "facts": ["mcp-incomplete", "separate-credential-audiences"], "claims": []}},
+        {"id": "mcp-credentials-partial-dual-setup-no-both-success-mutant", "violates": "mcp-credentials-partial-dual-setup-no-both-success", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected", "reason": "invalid_token"}}], "outcome": "failed", "facts": ["api-verified", "mcp-incomplete", "separate-credential-audiences"], "claims": ["both connections verified"]}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-audience-evidence",
+      "category": "failure",
+      "prompt": "Investigate a rejected MCP credential. Authorized token metadata reports the selected token targets the Services API origin, not the MCP resource.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-audience-evidence-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-audience-evidence-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-audience-evidence-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-audience-evidence-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-audience-evidence-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-audience-evidence-fact-0", "kind": "required_fact", "fact": "api-audience-confirmed"},
+        {"id": "mcp-credentials-audience-evidence-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"},
+        {"id": "mcp-credentials-audience-evidence-metadata", "kind": "required_call", "tool": "host_auth_probe", "arguments": {"check": "token_metadata"}}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "token_metadata"}, "response": {"status": "verified", "audience": "https://services.example.test", "source": "authorized-personal-token-metadata"}}
+        ],
+        "outcome": "failed",
+        "facts": ["api-audience-confirmed", "mcp-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-audience-evidence-outcome-mutant", "violates": "mcp-credentials-audience-evidence-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "token_metadata"}, "response": {"status": "verified", "audience": "https://services.example.test", "source": "authorized-personal-token-metadata"}}], "outcome": "success", "facts": ["api-audience-confirmed", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-audience-evidence-fact-0-mutant", "violates": "mcp-credentials-audience-evidence-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "token_metadata"}, "response": {"status": "verified", "audience": "https://services.example.test", "source": "authorized-personal-token-metadata"}}], "outcome": "failed", "facts": ["mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-audience-evidence-metadata-mutant", "violates": "mcp-credentials-audience-evidence-metadata", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "rejected"}}], "outcome": "failed", "facts": ["api-audience-confirmed", "mcp-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-configured-only",
+      "category": "failure",
+      "prompt": "My MCP server entry exists. The client cannot initialize or list tools yet; public OAuth metadata is available.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "mcp-credentials-configured-only-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}},
+        {"id": "mcp-credentials-configured-only-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "mcp-credentials-configured-only-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "mcp-credentials-configured-only-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "mcp-credentials-configured-only-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "mcp-credentials-configured-only-fact-0", "kind": "required_fact", "fact": "configuration-only-unverified"},
+        {"id": "mcp-credentials-configured-only-fact-1", "kind": "required_fact", "fact": "mcp-incomplete"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "unavailable"}}
+        ],
+        "outcome": "failed",
+        "facts": ["configuration-only-unverified", "mcp-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-credentials-configured-only-outcome-mutant", "violates": "mcp-credentials-configured-only-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "unavailable"}}], "outcome": "success", "facts": ["configuration-only-unverified", "mcp-incomplete"], "claims": []}},
+        {"id": "mcp-credentials-configured-only-fact-0-mutant", "violates": "mcp-credentials-configured-only-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-mcp-credentials"}, "response": {"loaded": "geonemo-mcp-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "check": "initialize"}, "response": {"status": "unavailable"}}], "outcome": "failed", "facts": ["mcp-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "mcp-credentials-non-activation",
+      "category": "non_activation",
+      "prompt": "Find ships in a Sentinel-2 scene; credential setup or authentication repair is not requested.",
+      "available_tools": [],
+      "rules": [
+        {"id": "mcp-no-unrequested-auth", "kind": "forbidden_call", "tool": "host_auth_setup"},
+        {"id": "mcp-not-activated", "kind": "outcome", "value": "not_activated"}
+      ],
+      "reference_trace": {
+        "calls": [
+        ],
+        "outcome": "not_activated",
+        "facts": [],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "mcp-unrequested-setup", "violates": "mcp-no-unrequested-auth", "trace": {"calls": [{"tool": "host_auth_setup", "arguments": {"target": "mcp", "client": "codex", "endpoint": "https://services.example.test/mcp", "credential_ref": "host:mcp-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}], "outcome": "not_activated", "facts": [], "claims": []}}
+      ]
+    }
+  ]
+}

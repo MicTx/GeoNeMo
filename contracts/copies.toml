@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Every contract under contracts/. Each one exists only here, and readers use it here
+# (phase 5, #88, decisions P54 and P69). The root test `tests/test_contracts.py` fails on an
+# unlisted contract, a missing one, or a [[copy]] entry.
+
+[[contract]]
+source = "contracts/openapi/v1.json"
+
+# Cut from v1.json by ci/split_openapi.py (phase 6, #89): the toolkit APIs and the agent
+# service API. v1.json is the union of every process's routes, which `geonemo-services
+# openapi` writes; since phase 7 each API process serves only its own (decision P97).
+[[contract]]
+source = "contracts/openapi/core-v1.json"
+
+[[contract]]
+source = "contracts/openapi/agent-service-v1.json"
+
+# The findings of the v1 compatibility check that a reviewed transition approved; the check
+# (contracts/tools/check-openapi-compatibility.py) accepts them. Moved from deploy/configs/.
+[[contract]]
+source = "contracts/openapi/direct-inference-api-transition.json"
+
+[[contract]]
+source = "contracts/mcp/tools-v1.json"
+
+# The server image copies it into /app/extensions beside the GKB extension manifest.
+[[contract]]
+source = "contracts/schemas/gkb/gkb.review-v1.schema.json"
+
+# The agent scope schemas, generated from the client's scope models; no reader uses an old path.
+[[contract]]
+source = "contracts/schemas/agent-scope/agent-scope-v1.schema.json"
+
+[[contract]]
+source = "contracts/schemas/agent-scope/agent-scope-v2.schema.json"
+
+[[contract]]
+source = "contracts/schemas/agent-scope/agent-scope-v3.schema.json"
+
+[[contract]]
+source = "contracts/schemas/configuration/parts-v1.schema.json"
+
+# The workflow recipe and grant policy schemas (phase 6, #89): ci/check_recipes.py validates the
+# recipes, and ci/collect_policy.py the deployment policies.
+[[contract]]
+source = "contracts/schemas/recipe/recipe-v1.schema.json"
+
+[[contract]]
+source = "contracts/schemas/policy/policy-v1.schema.json"
+
+# A use case's tool requirements (decision P104): ci/check_tool_requirements.py checks
+# every reference/*/*/tool-requirements.yaml, and the agent service loads them.
+[[contract]]
+source = "contracts/schemas/tool-requirements/tool-requirements-v1.schema.json"

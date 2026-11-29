@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 757" width="960" height="757" role="img" aria-labelledby="title desc">
+<title id="title">How parts load</title>
+<desc id="desc">Packs and reference parts reach the server only through the parts list and the part registry. Core never imports an optional part directly.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3aa680"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b26be0"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="756" rx="8" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#e6e6e6" font-weight="700">How parts load</text>
+<text x="16.0" y="57.0" font-size="13" fill="#a6a6a6" xml:space="preserve">Packs and reference parts reach the server only through the parts list and the part registry. Core never imports an optional part directly.</text>
+<g><title>Parts list
+code deploy/parts_list.py:parse</title>
+<rect x="21.0" y="72.2" width="144.7" height="111.0" rx="8" fill="#1a1a1a" stroke="#8c8c8c" stroke-width="1.8" stroke-dasharray="2 3"/>
+<text x="29.0" y="92.2" font-size="13" fill="#cccccc" xml:space="preserve" font-weight="700">Parts list</text>
+<text x="29.0" y="108.2" font-size="11" fill="#a6a6a6" xml:space="preserve">deploy/&lt;environment&gt;</text>
+<text x="29.0" y="122.2" font-size="11" fill="#a6a6a6" xml:space="preserve">/parts.yaml</text>
+</g>
+<g><title>Compose stack
+code deploy/compose_files.py:stack</title>
+<rect x="175.7" y="72.2" width="144.7" height="111.0" rx="8" fill="#262626" stroke="#737373" stroke-width="1.8"/>
+<text x="183.7" y="92.2" font-size="13" fill="#cccccc" xml:space="preserve" font-weight="700">Compose stack</text>
+<text x="183.7" y="108.2" font-size="11" fill="#a6a6a6" xml:space="preserve">deploy/compose_files</text>
+<text x="183.7" y="122.2" font-size="11" fill="#a6a6a6" xml:space="preserve">.py</text>
+</g>
+<g><title>Part loader
+code core/parts.py:load_parts</title>
+<rect x="330.3" y="72.2" width="144.7" height="111.0" rx="8" fill="#1f2b12" stroke="#76b900" stroke-width="1.8"/>
+<text x="338.3" y="92.2" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">Part loader</text>
+<text x="338.3" y="108.2" font-size="11" fill="#a6a6a6" xml:space="preserve">core/parts.py</text>
+</g>
+<g><title>Part module
+part sentinel
+part maritime
+part clay
+part nemotron</title>
+<rect x="485.0" y="72.2" width="144.7" height="111.0" rx="8" fill="#14261f" stroke="#3aa680" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="493.0" y="92.2" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">Part module</text>
+<text x="493.0" y="108.2" font-size="11" fill="#a6a6a6" xml:space="preserve">register(registry)</text>
+<text x="493.0" y="123.2" font-size="10.5" fill="#8fd14f" class="m">sentinel</text>
+<text x="493.0" y="137.2" font-size="10.5" fill="#8fd14f" class="m">maritime</text>
+<text x="493.0" y="151.2" font-size="10.5" fill="#8fd14f" class="m">clay</text>
+<text x="493.0" y="165.2" font-size="10.5" fill="#8fd14f" class="m">nemotron</text>
+</g>
+<g><title>Part registry
+code core/parts.py:PartRegistry</title>
+<rect x="639.7" y="72.2" width="144.7" height="111.0" rx="8" fill="#1f2b12" stroke="#76b900" stroke-width="1.8"/>
+<text x="647.7" y="92.2" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">Part registry</text>
+<text x="647.7" y="108.2" font-size="11" fill="#a6a6a6" xml:space="preserve">what parts add</text>
+</g>
+<g><title>Server processes
+container services-api</title>
+<rect x="794.3" y="72.2" width="144.7" height="111.0" rx="8" fill="#1f2b12" stroke="#76b900" stroke-width="1.8"/>
+<text x="802.3" y="92.2" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">Server</text>
+<text x="802.3" y="109.2" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">processes</text>
+<text x="802.3" y="125.2" font-size="11" fill="#a6a6a6" xml:space="preserve">API, workers, CLI,</text>
+<text x="802.3" y="139.2" font-size="11" fill="#a6a6a6" xml:space="preserve">MCP</text>
+<text x="802.3" y="154.2" font-size="10.5" fill="#8fd14f" class="m">services-api</text>
+</g>
+<line x1="93.3" y1="183.2" x2="93.3" y2="701.7" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="248.0" y1="183.2" x2="248.0" y2="701.7" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="402.7" y1="183.2" x2="402.7" y2="701.7" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="557.3" y1="183.2" x2="557.3" y2="701.7" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="712.0" y1="183.2" x2="712.0" y2="701.7" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="866.7" y1="183.2" x2="866.7" y2="701.7" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<g><title>code deploy/compose_files.py:read_parts</title>
+<rect x="53.4" y="195.2" width="234.6" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="170.7" y="209.7" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Read the list and add each part&#x27;s</text>
+<text x="170.7" y="227.2" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">compose/compose.yml to the stack</text>
+<line x1="239.0" y1="244.2" x2="97.3" y2="244.2" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="248.0" cy="244.2" r="9" fill="#76b900"/>
+<text x="248.0" y="248.0" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">1</text>
+</g>
+<g><title>code core/parts.py:read_parts_list
+code core/parts.py:parse_parts_list</title>
+<rect x="135.7" y="258.2" width="224.6" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="248.0" y="272.7" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">The server image carries the list;</text>
+<text x="248.0" y="290.2" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">GEONEMO_PARTS_FILE names it</text>
+<line x1="102.3" y1="307.2" x2="398.7" y2="307.2" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="93.3" cy="307.2" r="9" fill="#76b900"/>
+<text x="93.3" y="311.0" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">2</text>
+</g>
+<g><title>code core/parts.py:TOOLKIT_PARTS</title>
+<text x="454.7" y="335.7" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Load knowledge and tools first. They register the same</text>
+<text x="454.7" y="353.2" font-size="12.5" fill="#e6e6e6" xml:space="preserve">way</text>
+<path d="M411.7,329.2 h31 v20.0 h-38" fill="none" stroke="#b3b3b3" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<circle cx="402.7" cy="329.2" r="9" fill="#76b900"/>
+<text x="402.7" y="333.0" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">3</text>
+</g>
+<g><title>code core/parts.py:ListedPart.loads_in</title>
+<rect x="336.1" y="370.2" width="287.8" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="480.0" y="384.7" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Import each listed module. An API role skips</text>
+<text x="480.0" y="402.2" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">the parts not meant for it</text>
+<line x1="411.7" y1="419.2" x2="553.3" y2="419.2" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="402.7" cy="419.2" r="9" fill="#76b900"/>
+<text x="402.7" y="423.0" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">4</text>
+</g>
+<g><title>code core/parts.py:PartRegistry.add_router
+code core/parts.py:PartRegistry.add_settings
+code core/parts.py:PartRegistry.on_runtime
+code core/parts.py:PartRegistry.add_cli
+code core/parts.py:PartRegistry.add_embedding_adapter
+code core/parts.py:PartRegistry.add_input_type</title>
+<rect x="501.2" y="433.2" width="267.0" height="56.5" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="634.7" y="447.7" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">register(registry) adds routers, settings,</text>
+<text x="634.7" y="465.2" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">runtime services, CLI groups, embedding</text>
+<text x="634.7" y="482.7" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">adapters and input types</text>
+<line x1="566.3" y1="499.7" x2="708.0" y2="499.7" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="557.3" cy="499.7" r="9" fill="#76b900"/>
+<text x="557.3" y="503.5" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">5</text>
+</g>
+<g><title>code core/api/app.py:create_app
+code core/runtime.py:ServiceRuntime.from_environment
+code core/parts.py:RUNTIME_STAGES</title>
+<rect x="642.9" y="513.7" width="292.9" height="56.5" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="789.3" y="528.2" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">The app factory mounts the routers in order.</text>
+<text x="789.3" y="545.7" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">The runtime attaches each service at a fixed</text>
+<text x="789.3" y="563.2" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">stage</text>
+<line x1="721.0" y1="580.2" x2="862.7" y2="580.2" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="712.0" cy="580.2" r="9" fill="#76b900"/>
+<text x="712.0" y="584.0" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">6</text>
+</g>
+<g><title>code core/mcp/src/geonemo/mcp/families.py:load_families
+code deploy/parts_list.py:parse</title>
+<rect x="413.8" y="594.2" width="441.8" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="634.7" y="608.7" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">The MCP server loads tool families by module name. The list&#x27;s skills</text>
+<text x="634.7" y="626.2" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">folders feed the skills catalog</text>
+<line x1="411.7" y1="643.2" x2="862.7" y2="643.2" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="402.7" cy="643.2" r="9" fill="#76b900"/>
+<text x="402.7" y="647.0" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">7</text>
+</g>
+<g><title>note</title>
+<rect x="24.0" y="659.2" width="912.0" height="30.5" rx="6" fill="#242424" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="34.0" y="677.2" font-size="12" fill="#e6e6e6" xml:space="preserve">A part that is not listed adds no route, setting, command or container.</text>
+</g>
+<rect x="16.0" y="707.7" width="20.0" height="14.0" rx="3" fill="#1a1a1a" stroke="#8c8c8c" stroke-width="1.6" stroke-dasharray="2 3"/>
+<text x="42.0" y="719.2" font-size="12" fill="#a6a6a6">state</text>
+<rect x="95.4" y="707.7" width="20.0" height="14.0" rx="3" fill="#262626" stroke="#737373" stroke-width="1.6"/>
+<text x="121.4" y="719.2" font-size="12" fill="#a6a6a6">infrastructure</text>
+<rect x="226.8" y="707.7" width="20.0" height="14.0" rx="3" fill="#1f2b12" stroke="#76b900" stroke-width="1.6"/>
+<text x="252.8" y="719.2" font-size="12" fill="#a6a6a6">toolkit</text>
+<rect x="313.2" y="707.7" width="20.0" height="14.0" rx="3" fill="#14261f" stroke="#3aa680" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="339.2" y="719.2" font-size="12" fill="#a6a6a6">pack</text>
+<line x1="16.0" y1="735.7" x2="46.0" y2="735.7" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<text x="54.0" y="739.7" font-size="12" fill="#a6a6a6">call</text>
+<line x1="96.0" y1="735.7" x2="126.0" y2="735.7" stroke="#8c8c8c" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#a-dark)"/>
+<text x="134.0" y="739.7" font-size="12" fill="#a6a6a6">reply</text>
+</svg>

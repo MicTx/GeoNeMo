@@ -1,0 +1,3 @@
+# Mesa burn assessment: use the paired optical burn comparison
+
+The synthetic Mesa recovery study asks how much vegetation changed after a fire. Its approved assessment compares a pre-fire and post-fire optical burn index under similar seasonal conditions. The required evidence is a paired optical comparison with cloud-free support and a documented observation interval. A thermal hotspot list describes heat detections and cannot substitute for this burn-change assessment. The report must distinguish observed vegetation change from active fire detection, and it must not call every index decrease a measured burned area.

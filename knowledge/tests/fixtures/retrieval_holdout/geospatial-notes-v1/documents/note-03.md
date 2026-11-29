@@ -1,0 +1,3 @@
+# Cedar urban flood review: reject recurring building shadows
+
+In the synthetic Cedar city exercise, a dark radar strip appears beside tall buildings. The same strip exists in the dry reference acquisition with comparable viewing geometry. The review rule excludes recurring building-shadow strips from the flood tally unless independent observations show water. Analysts compare the dry reference first, then record any separate water evidence. The task concerns a repeatable urban geometry effect, rather than river-gauge thresholds or missing optical observations. Removing this strip does not prove that the surrounding neighbourhood stayed dry.

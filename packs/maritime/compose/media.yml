@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The vessel controller reads the approved media source too. deploy/compose_files.py adds
+# this file after deploy/media.yml.
+services:
+  vessel-controller:
+    volumes:
+      - ${GEONEMO_MEDIA_STORAGE_SOURCE:?set an approved absolute media source}:/storage:ro

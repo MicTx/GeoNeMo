@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geonemo.nvidia.com/schemas/recipe-v1.schema.json",
+  "title": "GeoNeMo workflow recipe",
+  "description": "A declarative description of one workflow that an agent orchestration runs: its roles, by name, with their tools and skills; what starts it; the inputs its owner supplies; and the GKB documents it produces (design section 6.5). A role names an agent definition that the orchestration releases; the recipe adds no permissions of its own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "name",
+    "description",
+    "roles",
+    "triggers",
+    "produces"
+  ],
+  "properties": {
+    "schema": {
+      "const": "geonemo.recipe/v1"
+    },
+    "name": {
+      "description": "The recipe's name, unique among the orchestration's recipes.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "roles": {
+      "description": "The agent roles that carry out the workflow.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/role"
+      }
+    },
+    "inputs": {
+      "description": "What the workflow's owner supplies when starting it, such as a region.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/input"
+      }
+    },
+    "triggers": {
+      "description": "What starts or resumes the workflow.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/trigger"
+      }
+    },
+    "produces": {
+      "description": "The GKB documents the workflow publishes.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    }
+  },
+  "$defs": {
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "tools",
+        "skills"
+      ],
+      "properties": {
+        "name": {
+          "description": "The agent definition's name.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "tools": {
+          "description": "The MCP tools the role may call: its definition's allowed tools.",
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          }
+        },
+        "skills": {
+          "description": "The skills the role reads, by skill name.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,127}$"
+          }
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "required"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "trigger": {
+      "oneOf": [
+        {
+          "description": "The owner starts the workflow, or asks for more work in it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "manual"
+            }
+          }
+        },
+        {
+          "description": "A change in a feed wakes the workflow. A role may narrow catalog events with a selector of these filters and a region.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "source"
+          ],
+          "properties": {
+            "kind": {
+              "const": "event"
+            },
+            "source": {
+              "enum": [
+                "catalog",
+                "gkb_project"
+              ]
+            },
+            "selector": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "filters": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "sensor",
+                      "platform",
+                      "product",
+                      "modality",
+                      "instrument"
+                    ]
+                  }
+                },
+                "region": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "A timer wakes the workflow: once at a time, or at an interval.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "forms"
+          ],
+          "properties": {
+            "kind": {
+              "const": "schedule"
+            },
+            "forms": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "at",
+                  "interval"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "document_type",
+        "tool"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "observation",
+            "inference",
+            "assertion"
+          ]
+        },
+        "document_type": {
+          "enum": [
+            "finding",
+            "summary",
+            "review"
+          ]
+        },
+        "extension": {
+          "description": "The GKB extension the document carries.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]{0,127}/v[0-9]+$"
+        },
+        "tool": {
+          "description": "The role's tool that publishes it.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        }
+      }
+    }
+  }
+}

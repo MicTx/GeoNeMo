@@ -1,0 +1,58 @@
+{
+  "scope": "Synthetic dimension qualification, not actual remote-model or product acceptance",
+  "milvus_image": "milvusdb/milvus@sha256:b9a5b6383c841d4b835ec348893f0d576df90066d7383b49939a50582ffa4aee",
+  "gpu": 4,
+  "builds": [
+    {
+      "dimension": 1024,
+      "collection_id": "470065534230595047",
+      "segment_id": "470065534230796060",
+      "gpu_log_utc": "2026-10-28T03:23:41.736Z"
+    },
+    {
+      "dimension": 2048,
+      "collection_id": "470065534230986911",
+      "segment_id": "470065534230986926",
+      "gpu_log_utc": "2026-10-28T03:26:19.639Z"
+    }
+  ],
+  "builder_log_sha256": "2042fca06dceb61461204b6b062ca704ab7edcce9d4ed7f6bae630e2fdef5786",
+  "results": [
+    {
+      "dimension": 1024,
+      "vectors": 8192,
+      "queries": 20,
+      "input_sha256": "c26b428dbca0168768d96d89607361e37324099d81697b649a6642a7cb930245",
+      "search_list_size": 128,
+      "filtered_recall_at_10": 0.8949999999999999,
+      "required_smoke_recall": 0.95,
+      "delete_visible": true,
+      "original_vector_preserved": true,
+      "status": "failed"
+    },
+    {
+      "dimension": 1024,
+      "vectors": 8192,
+      "queries": 20,
+      "input_sha256": "c26b428dbca0168768d96d89607361e37324099d81697b649a6642a7cb930245",
+      "search_list_size": 512,
+      "filtered_recall_at_10": 0.985,
+      "required_smoke_recall": 0.95,
+      "delete_visible": true,
+      "original_vector_preserved": true,
+      "status": "passed"
+    },
+    {
+      "dimension": 2048,
+      "vectors": 8192,
+      "queries": 20,
+      "input_sha256": "d9eafc087dd38ee8611d870df8919a9556f4ad793cbaff80f2022bc9495008e7",
+      "search_list_size": 512,
+      "filtered_recall_at_10": 0.9549999999999998,
+      "required_smoke_recall": 0.95,
+      "delete_visible": true,
+      "original_vector_preserved": true,
+      "status": "passed"
+    }
+  ]
+}

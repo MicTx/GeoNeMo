@@ -1,0 +1,167 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The GeoNeMo Toolkit's server, geonemo-server, and its uv workspace (design decision L14,
+# P21). The server is built from core/, knowledge/ and tools/; each folder is its import
+# package, so core/api/app.py is geonemo.core.api.app. The old import name geonemo_services
+# resolves to the same modules for one release. The lock is uv.lock beside this file.
+[project]
+name = "geonemo-server"
+version = "0.2.0"
+description = "The GeoNeMo Toolkit's server: core, geospatial knowledge and geospatial tools."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "GeoNeMo" }]
+dependencies = [
+    "affine>=3.0",
+    "authlib>=1.9,<2",
+    "boto3>=1.34",
+    "geonemo-client>=0.3.0,<0.4",
+    "geonemo-mcp>=0.2.0,<0.3",
+    "fastapi>=0.111",
+    "h3>=4.5",
+    "httpx>=0.27",
+    "jsonschema>=4.23",
+    "mcp==2.2.0",
+    "nemo-platform==0.5.0",
+    "numpy>=1.26",
+    "opentelemetry-api>=1.26",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.26",
+    "opentelemetry-sdk>=1.26",
+    "pillow>=10.4",
+    "psycopg[binary]>=3.1",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "python-multipart>=0.0.9",
+    "pyproj>=3.6",
+    "pyyaml>=6.0",
+    "rasterio>=1.3",
+    "shapely>=2.0",
+    "typer>=0.12",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.optional-dependencies]
+retrieval = ["pymilvus==2.6.12"]
+imports = ["pyarrow==26.0.0"]
+dev = [
+    "build>=1.2",
+    "dulwich==1.2.21",
+    "hatchling>=1.27",
+    "httpx2>=2,<3",
+    "pytest>=8.2",
+    "pyarrow==26.0.0",
+    "pymilvus==2.6.12",
+    "ruff>=0.5,<1",
+    "setuptools>=75",
+]
+
+[project.scripts]
+# The container command keeps its name (production runtime names are unchanged).
+geonemo-services = "geonemo.core.cli:app"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+# Each folder is its import package; ci/server_packages.py derives this list.
+package-dir = { "geonemo.core" = "core", "geonemo.knowledge" = "knowledge", "geonemo.tools" = "tools", "geonemo_services" = "core/compat/geonemo_services" }
+packages = [
+    "geonemo.core",
+    "geonemo.core.access",
+    "geonemo.core.api",
+    "geonemo.core.events",
+    "geonemo.core.mcp_server",
+    "geonemo.core.recovery",
+    "geonemo.knowledge",
+    "geonemo.knowledge.api",
+    "geonemo.knowledge.collection_layers",
+    "geonemo.knowledge.embedding_retrieval",
+    "geonemo.knowledge.gkb",
+    "geonemo.knowledge.spatial_catalog",
+    "geonemo.tools",
+    "geonemo.tools.api",
+    "geonemo.tools.platform",
+    "geonemo.tools.runs",
+    "geonemo_services",
+]
+
+[tool.uv.workspace]
+members = [
+    "contracts/client",
+    "core/mcp",
+    "packs/sentinel",
+    "packs/maritime",
+    "packs/clay",
+    "packs/nemotron",
+    "reference/application/monitoring",
+    "reference/orchestration/agent-service",
+]
+# Separate environments (design rule R6). The parts' light client distributions build from
+# folders their server distributions also ship; they are not workspace members (P119).
+exclude = [
+    "reference/orchestration/nemo",
+    "docs",
+    "packs/sentinel/pipelines/ingest",
+    "packs/sentinel/client",
+    "packs/maritime/client",
+    "reference/application/monitoring/client",
+    "reference/orchestration/agent-service/client",
+]
+
+[tool.uv.sources]
+geonemo-client = { workspace = true }
+geonemo-mcp = { workspace = true }
+
+# The server's tests and the client's. Tests import operational scripts by module name.
+[tool.pytest.ini_options]
+# The server's tests live in each part's tests/ folder (phase 5). Test modules and helpers
+# import each other by name across folders, so every test folder is on the path too.
+testpaths = [
+    "core/tests",
+    "core/mcp/tests",
+    "knowledge/tests",
+    "tools/tests",
+    "packs/sentinel/tests",
+    "packs/maritime/tests",
+    "packs/clay/tests",
+    "packs/nemotron/tests",
+    "reference/application/monitoring/tests",
+    "reference/orchestration/agent-service/tests",
+    "reference/orchestration/maritime/tests",
+    "deploy/tests",
+    "ci/server/tests",
+    "contracts/client/tests",
+]
+pythonpath = [
+    "core/tests",
+    "core/mcp/tests",
+    "knowledge/tests",
+    "tools/tests",
+    "tools/tests/gpu",
+    "packs/sentinel/tests",
+    "packs/maritime/tests",
+    "packs/clay/tests",
+    "packs/nemotron/tests",
+    "reference/application/monitoring/tests",
+    "reference/orchestration/agent-service/tests",
+    "deploy/tests",
+    "ci/server/tests",
+    "deploy/production",
+    "deploy/development",
+    "knowledge/scripts",
+    "packs/maritime/scripts",
+    "packs/clay/scripts",
+    "contracts/tools",
+    "reference/orchestration/agent-service/scripts",
+]
+# The maritime pack's skill tests (packs/maritime/tests/skills) run in the skills
+# environment, in that part's own CI jobs.
+norecursedirs = [
+    ".*", "*.egg", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}",
+    "skills",
+]
+addopts = "-q"

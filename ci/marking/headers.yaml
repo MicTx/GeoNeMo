@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Configuration for ci/marking/add_headers.py: which tracked files carry the GeoNeMo
+# SPDX header and how each file type writes it. See ci/marking/README.md.
+
+headers:
+  geonemo: |
+    SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+    SPDX-License-Identifier: Apache-2.0
+
+comment_styles:
+  hash_comment:
+    type: line
+    prefix: "#"
+  slash_comment:
+    type: line
+    prefix: "//"
+  block_comment:
+    type: block
+    prefix: /*
+    line_prefix: " * "
+    suffix: " */"
+  markdown_comment:
+    type: block
+    prefix: "<!--"
+    line_prefix: ""
+    suffix: "-->"
+
+extension_mappings:
+  .py: {header: geonemo, comment_style: hash_comment}
+  .sh: {header: geonemo, comment_style: hash_comment}
+  .bash: {header: geonemo, comment_style: hash_comment}
+  .yaml: {header: geonemo, comment_style: hash_comment}
+  .yml: {header: geonemo, comment_style: hash_comment}
+  .toml: {header: geonemo, comment_style: hash_comment}
+  .dockerfile: {header: geonemo, comment_style: hash_comment}
+  .js: {header: geonemo, comment_style: slash_comment}
+  .cjs: {header: geonemo, comment_style: slash_comment}
+  .mjs: {header: geonemo, comment_style: slash_comment}
+  .ts: {header: geonemo, comment_style: slash_comment}
+  .tsx: {header: geonemo, comment_style: slash_comment}
+  .css: {header: geonemo, comment_style: block_comment}
+  .md: {header: geonemo, comment_style: markdown_comment}
+
+# Files whose names, not extensions, give their type.
+filename_mappings:
+  Dockerfile: {header: geonemo, comment_style: hash_comment}
+  Dockerfile.builder: {header: geonemo, comment_style: hash_comment}
+  Dockerfile.final: {header: geonemo, comment_style: hash_comment}
+  create-litellm-client-key: {header: geonemo, comment_style: hash_comment}
+  geonemo-dev: {header: geonemo, comment_style: hash_comment}
+
+search_paths:
+  - .
+git_tracked: true
+
+# Files left unmarked. Each group says why. Patterns match the path from the repository
+# root or the file name; "*" also matches "/".
+ignore_patterns:
+  # License and notice texts are kept verbatim, such as LICENSE.md or CLAY-NOTICE.md.
+  - "*LICENSE*"
+  - "*NOTICE*"
+  - "*COPYING*"
+  # Extracted verbatim from Clay's upstream metadata (CLAY-NOTICE.md beside it).
+  - "*/data/clay_metadata.yaml"
+  # Third-party code keeps its own license and notices.
+  - "*/vendor/allenai_s2/*"
+  - "*/vendor/maplibre/*"
+  # Written by Next.js, which rewrites it on every build.
+  - "*/next-env.d.ts"
+
+ignore_directories:
+  # Test data, some of it hash-bound or third-party.
+  - fixtures
+  # Not tracked: matters only when Git is unavailable and every file is examined.
+  - .git
+  - node_modules
+  - .venv
+  - __pycache__
+  - .pytest_cache
+  - .ruff_cache
+
+backup: false
+dry_run: false
+header_conflict_action: prepend

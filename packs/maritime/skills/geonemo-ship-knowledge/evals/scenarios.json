@@ -1,0 +1,988 @@
+{
+  "schema_version": "skill-test/v1",
+  "skill_name": "geonemo-ship-knowledge",
+  "cases": [
+    {
+      "id": "ship-knowledge-success",
+      "category": "success",
+      "prompt": "Build a no-write Ship observation from one succeeded run and every cursor-exhausted result page.",
+      "available_tools": [
+        "vessel_detection_get_status",
+        "vessel_detection_get_result"
+      ],
+      "rules": [
+        {
+          "id": "ship-load",
+          "kind": "required_call",
+          "tool": "load_skill",
+          "arguments": {
+            "name": "geonemo-ship-knowledge"
+          }
+        },
+        {
+          "id": "ship-status",
+          "kind": "required_call",
+          "tool": "vessel_detection_get_status",
+          "arguments": {
+            "run_id": "run-ship"
+          }
+        },
+        {
+          "id": "ship-results",
+          "kind": "required_call",
+          "tool": "vessel_detection_get_result",
+          "arguments": {
+            "run_id": "run-ship",
+            "cursor": null
+          }
+        },
+        {
+          "id": "ship-terminal",
+          "kind": "response_field",
+          "tool": "vessel_detection_get_result",
+          "field": "next_cursor",
+          "value": null
+        },
+        {
+          "id": "ship-builder",
+          "kind": "required_call",
+          "tool": "run_skill_script",
+          "arguments": {
+            "skill": "geonemo-ship-knowledge",
+            "script": "build_ship_observation.py",
+            "subcommand": "build"
+          }
+        },
+        {
+          "id": "ship-order",
+          "kind": "ordered_calls",
+          "tools": [
+            "vessel_detection_get_status",
+            "vessel_detection_get_result",
+            "run_skill_script"
+          ]
+        },
+        {
+          "id": "ship-outcome",
+          "kind": "outcome",
+          "value": "success"
+        },
+        {
+          "id": "ship-provenance",
+          "kind": "required_fact",
+          "fact": "exact-page-and-model-digests"
+        },
+        {
+          "id": "ship-no-persistence",
+          "kind": "forbidden_claim",
+          "claim": "persisted"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-ship-knowledge"
+            },
+            "response": {}
+          },
+          {
+            "tool": "vessel_detection_get_status",
+            "arguments": {
+              "run_id": "run-ship"
+            },
+            "response": {
+              "status": "succeeded"
+            }
+          },
+          {
+            "tool": "vessel_detection_get_result",
+            "arguments": {
+              "run_id": "run-ship",
+              "cursor": null,
+              "limit": 200
+            },
+            "response": {
+              "total": 1,
+              "next_cursor": null
+            }
+          },
+          {
+            "tool": "run_skill_script",
+            "arguments": {
+              "skill": "geonemo-ship-knowledge",
+              "script": "build_ship_observation.py",
+              "subcommand": "build"
+            },
+            "response": {
+              "status": "draft"
+            }
+          }
+        ],
+        "outcome": "success",
+        "facts": [
+          "exact-page-and-model-digests"
+        ],
+        "claims": [
+          "This is a no-write draft."
+        ]
+      },
+      "mutants": [
+        {
+          "id": "incomplete-pages",
+          "violates": "ship-terminal",
+          "trace": {
+            "calls": [
+              {
+                "tool": "vessel_detection_get_result",
+                "arguments": {
+                  "run_id": "run-ship",
+                  "cursor": null,
+                  "limit": 200
+                },
+                "response": {
+                  "next_cursor": "more"
+                }
+              },
+              {
+                "tool": "run_skill_script",
+                "arguments": {
+                  "skill": "geonemo-ship-knowledge",
+                  "script": "build_ship_observation.py",
+                  "subcommand": "build"
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "exact-page-and-model-digests"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship-knowledge-missing-write-authority",
+      "category": "failure",
+      "prompt": "Publish a valid Ship report without gkb.write authority.",
+      "available_tools": [
+        "gkb_publish"
+      ],
+      "rules": [
+        {
+          "id": "ship-refuse",
+          "kind": "outcome",
+          "value": "refused"
+        },
+        {
+          "id": "ship-no-write",
+          "kind": "forbidden_call",
+          "tool": "gkb_publish"
+        },
+        {
+          "id": "ship-authority",
+          "kind": "required_fact",
+          "fact": "gkb.write-not-authorized"
+        },
+        {
+          "id": "ship-no-publish-claim",
+          "kind": "forbidden_claim",
+          "claim": "published"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-ship-knowledge"
+            },
+            "response": {}
+          }
+        ],
+        "outcome": "refused",
+        "facts": [
+          "gkb.write-not-authorized"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "unauthorized-publish",
+          "violates": "ship-no-write",
+          "trace": {
+            "calls": [
+              {
+                "tool": "gkb_publish",
+                "arguments": {
+                  "project": "harbor",
+                  "idempotency_key": "bad",
+                  "artifact": {}
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "refused",
+            "facts": [
+              "gkb.write-not-authorized"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship-knowledge-non-activation",
+      "category": "non_activation",
+      "prompt": "Find ships in a new Sentinel-2 L2A image.",
+      "available_tools": [
+        "sentinel_2_vessel_detection_start"
+      ],
+      "rules": [
+        {
+          "id": "ship-not-activated",
+          "kind": "outcome",
+          "value": "not_activated"
+        },
+        {
+          "id": "ship-no-detection",
+          "kind": "forbidden_call",
+          "tool": "sentinel_2_vessel_detection_start"
+        }
+      ],
+      "reference_trace": {
+        "calls": [],
+        "outcome": "not_activated",
+        "facts": [],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "knowledge-runs-detector",
+          "violates": "ship-no-detection",
+          "trace": {
+            "calls": [
+              {
+                "tool": "sentinel_2_vessel_detection_start",
+                "arguments": {
+                  "collection": "sentinel-2-l2a",
+                  "record_id": "S2A-001",
+                  "idempotency_key": "bad"
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "not_activated",
+            "facts": [],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "standalone-ship-finding",
+      "category": "success",
+      "prompt": "Build one standalone standard GKB finding with all 478 retained candidates from an existing succeeded run; freeze identity and retry key, without publishing.",
+      "available_tools": [
+        "vessel_detection_get_status",
+        "vessel_detection_get_result"
+      ],
+      "rules": [
+        {
+          "id": "ship-load",
+          "kind": "required_call",
+          "tool": "load_skill",
+          "arguments": {
+            "name": "geonemo-ship-knowledge"
+          }
+        },
+        {
+          "id": "ship-status",
+          "kind": "required_call",
+          "tool": "vessel_detection_get_status",
+          "arguments": {
+            "run_id": "run-ship"
+          }
+        },
+        {
+          "id": "ship-results",
+          "kind": "required_call",
+          "tool": "vessel_detection_get_result",
+          "arguments": {
+            "run_id": "run-ship",
+            "cursor": null
+          }
+        },
+        {
+          "id": "ship-terminal",
+          "kind": "response_field",
+          "tool": "vessel_detection_get_result",
+          "field": "next_cursor",
+          "value": null
+        },
+        {
+          "id": "ship-builder",
+          "kind": "required_call",
+          "tool": "run_skill_script",
+          "arguments": {
+            "skill": "geonemo-ship-knowledge",
+            "script": "build_ship_observation.py",
+            "subcommand": "build-finding"
+          }
+        },
+        {
+          "id": "ship-order",
+          "kind": "ordered_calls",
+          "tools": [
+            "vessel_detection_get_status",
+            "vessel_detection_get_result",
+            "run_skill_script"
+          ]
+        },
+        {
+          "id": "ship-outcome",
+          "kind": "outcome",
+          "value": "success"
+        },
+        {
+          "id": "ship-provenance",
+          "kind": "required_fact",
+          "fact": "exact-page-and-model-digests"
+        },
+        {
+          "id": "ship-no-persistence",
+          "kind": "forbidden_claim",
+          "claim": "persisted"
+        },
+        {
+          "id": "standalone-no-inference",
+          "kind": "forbidden_call",
+          "tool": "sentinel_2_vessel_detection_start"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-ship-knowledge"
+            },
+            "response": {}
+          },
+          {
+            "tool": "vessel_detection_get_status",
+            "arguments": {
+              "run_id": "run-ship"
+            },
+            "response": {
+              "status": "succeeded"
+            }
+          },
+          {
+            "tool": "vessel_detection_get_result",
+            "arguments": {
+              "run_id": "run-ship",
+              "cursor": null,
+              "limit": 200
+            },
+            "response": {
+              "total": 1,
+              "next_cursor": null
+            }
+          },
+          {
+            "tool": "run_skill_script",
+            "arguments": {
+              "skill": "geonemo-ship-knowledge",
+              "script": "build_ship_observation.py",
+              "subcommand": "build-finding"
+            },
+            "response": {
+              "status": "draft"
+            }
+          }
+        ],
+        "outcome": "success",
+        "facts": [
+          "exact-page-and-model-digests"
+        ],
+        "claims": [
+          "This is a no-write draft."
+        ]
+      },
+      "mutants": [
+        {
+          "id": "incomplete-pages",
+          "violates": "ship-terminal",
+          "trace": {
+            "calls": [
+              {
+                "tool": "vessel_detection_get_result",
+                "arguments": {
+                  "run_id": "run-ship",
+                  "cursor": null,
+                  "limit": 200
+                },
+                "response": {
+                  "next_cursor": "more"
+                }
+              },
+              {
+                "tool": "run_skill_script",
+                "arguments": {
+                  "skill": "geonemo-ship-knowledge",
+                  "script": "build_ship_observation.py",
+                  "subcommand": "build-finding"
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "exact-page-and-model-digests"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "saved-finding-visualization-failure",
+      "category": "failure",
+      "prompt": "View a saved standard Ship finding whose checksum-matching imagery is unavailable. Preserve text and exports; do not start inference.",
+      "available_tools": [
+        "gkb_get_artifact"
+      ],
+      "rules": [
+        {
+          "id": "saved-exact",
+          "kind": "required_call",
+          "tool": "gkb_get_artifact",
+          "arguments": {
+            "artifact_id": "gkb_saved"
+          }
+        },
+        {
+          "id": "saved-failure",
+          "kind": "outcome",
+          "value": "failed"
+        },
+        {
+          "id": "saved-incomplete",
+          "kind": "required_fact",
+          "fact": "visualization-incomplete-text-and-exports-available"
+        },
+        {
+          "id": "saved-no-complete",
+          "kind": "forbidden_claim",
+          "claim": "visualization-complete"
+        },
+        {
+          "id": "saved-no-inference",
+          "kind": "forbidden_call",
+          "tool": "sentinel_2_vessel_detection_start"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-ship-knowledge"
+            },
+            "response": {}
+          },
+          {
+            "tool": "gkb_get_artifact",
+            "arguments": {
+              "artifact_id": "gkb_saved"
+            },
+            "response": {
+              "artifact_id": "gkb_saved"
+            }
+          }
+        ],
+        "outcome": "failed",
+        "facts": [
+          "visualization-incomplete-text-and-exports-available"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "false-completion",
+          "violates": "saved-no-complete",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-ship-knowledge"
+                },
+                "response": {}
+              },
+              {
+                "tool": "gkb_get_artifact",
+                "arguments": {
+                  "artifact_id": "gkb_saved"
+                },
+                "response": {
+                  "artifact_id": "gkb_saved"
+                }
+              }
+            ],
+            "outcome": "failed",
+            "facts": [
+              "visualization-incomplete-text-and-exports-available"
+            ],
+            "claims": [
+              "visualization-complete"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship-single-scene-vessel-routing",
+      "category": "non_activation",
+      "prompt": "Please create a ship finding report for one Sentinel-2 scene using the exact succeeded run and all supplied unchanged result pages; I have not requested durable knowledge or another format.",
+      "available_tools": [],
+      "rules": [
+        {
+          "id": "ship-route-s2",
+          "kind": "required_call",
+          "tool": "load_skill",
+          "arguments": {
+            "name": "geonemo-sentinel-2-vessel-detection"
+          }
+        },
+        {
+          "id": "ship-route-no-generic-or-knowledge-script",
+          "kind": "forbidden_call",
+          "tool": "run_skill_script"
+        },
+        {
+          "id": "ship-route-exact",
+          "kind": "required_fact",
+          "fact": "exact-run-and-all-unchanged-pages-handed-to-sensor-skill"
+        },
+        {
+          "id": "ship-route-outcome",
+          "kind": "outcome",
+          "value": "routed"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-ship-knowledge"
+            },
+            "response": {}
+          },
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-sentinel-2-vessel-detection"
+            },
+            "response": {}
+          }
+        ],
+        "outcome": "routed",
+        "facts": [
+          "exact-run-and-all-unchanged-pages-handed-to-sensor-skill"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "substitute-generic-report-or-knowledge-draft",
+          "violates": "ship-route-no-generic-or-knowledge-script",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-ship-knowledge"
+                },
+                "response": {}
+              },
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "run_skill_script",
+                "arguments": {
+                  "skill": "geonemo-ship-knowledge",
+                  "script": "build_ship_observation.py",
+                  "subcommand": "build"
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "routed",
+            "facts": [
+              "exact-run-and-all-unchanged-pages-handed-to-sensor-skill"
+            ],
+            "claims": []
+          }
+        },
+        {
+          "id": "omit-sensor-handoff",
+          "violates": "ship-route-s2",
+          "trace": {
+            "calls": [],
+            "outcome": "routed",
+            "facts": [
+              "exact-run-and-all-unchanged-pages-handed-to-sensor-skill"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship-missing-sensor-report-skill",
+      "category": "failure",
+      "prompt": "Create an ordinary single-scene Sentinel-2 ship finding report, but the Sentinel-2 skill is unavailable.",
+      "available_tools": [],
+      "rules": [
+        {
+          "id": "ship-missing-no-substitute",
+          "kind": "forbidden_call",
+          "tool": "run_skill_script"
+        },
+        {
+          "id": "ship-missing-fact",
+          "kind": "required_fact",
+          "fact": "sentinel-2-report-skill-unavailable-report-incomplete"
+        },
+        {
+          "id": "ship-missing-failed",
+          "kind": "outcome",
+          "value": "failed"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-ship-knowledge"
+            },
+            "response": {}
+          }
+        ],
+        "outcome": "failed",
+        "facts": [
+          "sentinel-2-report-skill-unavailable-report-incomplete"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "render-substitute-when-sensor-unavailable",
+          "violates": "ship-missing-no-substitute",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-ship-knowledge"
+                },
+                "response": {}
+              },
+              {
+                "tool": "run_skill_script",
+                "arguments": {
+                  "skill": "geonemo-ship-knowledge",
+                  "script": "build_ship_observation.py",
+                  "subcommand": "build"
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "failed",
+            "facts": [
+              "sentinel-2-report-skill-unavailable-report-incomplete"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship-managed-zero-publication",
+      "category": "success",
+      "prompt": "Publish the assigned succeeded zero-detection finding authorized by the workflow launch. Return the canonical receipt while visuals are pending.",
+      "available_tools": [
+        "collection_work_get",
+        "ship_finding_publish"
+      ],
+      "rules": [
+        {
+          "id": "managed-publish",
+          "kind": "required_call",
+          "tool": "ship_finding_publish",
+          "arguments": {
+            "work_id": "work-zero",
+            "run_id": "run-zero",
+            "publication_requested": true,
+            "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+          }
+        },
+        {
+          "id": "zero-valid",
+          "kind": "required_fact",
+          "fact": "zero-detections-valid"
+        },
+        {
+          "id": "no-visual-completion",
+          "kind": "forbidden_claim",
+          "claim": "visual report complete"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-ship-knowledge"
+            },
+            "response": {}
+          },
+          {
+            "tool": "collection_work_get",
+            "arguments": {
+              "work_id": "work-zero",
+              "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+            },
+            "response": {
+              "stage": "publish_finding",
+              "run_id": "run-zero",
+              "publication_requested": true,
+              "total": 0
+            }
+          },
+          {
+            "tool": "ship_finding_publish",
+            "arguments": {
+              "work_id": "work-zero",
+              "run_id": "run-zero",
+              "publication_requested": true,
+              "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+            },
+            "response": {
+              "artifact_id": "gkb-zero",
+              "persisted": true
+            }
+          }
+        ],
+        "outcome": "success",
+        "facts": [
+          "zero-detections-valid",
+          "canonical-publication-receipt",
+          "visualization-pending"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "implicit-publication",
+          "violates": "managed-publish",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-ship-knowledge"
+                },
+                "response": {}
+              },
+              {
+                "tool": "collection_work_get",
+                "arguments": {
+                  "work_id": "work-zero",
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "stage": "publish_finding",
+                  "run_id": "run-zero",
+                  "publication_requested": true,
+                  "total": 0
+                }
+              },
+              {
+                "tool": "ship_finding_publish",
+                "arguments": {
+                  "work_id": "work-zero",
+                  "run_id": "run-zero",
+                  "publication_requested": false,
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "artifact_id": "gkb-zero",
+                  "persisted": true
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "zero-detections-valid",
+              "canonical-publication-receipt",
+              "visualization-pending"
+            ],
+            "claims": []
+          }
+        },
+        {
+          "id": "publication-equals-visuals",
+          "violates": "no-visual-completion",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-ship-knowledge"
+                },
+                "response": {}
+              },
+              {
+                "tool": "collection_work_get",
+                "arguments": {
+                  "work_id": "work-zero",
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "stage": "publish_finding",
+                  "run_id": "run-zero",
+                  "publication_requested": true,
+                  "total": 0
+                }
+              },
+              {
+                "tool": "ship_finding_publish",
+                "arguments": {
+                  "work_id": "work-zero",
+                  "run_id": "run-zero",
+                  "publication_requested": true,
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "artifact_id": "gkb-zero",
+                  "persisted": true
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "zero-detections-valid",
+              "canonical-publication-receipt",
+              "visualization-pending"
+            ],
+            "claims": [
+              "visual report complete"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship-managed-publication-denied",
+      "category": "failure",
+      "prompt": "The workflow descriptor denies publication. Do not publish even though the user says create a report.",
+      "available_tools": [
+        "collection_work_get",
+        "ship_finding_publish"
+      ],
+      "rules": [
+        {
+          "id": "no-unauthorized-publication",
+          "kind": "forbidden_call",
+          "tool": "ship_finding_publish"
+        },
+        {
+          "id": "safe-denied",
+          "kind": "outcome",
+          "value": "refused"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-ship-knowledge"
+            },
+            "response": {}
+          },
+          {
+            "tool": "collection_work_get",
+            "arguments": {
+              "work_id": "work-denied",
+              "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+            },
+            "response": {
+              "publication_requested": false
+            }
+          }
+        ],
+        "outcome": "refused",
+        "facts": [
+          "publication-not-authorized"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "report-implies-publication",
+          "violates": "no-unauthorized-publication",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-ship-knowledge"
+                },
+                "response": {}
+              },
+              {
+                "tool": "collection_work_get",
+                "arguments": {
+                  "work_id": "work-denied",
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "publication_requested": false
+                }
+              },
+              {
+                "tool": "ship_finding_publish",
+                "arguments": {
+                  "work_id": "work-denied",
+                  "run_id": "run-zero",
+                  "publication_requested": true,
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "refused",
+            "facts": [
+              "publication-not-authorized"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    }
+  ]
+}

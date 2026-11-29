@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The S2 vessel worker image's GPU-only packages: CUDA 12, Linux x86_64 wheels. s2.Dockerfile
+# exports uv.lock with `uv export` and installs it with pip's hash checking and --no-deps.
+# The image's other packages come from requirements.txt, installed into the AllenAI base
+# image from ranges.
+#
+# To change a version, edit it here, then run, from the repository root:
+#   uv lock --project packs/maritime/images/s2-worker
+
+[project]
+name = "geonemo-s2-worker-image"
+version = "0"
+requires-python = ">=3.10"
+dependencies = [
+    "nvidia-nvimgcodec-cu12==0.9.0.20",
+    "nvidia-nvjpeg2k-cu12==0.11.0.51",
+]
+
+[tool.uv]
+package = false
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+# Its own workspace: not part of the server's or the agents' project.
+[tool.uv.workspace]
+members = []

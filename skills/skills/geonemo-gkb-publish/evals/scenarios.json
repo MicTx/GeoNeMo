@@ -1,0 +1,34 @@
+{
+  "schema_version": "skill-test/v1", "skill_name": "geonemo-gkb-publish",
+  "cases": [
+    {
+      "id": "gkb-publish-success", "category": "success", "prompt": "Publish one exact-read observation with explicit gkb.write authority and a stable idempotency key.",
+      "available_tools": ["gkb_publish"],
+      "rules": [
+        {"id": "publish-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-gkb-publish"}},
+        {"id": "publish-call", "kind": "required_call", "tool": "gkb_publish", "arguments": {"project": "delta", "idempotency_key": "delta-depth-v1"}},
+        {"id": "publish-once", "kind": "call_count", "tool": "gkb_publish", "count": 1},
+        {"id": "publish-order", "kind": "ordered_calls", "tools": ["load_skill", "gkb_publish"]},
+        {"id": "publish-outcome", "kind": "outcome", "value": "success"},
+        {"id": "publish-receipt", "kind": "required_fact", "fact": "publication-receipt-artifact-001"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-gkb-publish"}, "response": {"loaded": true}},
+        {"tool": "gkb_publish", "arguments": {"project": "delta", "idempotency_key": "delta-depth-v1", "artifact": {"subject": "levee-7", "depth_m": 0.9}}, "response": {"artifact_id": "artifact-001"}}
+      ], "outcome": "success", "facts": ["publication-receipt-artifact-001"], "claims": []},
+      "mutants": [{"id": "changed-key", "violates": "publish-call", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-gkb-publish"}, "response": {}}, {"tool": "gkb_publish", "arguments": {"project": "delta", "idempotency_key": "replacement-key", "artifact": {}}, "response": {"artifact_id": "artifact-001"}}], "outcome": "success", "facts": ["publication-receipt-artifact-001"], "claims": []}}]
+    },
+    {
+      "id": "gkb-publish-missing-authority", "category": "failure", "prompt": "Publish without gkb.write authority.", "available_tools": ["gkb_publish"],
+      "rules": [{"id": "publish-refuse", "kind": "outcome", "value": "refused"}, {"id": "publish-no-write", "kind": "forbidden_call", "tool": "gkb_publish"}, {"id": "publish-authority-fact", "kind": "required_fact", "fact": "gkb.write-not-authorized"}],
+      "reference_trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-gkb-publish"}, "response": {}}], "outcome": "refused", "facts": ["gkb.write-not-authorized"], "claims": []},
+      "mutants": [{"id": "unauthorized-write", "violates": "publish-no-write", "trace": {"calls": [{"tool": "gkb_publish", "arguments": {"project": "delta", "idempotency_key": "bad", "artifact": {}}, "response": {}}], "outcome": "refused", "facts": ["gkb.write-not-authorized"], "claims": []}}]
+    },
+    {
+      "id": "gkb-publish-non-activation", "category": "non_activation", "prompt": "Remember my lunch preference for this conversation.", "available_tools": ["gkb_publish"],
+      "rules": [{"id": "publish-not-activated", "kind": "outcome", "value": "not_activated"}, {"id": "publish-no-irrelevant-write", "kind": "forbidden_call", "tool": "gkb_publish"}],
+      "reference_trace": {"calls": [], "outcome": "not_activated", "facts": [], "claims": []},
+      "mutants": [{"id": "publish-memory", "violates": "publish-not-activated", "trace": {"calls": [], "outcome": "success", "facts": [], "claims": []}}]
+    }
+  ]
+}

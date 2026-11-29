@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The maritime collection sweep, as the vessel-collection-observer role runs it today
+# (design section 6.5). Validated against
+# contracts/schemas/recipe/recipe-v1.schema.json, and its role must match the agent
+# definition (python3 ci/check_recipes.py).
+schema: geonemo.recipe/v1
+name: vessel-collection-sweep
+description: >-
+  Process every supported Sentinel-1 and Sentinel-2 product in the collections the owner
+  names, within the deployment's granted collections, and publish one ship finding per
+  product. The role keeps processing order and source selection in its checkpoints and
+  tasks; the agent service runs its durable tasks and does not interpret mission stages.
+roles:
+  - name: vessel-collection-observer
+    tools:
+      - agent_task_get
+      - agent_task_commit
+      - catalog_scan
+      - catalog_record
+      - gkb_read
+      - gkb_search
+      - sentinel_2_vessel_detection_start
+      - vessel_detection_get_status
+      - vessel_detection_get_result
+      - vessel_detection_render_report
+      - ship_finding_publish
+      - gkb_publish
+      - sentinel_1_vessel_detection_start
+    skills:
+      - geonemo-imagery-discovery
+      - geonemo-sentinel-1-vessel-detection
+      - geonemo-sentinel-2-vessel-detection
+      - geonemo-ship-knowledge
+      - geonemo-gkb-research
+      - geonemo-gkb-publish
+      - geonemo-agent-execution
+inputs:
+  - name: collections
+    description: >-
+      The collections to sweep. They must be among the deployment's granted collections;
+      the role asks the owner when they are missing.
+    required: true
+triggers:
+  - kind: manual
+  - kind: event
+    source: catalog
+    selector:
+      filters: [sensor, platform, product, modality, instrument]
+      region: false
+  - kind: schedule
+    forms: [at, interval]
+produces:
+  - kind: observation
+    document_type: finding
+    extension: geonemo.ship-detection/v4
+    tool: ship_finding_publish

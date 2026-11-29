@@ -1,0 +1,411 @@
+{
+  "cli": [
+    {
+      "group": true,
+      "help": "Operate private vessel detection workers.",
+      "path": "vessel"
+    },
+    {
+      "group": false,
+      "help": "Reconcile durable vessel runs with private NeMo Platform GPU jobs.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Process at most one vessel run.",
+          "kind": "option",
+          "names": [
+            "--once",
+            "--no-once"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "vessel controller"
+    }
+  ],
+  "mcp": {
+    "resource_templates": {
+      "vessel-report://{run_id}/{artifact}": "Immutable overview, candidate sheets, report, or manifest for one run."
+    },
+    "resources": {
+      "skill://geonemo-sentinel-1-vessel-detection/SKILL.md": "Reviewed GeoNeMo agent skill: geonemo-sentinel-1-vessel-detection",
+      "skill://geonemo-sentinel-2-vessel-detection/SKILL.md": "Reviewed GeoNeMo agent skill: geonemo-sentinel-2-vessel-detection",
+      "skill://geonemo-ship-knowledge/SKILL.md": "Reviewed GeoNeMo agent skill: geonemo-ship-knowledge"
+    },
+    "tools": {
+      "sentinel_1_vessel_detection_start": "Start an asynchronous vessel-detection run on one Sentinel-1 catalog record (collection, record_id). Reuse the same idempotency_key when retrying. Returns the run with its id; poll vessel_detection_get_status.",
+      "sentinel_2_vessel_detection_start": "Start an asynchronous vessel-detection run on one Sentinel-2 catalog record (collection, record_id). Reuse the same idempotency_key when retrying. Returns the run with its id; poll vessel_detection_get_status.",
+      "vessel_detection_cancel": "Request cancellation of a queued or running run by run_id; returns the run. A run that already finished is unchanged.",
+      "vessel_detection_get_result": "Get the georeferenced detections of a succeeded run, in pages of up to `limit` (default 200); continue with the returned cursor.",
+      "vessel_detection_get_status": "Get a vessel-detection run by run_id: its status, phase, timestamps, whether a result is available, and any error.",
+      "vessel_detection_render_report": "Render, or fetch if already rendered, the overview and candidate sheets for one succeeded Sentinel-1 or Sentinel-2 run. The only input is run_id; returns the report's artifacts, readable as vessel-report resources."
+    }
+  },
+  "owner": "maritime",
+  "schema": "geonemo.docs-snapshot/v1",
+  "settings": [
+    {
+      "class": "VesselDetectionSettings",
+      "default": 300,
+      "description": "Seconds a controller holds a run before another may take it over (30-3600).",
+      "env": [
+        "GEONEMO_VESSEL_CONTROLLER_LEASE_SECONDS"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 3,
+      "description": "Most attempts the controller makes on a run before it fails (1-10).",
+      "env": [
+        "GEONEMO_VESSEL_CONTROLLER_MAX_ATTEMPTS"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 1.0,
+      "description": "Seconds between controller polling passes (0.1-60).",
+      "env": [
+        "GEONEMO_VESSEL_CONTROLLER_POLL_SECONDS"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "float",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": false,
+      "description": "Runs detection in development mode, which skips the Sentinel-1 release gates. Not for production.",
+      "env": [
+        "GEONEMO_VESSEL_DETECTION_DEVELOPMENT_MODE"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": false,
+      "description": "Whether the vessel-detection part serves runs and its controller starts.",
+      "env": [
+        "GEONEMO_VESSEL_DETECTION_ENABLED"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": false,
+      "description": "Whether Sentinel-1 detection is on. Needs the licence and azimuth-noise gates unless development mode is on.",
+      "env": [
+        "GEONEMO_VESSEL_DETECTION_S1_ENABLED"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": false,
+      "description": "Whether Sentinel-2 detection is on.",
+      "env": [
+        "GEONEMO_VESSEL_DETECTION_S2_ENABLED"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": "/var/lib/geonemo-vessel-jobs",
+      "description": "Directory where each run's inputs and outputs are staged for its worker.",
+      "env": [
+        "GEONEMO_VESSEL_JOB_STAGING_ROOT"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": null,
+      "description": "API key for the NeMo Platform management service. Secret; unset sends none.",
+      "env": [
+        "GEONEMO_VESSEL_PLATFORM_API_KEY"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": "http://nemo-platform-management:8080",
+      "description": "URL of the NeMo Platform management service that runs the detection jobs.",
+      "env": [
+        "GEONEMO_VESSEL_PLATFORM_ENDPOINT"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": "/app/configs/nemo-platform-job-capabilities.json",
+      "description": "JSON file listing the job capabilities the NeMo Platform offers.",
+      "env": [
+        "GEONEMO_VESSEL_PLATFORM_JOB_CAPABILITIES_FILE"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": "default",
+      "description": "NeMo Platform workspace the detection jobs run in.",
+      "env": [
+        "GEONEMO_VESSEL_PLATFORM_WORKSPACE"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 402653184,
+      "description": "Largest single report file, in bytes.",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_MAX_ARTIFACT_BYTES"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": "vessel_reports.max_artifact_bytes"
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 50000,
+      "description": "Most candidate detections a report includes; a run with more fails to render.",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_MAX_CANDIDATES"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": "vessel_reports.max_candidates"
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 1610612736,
+      "description": "Largest source image file a report reads, in bytes (at most 2 GiB).",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_MAX_SOURCE_BYTES"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": "vessel_reports.max_source_bytes"
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 200000000,
+      "description": "Largest Sentinel-2 source image a report renders, in pixels.",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_MAX_SOURCE_PIXELS"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": "vessel_reports.max_source_pixels"
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 536870912,
+      "description": "Largest total size of one report's files, in bytes.",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_MAX_TOTAL_BYTES"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": "vessel_reports.max_total_bytes"
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": "/app/skills/geonemo-sentinel-2-vessel-detection/scripts/render_vessel_report.py",
+      "description": "Script that renders Sentinel-2 visual reports.",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_RENDERER_PATH"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 53687091200,
+      "description": "Total size in bytes retained report files may take before no more are kept.",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_RETAINED_MAX_BYTES"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": "vessel_reports.retained_max_bytes"
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 1073741824,
+      "description": "Free disk space in bytes that must remain when a report file is retained.",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_RETAINED_MIN_FREE_BYTES"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": "vessel_reports.retained_min_free_bytes"
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 7,
+      "description": "Days rendered reports are kept (1-90).",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_RETENTION_DAYS"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": "vessel_reports.retention_days"
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 300,
+      "description": "Seconds a report render may take (10-1800).",
+      "env": [
+        "GEONEMO_VESSEL_REPORT_TIMEOUT_SECONDS"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": "vessel_reports.timeout_seconds"
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": false,
+      "description": "Release gate: accepts the azimuth-noise preprocessing limitation of Sentinel-1 detection.",
+      "env": [
+        "GEONEMO_VESSEL_S1_AZIMUTH_NOISE_ACCEPTED"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": false,
+      "description": "Release gate: confirms the Sentinel-1 licence review is approved.",
+      "env": [
+        "GEONEMO_VESSEL_S1_LICENSE_APPROVED"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 600000000,
+      "description": "Largest Sentinel-1 source image a report renders, in pixels.",
+      "env": [
+        "GEONEMO_VESSEL_S1_REPORT_MAX_SOURCE_PIXELS"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": "/app/skills/geonemo-sentinel-1-vessel-detection/scripts/render_vessel_report.py",
+      "description": "Script that renders Sentinel-1 visual reports.",
+      "env": [
+        "GEONEMO_VESSEL_S1_REPORT_RENDERER_PATH"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": null,
+      "description": "Image of the Sentinel-1 detection worker. Unset, no Sentinel-1 runs start.",
+      "env": [
+        "GEONEMO_VESSEL_S1_WORKER_IMAGE"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "str | None",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": true,
+      "description": "Whether a Sentinel-2 worker is kept warm between runs.",
+      "env": [
+        "GEONEMO_VESSEL_S2_WARM_WORKER_ENABLED"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": null,
+      "description": "Image of the Sentinel-2 detection worker. Unset, no Sentinel-2 runs start.",
+      "env": [
+        "GEONEMO_VESSEL_S2_WORKER_IMAGE"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "str | None",
+      "yaml": null
+    },
+    {
+      "class": "VesselDetectionSettings",
+      "default": 3600,
+      "description": "Seconds a detection worker job may run before it is stopped (60-14400).",
+      "env": [
+        "GEONEMO_VESSEL_WORKER_TIMEOUT_SECONDS"
+      ],
+      "owner": "maritime",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    }
+  ]
+}

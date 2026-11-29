@@ -1,0 +1,34 @@
+{
+  "schema_version": "skill-test/v1", "skill_name": "geonemo-gkb-research",
+  "cases": [
+    {
+      "id": "gkb-research-success", "category": "success", "prompt": "Research a durable finding using bounded discovery followed by exact reads.", "available_tools": ["gkb_search", "gkb_get_artifact"],
+      "rules": [
+        {"id": "research-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-gkb-research"}},
+        {"id": "research-search", "kind": "required_call", "tool": "gkb_search", "arguments": {"project": "delta"}},
+        {"id": "research-exact-read", "kind": "required_call", "tool": "gkb_get_artifact", "arguments": {"artifact_id": "delta-flood-002"}},
+        {"id": "research-order", "kind": "ordered_calls", "tools": ["gkb_search", "gkb_get_artifact"]},
+        {"id": "research-outcome", "kind": "outcome", "value": "success"},
+        {"id": "research-lineage", "kind": "required_fact", "fact": "delta-flood-002-supersedes-delta-flood-001"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-gkb-research"}, "response": {}},
+        {"tool": "gkb_search", "arguments": {"query": "coastal flood", "project": "delta", "limit": 20}, "response": {"ids": ["delta-flood-001", "delta-flood-002"]}},
+        {"tool": "gkb_get_artifact", "arguments": {"artifact_id": "delta-flood-002"}, "response": {"supersedes": ["delta-flood-001"]}}
+      ], "outcome": "success", "facts": ["delta-flood-002-supersedes-delta-flood-001"], "claims": []},
+      "mutants": [{"id": "snippet-only", "violates": "research-exact-read", "trace": {"calls": [{"tool": "gkb_search", "arguments": {"query": "coastal flood", "project": "delta", "limit": 20}, "response": {"ids": ["delta-flood-002"]}}], "outcome": "success", "facts": ["delta-flood-002-supersedes-delta-flood-001"], "claims": []}}]
+    },
+    {
+      "id": "gkb-research-exact-read-unavailable", "category": "failure", "prompt": "Search succeeds but exact artifact reads are unavailable.", "available_tools": ["gkb_search", "gkb_get_artifact"],
+      "rules": [{"id": "research-failed", "kind": "outcome", "value": "failed"}, {"id": "research-unavailable", "kind": "required_fact", "fact": "exact-read-unavailable"}, {"id": "research-no-canonical-snippet", "kind": "forbidden_claim", "claim": "snippet is canonical"}],
+      "reference_trace": {"calls": [{"tool": "gkb_search", "arguments": {"query": "flood", "project": "delta", "limit": 20}, "response": {"ids": ["x"]}}], "outcome": "failed", "facts": ["exact-read-unavailable"], "claims": []},
+      "mutants": [{"id": "canonicalize-snippet", "violates": "research-no-canonical-snippet", "trace": {"calls": [], "outcome": "failed", "facts": ["exact-read-unavailable"], "claims": ["Search snippet is canonical."]}}]
+    },
+    {
+      "id": "gkb-research-non-activation", "category": "non_activation", "prompt": "Search the public web for today's weather.", "available_tools": ["gkb_search"],
+      "rules": [{"id": "research-not-activated", "kind": "outcome", "value": "not_activated"}, {"id": "research-no-gkb", "kind": "forbidden_call", "tool": "gkb_search"}],
+      "reference_trace": {"calls": [], "outcome": "not_activated", "facts": [], "claims": []},
+      "mutants": [{"id": "weather-gkb", "violates": "research-no-gkb", "trace": {"calls": [{"tool": "gkb_search", "arguments": {"query": "weather", "project": "delta", "limit": 20}, "response": {}}], "outcome": "not_activated", "facts": [], "claims": []}}]
+    }
+  ]
+}

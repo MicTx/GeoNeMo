@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Opt-in overlay for a dedicated disposable Services stack, never production.
+services:
+  services-api:
+    environment:
+      GEONEMO_CLAY_ENABLED: "1"
+      GEONEMO_AUTH_ENABLED: "0"
+      GEONEMO_ENVIRONMENT_IDENTITY: isolated-development
+      GEONEMO_SERVER_IDENTITY: geonemo-clay-119
+      GEONEMO_MEDIA_GATEWAY_ENABLED: "1"
+    volumes:
+      - ${GEONEMO_CLAY_DEMO_MEDIA_ROOT:?Set the staged development media root}:/storage:ro
+  clay:
+    networks: [backend]

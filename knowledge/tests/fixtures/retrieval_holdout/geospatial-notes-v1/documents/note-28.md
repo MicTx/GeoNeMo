@@ -1,0 +1,3 @@
+# Estuary bloom survey: keep the blue-green chlorophyll protocol separate
+
+The fictional Estuary bloom team uses its own locally validated blue-and-green optical protocol and synthetic sample table to flag possible chlorophyll changes. It records sample timing and water-mask quality. This bloom indicator does not define the method used by the dredging sediment study, and the two local calibrations are not interchangeable. An apparent colour change alone cannot establish which constituent changed. This note intentionally shares the location and water-quality vocabulary with the sediment study while governing a different measurement target.

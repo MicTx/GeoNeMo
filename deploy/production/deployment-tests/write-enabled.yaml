@@ -1,0 +1,103 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+schema_version: geonemo-deployment-test/v1
+target:
+  api_url: https://geonemo-services.example.test
+  mcp_url: https://geonemo-services.example.test/mcp
+  server_identity: operator-selected-server
+  environment: production
+scenarios:
+  - discovery
+  - access
+  - catalog
+  - media
+  - gkb-read
+  - observability
+  - gkb
+  - embeddings
+  - clay
+  - vessels
+  - agent
+  - telemetry
+  - collaboration-search
+  - collaboration-events
+  - collaboration-fan
+allowed_effects: [gkb_publish, embedding, detection, agent_run, telemetry]
+required_capabilities: [catalog, gkb, gkb_projection, status]
+required_sensors: [sentinel-1, sentinel-2]
+require_traces: true
+require_resource_samples: true
+fixtures:
+  - collection: operator-approved-s2-canary
+    expected_count: 2
+    collection_jobs: true
+    records:
+      - id: approved-scene-1
+        sensor: sentinel-2
+        expected_metadata: {sensor: sentinel-2}
+      - id: approved-scene-2
+        sensor: sentinel-2
+        expected_metadata: {sensor: sentinel-2}
+  - collection: operator-approved-s1-canary
+    expected_count: 1
+    records:
+      - id: approved-s1-scene
+        sensor: sentinel-1
+        expected_metadata: {sensor: sentinel-1}
+setups:
+  # Replace these UUID placeholders with existing persisted setup IDs.
+  text: {id: "00000000-0000-0000-0000-000000000001", dimension: 1024}
+  imagery: {id: "00000000-0000-0000-0000-000000000002", dimension: 1024}
+  clay:
+    id: "00000000-0000-0000-0000-000000000003"
+    dimension: 1024
+    allowed_skips: [nodata_chip]
+retrieval:
+  # Replace every placeholder with an operator-approved, current shared fixture.
+  text: {corpus_id: operator-text-corpus, profile_id: operator-text-profile, space_id: operator-text-space, source_key: operator-text-source}
+  imagery: {corpus_id: operator-imagery-corpus, profile_id: operator-imagery-profile, space_id: operator-imagery-space, source_key: operator-imagery-source}
+  clay: {corpus_id: operator-clay-corpus, profile_id: operator-clay-profile, space_id: operator-clay-space, source_key: operator-clay-source}
+  gkb:
+    corpus_id: operator-gkb-corpus
+    profile_id: operator-gkb-profile
+    space_id: operator-gkb-space
+    source_key: operator-gkb-source
+    query_artifact_id: operator-retained-query-artifact
+agents:
+  worker: &agent
+    agent_id: operator-agent-id
+    release_id: operator-pinned-release-id
+    definition_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    connection_id: operator-owned-connection-id
+    model_id: operator-selected-model
+    max_turns: 64
+  producer: {<<: *agent, max_turns: 64, timeout_seconds: 600}
+  consumer: {<<: *agent, max_turns: 128, timeout_seconds: 600}
+workload:
+  concurrency: [1, 2, 4, 8, 16, 32]
+  waves: 3
+  burst_agents: 32
+  soak_agents: 8
+  soak_seconds: 1800
+  task_interval_seconds: 60
+  # Use "both" with at least 32 distinct approved records for disjoint-source coverage.
+  assignment: shared
+  variant: reuse
+  # Provision bounded groups, then submit each full task wave concurrently.
+  # Use 32 to exercise an all-at-once cold-start cohort explicitly.
+  startup_batch_size: 4
+limits:
+  max_instances: 32
+  max_launches: 256
+  max_tasks: 2048
+  max_detection_jobs: 16
+  max_embedding_jobs: 12
+  max_publications: 512
+  # Full runs include retained visual reports and delayed telemetry projection.
+  max_requests: 200000
+  max_bytes: 6442450944
+  max_response_bytes: 536870912
+  telemetry_timeout: 1200
+  drain_seconds: 1200
+  duration_seconds: 28800

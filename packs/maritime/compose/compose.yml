@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The maritime pack's services (design sections 2.6 and 2.7): the vessel controller and
+# the one-shot initialization of its job staging volume, which the shared NeMo Platform
+# also mounts and so waits for. deploy/compose_files.py adds this overlay after
+# deploy/compose.yml when an environment's parts.yaml names the maritime pack. Like every
+# overlay, its relative paths start at deploy/ (decision P51). This folder mirrors
+# deploy/: media.yml joins deploy/media.yml, development/lifecycle.yml joins
+# deploy/development/lifecycle.yml.
+
+services:
+  vessel-storage-init:
+    image: ${GEONEMO_SERVICES_IMAGE:-geonemo-services:local}
+    user: "0:0"
+    restart: "no"
+    network_mode: none
+    entrypoint: ["install", "-d", "-o", "10001", "-g", "10001", "-m", "0750", "/var/lib/geonemo-vessel-jobs"]
+    volumes:
+      - nemo_jobs_data:/var/lib/geonemo-vessel-jobs
+
+  vessel-controller:
+    extends: {file: templates.yml, service: server}
+    command: ["geonemo-services", "vessel", "controller"]
+    depends_on:
+      vessel-storage-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      nemo-platform:
+        condition: service_healthy
+    volumes:
+      - nemo_jobs_data:/var/lib/geonemo-vessel-jobs
+
+  nemo-platform:
+    depends_on:
+      vessel-storage-init:
+        condition: service_completed_successfully

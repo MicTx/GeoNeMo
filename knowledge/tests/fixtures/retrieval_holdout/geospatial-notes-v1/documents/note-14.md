@@ -1,0 +1,3 @@
+# Highland composite: publish the per-pixel observation count
+
+The fictional Highland project builds a monthly optical composite from several cloudy scenes. The processing rule records how many usable observations support each output pixel and marks a pixel unknown when that count is zero. A composite value without support must not be filled with a plausible-looking clear observation. Analysts report the count layer alongside the composite so uneven temporal coverage remains visible. This is a multi-scene support-count workflow. It does not by itself decide whether a particular bright mountain pixel is snow or cloud.

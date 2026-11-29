@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1241" width="960" height="1241" role="img" aria-labelledby="title desc">
+<title id="title">Embedding and retrieval</title>
+<desc id="desc">A corpus, an embedding job and a search. The API queues work; a worker prepares, encodes, stores and indexes it; searches read the serving index.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4d4d4d"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4d4d4d"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#004831"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#952fc6"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="1240" rx="8" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#1a1a1a" font-weight="700">Embedding and retrieval</text>
+<text x="16.0" y="57.0" font-size="13" fill="#666666" xml:space="preserve">A corpus, an embedding job and a search. The API queues work; a worker prepares, encodes, stores and indexes it; searches read the</text>
+<text x="16.0" y="75.2" font-size="13" fill="#666666" xml:space="preserve">serving index.</text>
+<g><title>Client or agent</title>
+<rect x="21.0" y="90.4" width="144.7" height="72.0" rx="8" fill="#f7f7f7" stroke="#808080" stroke-width="1.8"/>
+<text x="29.0" y="110.4" font-size="13" fill="#333333" xml:space="preserve" font-weight="700">Client or agent</text>
+<text x="29.0" y="126.4" font-size="11" fill="#666666" xml:space="preserve">REST or MCP</text>
+</g>
+<g><title>Retrieval API
+container services-api</title>
+<rect x="175.7" y="90.4" width="144.7" height="72.0" rx="8" fill="#f1f8e4" stroke="#76b900" stroke-width="1.8"/>
+<text x="183.7" y="110.4" font-size="13" fill="#004831" xml:space="preserve" font-weight="700">Retrieval API</text>
+<text x="183.7" y="126.4" font-size="11" fill="#666666" xml:space="preserve">/v1/retrieval</text>
+<text x="183.7" y="141.4" font-size="10.5" fill="#004831" class="m">services-api</text>
+</g>
+<g><title>Job registry
+code knowledge/embedding_retrieval/lifecycle.py:Lifecycle</title>
+<rect x="330.3" y="90.4" width="144.7" height="72.0" rx="8" fill="#ffffff" stroke="#808080" stroke-width="1.8" stroke-dasharray="2 3"/>
+<text x="338.3" y="110.4" font-size="13" fill="#333333" xml:space="preserve" font-weight="700">Job registry</text>
+<text x="338.3" y="126.4" font-size="11" fill="#666666" xml:space="preserve">PostgreSQL</text>
+</g>
+<g><title>Retrieval worker
+container retrieval-worker
+code knowledge/embedding_retrieval/worker.py:Worker</title>
+<rect x="485.0" y="90.4" width="144.7" height="72.0" rx="8" fill="#f1f8e4" stroke="#76b900" stroke-width="1.8"/>
+<text x="493.0" y="110.4" font-size="13" fill="#004831" xml:space="preserve" font-weight="700">Retrieval worker</text>
+<text x="493.0" y="126.4" font-size="11" fill="#666666" xml:space="preserve">leases jobs</text>
+<text x="493.0" y="141.4" font-size="10.5" fill="#004831" class="m">retrieval-worker</text>
+</g>
+<g><title>Encoder
+code core/parts.py:PartRegistry.add_embedding_adapter</title>
+<rect x="639.7" y="90.4" width="144.7" height="72.0" rx="8" fill="#e8f0ed" stroke="#004831" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="647.7" y="110.4" font-size="13" fill="#004831" xml:space="preserve" font-weight="700">Encoder</text>
+<text x="647.7" y="126.4" font-size="11" fill="#666666" xml:space="preserve">model pack adapter</text>
+</g>
+<g><title>Artifacts and index
+code knowledge/embedding_retrieval/milvus.py:MilvusBatchIndex</title>
+<rect x="794.3" y="90.4" width="144.7" height="72.0" rx="8" fill="#ffffff" stroke="#808080" stroke-width="1.8" stroke-dasharray="2 3"/>
+<text x="802.3" y="110.4" font-size="13" fill="#333333" xml:space="preserve" font-weight="700">Artifacts and</text>
+<text x="802.3" y="127.4" font-size="13" fill="#333333" xml:space="preserve" font-weight="700">index</text>
+<text x="802.3" y="143.4" font-size="11" fill="#666666" xml:space="preserve">vector files, Milvus</text>
+</g>
+<line x1="93.3" y1="162.4" x2="93.3" y2="1185.4" stroke="#cccccc" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="248.0" y1="162.4" x2="248.0" y2="1185.4" stroke="#cccccc" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="402.7" y1="162.4" x2="402.7" y2="1185.4" stroke="#cccccc" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="557.3" y1="162.4" x2="557.3" y2="1185.4" stroke="#cccccc" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="712.0" y1="162.4" x2="712.0" y2="1185.4" stroke="#cccccc" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="866.7" y1="162.4" x2="866.7" y2="1185.4" stroke="#cccccc" stroke-width="1.4" stroke-dasharray="3 4"/>
+<g><title>REST POST /v1/retrieval/corpora
+MCP tool retrieval_create_corpus</title>
+<rect x="46.9" y="174.4" width="247.6" height="51.5" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="170.7" y="188.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Create a corpus from catalog sources</text>
+<text x="170.7" y="204.9" font-size="11" fill="#004831" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#004831">POST /v1/retrieval/corpora</tspan></text>
+<text x="170.7" y="219.9" font-size="11" fill="#1a1a1a" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#1a1a1a">MCP retrieval_create_corpus</tspan></text>
+<line x1="102.3" y1="235.9" x2="244.0" y2="235.9" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="93.3" cy="235.9" r="9" fill="#76b900"/>
+<text x="93.3" y="239.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">1</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/service.py:RetrievalService.create_corpus
+code knowledge/embedding_retrieval/lifecycle.py:Lifecycle.create_corpus</title>
+<rect x="173.3" y="249.9" width="304.0" height="39.0" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="325.3" y="264.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Record the corpus and the sources that belong</text>
+<text x="325.3" y="281.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">to it</text>
+<line x1="257.0" y1="298.9" x2="398.7" y2="298.9" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="248.0" cy="298.9" r="9" fill="#76b900"/>
+<text x="248.0" y="302.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">2</text>
+</g>
+<g><title>REST POST /v1/retrieval/corpora/{corpus_id}/jobs
+MCP tool retrieval_submit</title>
+<rect x="23.1" y="312.9" width="295.2" height="69.0" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="170.7" y="327.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Submit an embedding job for one source and</text>
+<text x="170.7" y="344.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">one embedding space</text>
+<text x="170.7" y="360.9" font-size="11" fill="#004831" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#004831">POST /v1/retrieval/corpora/{corpus_id}/jobs</tspan></text>
+<text x="170.7" y="375.9" font-size="11" fill="#1a1a1a" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#1a1a1a">MCP retrieval_submit</tspan></text>
+<line x1="102.3" y1="391.9" x2="244.0" y2="391.9" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="93.3" cy="391.9" r="9" fill="#76b900"/>
+<text x="93.3" y="395.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">3</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/service.py:RetrievalService.submit
+code knowledge/embedding_retrieval/lifecycle.py:Lifecycle.submit</title>
+<rect x="177.6" y="405.9" width="295.5" height="39.0" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="325.3" y="420.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Queue the job with an idempotency key and a</text>
+<text x="325.3" y="437.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">reference to the caller&#x27;s model grant</text>
+<line x1="257.0" y1="454.9" x2="398.7" y2="454.9" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="248.0" cy="454.9" r="9" fill="#76b900"/>
+<text x="248.0" y="458.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">4</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/worker.py:Worker.run_once
+code knowledge/embedding_retrieval/lifecycle.py:Lifecycle.claim</title>
+<rect x="336.2" y="468.9" width="287.6" height="21.5" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="480.0" y="483.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Find a runnable job and claim it with a lease</text>
+<line x1="548.3" y1="500.4" x2="406.7" y2="500.4" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="557.3" cy="500.4" r="9" fill="#76b900"/>
+<text x="557.3" y="504.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">5</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/pipeline.py:Pipeline.run
+code knowledge/embedding_retrieval/ports.py:Preparer</title>
+<text x="609.3" y="528.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Prepare: read the source and make model inputs</text>
+<text x="609.3" y="546.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve">within the byte budget</text>
+<path d="M566.3,522.4 h31 v20.0 h-38" fill="none" stroke="#4d4d4d" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<circle cx="557.3" cy="522.4" r="9" fill="#76b900"/>
+<text x="557.3" y="526.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">6</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/ports.py:Encoder</title>
+<rect x="504.5" y="563.4" width="260.2" height="21.5" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="634.7" y="577.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Encode the inputs, after GPU admission</text>
+<line x1="566.3" y1="594.9" x2="708.0" y2="594.9" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="557.3" cy="594.9" r="9" fill="#76b900"/>
+<text x="557.3" y="598.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">7</text>
+</g>
+<g><title>One vector per input</title>
+<rect x="565.9" y="608.9" width="137.6" height="21.5" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="634.7" y="623.4" font-size="12.5" fill="#666666" xml:space="preserve" text-anchor="middle">One vector per input</text>
+<line x1="703.0" y1="640.4" x2="561.3" y2="640.4" stroke="#666666" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#a-dark)"/>
+<circle cx="712.0" cy="640.4" r="9" fill="#76b900"/>
+<text x="712.0" y="644.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">8</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/ports.py:ArtifactStore
+code knowledge/embedding_retrieval/lifecycle.py:Lifecycle.persist</title>
+<rect x="560.1" y="654.4" width="303.8" height="39.0" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="712.0" y="668.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Write the vector artifacts, then record them on</text>
+<text x="712.0" y="686.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">the job</text>
+<line x1="566.3" y1="703.4" x2="862.7" y2="703.4" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="557.3" cy="703.4" r="9" fill="#76b900"/>
+<text x="557.3" y="707.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">9</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/milvus.py:MilvusBatchIndex.build</title>
+<rect x="563.4" y="717.4" width="297.3" height="39.0" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="712.0" y="731.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Build an index generation and wait until it can</text>
+<text x="712.0" y="749.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">serve</text>
+<line x1="566.3" y1="766.4" x2="862.7" y2="766.4" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="557.3" cy="766.4" r="9" fill="#76b900"/>
+<text x="557.3" y="770.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">10</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/lifecycle.py:Lifecycle.publish</title>
+<rect x="335.4" y="780.4" width="289.2" height="39.0" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="480.0" y="794.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Publish the generation atomically. The job is</text>
+<text x="480.0" y="812.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">completed</text>
+<line x1="548.3" y1="829.4" x2="406.7" y2="829.4" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="557.3" cy="829.4" r="9" fill="#76b900"/>
+<text x="557.3" y="833.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">11</text>
+</g>
+<g><title>REST GET /v1/retrieval/corpora/{corpus_id}/jobs/{job_id}
+code knowledge/embedding_retrieval/lifecycle.py:STAGES</title>
+<rect x="17.5" y="843.4" width="306.4" height="86.5" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="170.7" y="857.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Poll the job. Its stages are queued, resolved,</text>
+<text x="170.7" y="875.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">prepared, embedded, persisted, searchable and</text>
+<text x="170.7" y="892.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">completed</text>
+<text x="170.7" y="908.9" font-size="11" fill="#004831" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#004831">GET /v1/retrieval/corpora/{corpus_id}/jobs/</tspan></text>
+<text x="170.7" y="923.9" font-size="11" fill="#004831" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#004831">{job_id}</tspan></text>
+<line x1="102.3" y1="939.9" x2="244.0" y2="939.9" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="93.3" cy="939.9" r="9" fill="#76b900"/>
+<text x="93.3" y="943.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">12</text>
+</g>
+<g><title>REST POST /v1/retrieval/search
+MCP tool retrieval_search</title>
+<rect x="19.5" y="953.9" width="302.4" height="69.0" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="170.7" y="968.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Search with text, content, a vector or a stored</text>
+<text x="170.7" y="985.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">artifact</text>
+<text x="170.7" y="1001.9" font-size="11" fill="#004831" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#004831">POST /v1/retrieval/search</tspan></text>
+<text x="170.7" y="1016.9" font-size="11" fill="#1a1a1a" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#1a1a1a">MCP retrieval_search</tspan></text>
+<line x1="102.3" y1="1032.9" x2="244.0" y2="1032.9" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="93.3" cy="1032.9" r="9" fill="#76b900"/>
+<text x="93.3" y="1036.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">13</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/service.py:RetrievalService.search
+code knowledge/embedding_retrieval/query.py:QueryEncoder</title>
+<rect x="309.8" y="1046.9" width="340.4" height="21.5" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="480.0" y="1061.4" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Encode a text or content query with the same space</text>
+<line x1="257.0" y1="1078.4" x2="708.0" y2="1078.4" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="248.0" cy="1078.4" r="9" fill="#76b900"/>
+<text x="248.0" y="1082.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">14</text>
+</g>
+<g><title>code knowledge/embedding_retrieval/milvus.py:MilvusBatchIndex.search_corpus</title>
+<rect x="355.2" y="1092.4" width="404.3" height="21.5" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="557.3" y="1106.9" font-size="12.5" fill="#1a1a1a" xml:space="preserve" text-anchor="middle">Search the serving index, with filters and an optional snapshot</text>
+<line x1="257.0" y1="1123.9" x2="862.7" y2="1123.9" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="248.0" cy="1123.9" r="9" fill="#76b900"/>
+<text x="248.0" y="1127.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">15</text>
+</g>
+<g><title>Ranked hits with their provenance</title>
+<rect x="57.9" y="1137.9" width="225.6" height="21.5" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="170.7" y="1152.4" font-size="12.5" fill="#666666" xml:space="preserve" text-anchor="middle">Ranked hits with their provenance</text>
+<line x1="239.0" y1="1169.4" x2="97.3" y2="1169.4" stroke="#666666" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#a-dark)"/>
+<circle cx="248.0" cy="1169.4" r="9" fill="#76b900"/>
+<text x="248.0" y="1173.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">16</text>
+</g>
+<rect x="16.0" y="1191.4" width="20.0" height="14.0" rx="3" fill="#f7f7f7" stroke="#808080" stroke-width="1.6"/>
+<text x="42.0" y="1202.9" font-size="12" fill="#666666">caller</text>
+<rect x="97.5" y="1191.4" width="20.0" height="14.0" rx="3" fill="#f1f8e4" stroke="#76b900" stroke-width="1.6"/>
+<text x="123.5" y="1202.9" font-size="12" fill="#666666">toolkit</text>
+<rect x="183.9" y="1191.4" width="20.0" height="14.0" rx="3" fill="#ffffff" stroke="#808080" stroke-width="1.6" stroke-dasharray="2 3"/>
+<text x="209.9" y="1202.9" font-size="12" fill="#666666">state</text>
+<rect x="263.3" y="1191.4" width="20.0" height="14.0" rx="3" fill="#e8f0ed" stroke="#004831" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="289.3" y="1202.9" font-size="12" fill="#666666">pack</text>
+<line x1="16.0" y1="1219.4" x2="46.0" y2="1219.4" stroke="#4d4d4d" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<text x="54.0" y="1223.4" font-size="12" fill="#666666">call</text>
+<line x1="96.0" y1="1219.4" x2="126.0" y2="1219.4" stroke="#666666" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#a-dark)"/>
+<text x="134.0" y="1223.4" font-size="12" fill="#666666">reply</text>
+</svg>

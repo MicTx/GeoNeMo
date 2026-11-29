@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 639" width="960" height="639" role="img" aria-labelledby="title desc">
+<title id="title">Tools</title>
+<desc id="desc">GPU tool services: admission, status and control, jobs, and the tool families packs add.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4d4d4d"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4d4d4d"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#004831"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#952fc6"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="638" rx="8" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#1a1a1a" font-weight="700">Tools</text>
+<text x="16.0" y="57.0" font-size="13" fill="#666666" xml:space="preserve">GPU tool services: admission, status and control, jobs, and the tool families packs add.</text>
+<rect x="16.0" y="72.2" width="928.0" height="330.0" rx="10" fill="#f1f8e4" stroke="#76b900" stroke-width="2"/>
+<text x="30.0" y="92.2" font-size="12" fill="#004831" font-weight="700" letter-spacing="0.6">TOOLS</text>
+<text x="94.8" y="92.2" font-size="11.5" fill="#666666">tools/</text>
+<g transform="translate(28.0,106.2)">
+<rect x="0" y="0" width="447.0" height="134.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">GPU time sharing</text>
+<text x="12.0" y="43.0" font-size="11" fill="#666666" xml:space="preserve"><tspan class="m" fill="#666666">tools/gpu_admission.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Durable GPU admission shared by controllers and workers, with</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">history and an audit trail. Work asks for admission before it uses a</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">GPU.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#666666" font-weight="700">State</text>
+<text x="66.0" y="121.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">an admission store private to NeMo Platform</text>
+</g>
+<g transform="translate(485.0,106.2)">
+<rect x="0" y="0" width="447.0" height="134.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">GPU status + control</text>
+<text x="12.0" y="43.0" font-size="11" fill="#666666" xml:space="preserve"><tspan class="m" fill="#666666">tools/gpu_control.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Per-GPU status, and enabling or disabling a GPU. Changes need</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">the GPU management scope.</text>
+<text x="12.0" y="102.0" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="102.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/status/gpus</tspan></text>
+</g>
+<g transform="translate(28.0,250.2)">
+<rect x="0" y="0" width="447.0" height="134.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">GPU jobs</text>
+<text x="12.0" y="43.0" font-size="11" fill="#666666" xml:space="preserve"><tspan class="m" fill="#666666">tools/gpu_jobs.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">The port a tool family launches GPU workers through. The backend</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">is NeMo Platform Jobs.</text>
+<text x="12.0" y="102.0" font-size="10.5" fill="#666666" font-weight="700">Runs on</text>
+<text x="66.0" y="102.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">nemo-platform</tspan></text>
+</g>
+<g transform="translate(485.0,250.2)">
+<rect x="0" y="0" width="447.0" height="134.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Run controller</text>
+<text x="12.0" y="43.0" font-size="11" fill="#666666" xml:space="preserve"><tspan class="m" fill="#666666">tools/runs/controller.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Leases durable runs, submits their GPU jobs, follows job status,</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">checks results, and retries or fails runs. A tool family subclasses</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">it.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#666666" font-weight="700">State</text>
+<text x="66.0" y="121.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">run records in the tools schema, kept by the family&#x27;s store</text>
+</g>
+<rect x="16.0" y="414.2" width="928.0" height="209.5" rx="10" fill="#e8f0ed" stroke="#004831" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="30.0" y="434.2" font-size="12" fill="#004831" font-weight="700" letter-spacing="0.6">TOOL FAMILIES</text>
+<text x="165.1" y="434.2" font-size="11.5" fill="#666666">from packs</text>
+<g transform="translate(28.0,448.2)">
+<rect x="0" y="0" width="904.0" height="157.5" rx="8" fill="#ffffff" stroke="#004831" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Maritime vessel detection</text>
+<text x="12.0" y="43.0" font-size="11" fill="#666666" xml:space="preserve"><tspan class="m" fill="#666666">packs/maritime/vessel_detection/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">The tool family built today. It adds its own routes, MCP tools, run store and worker images, and runs its controller in its own container.</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Workers read a fixed request file and write a result file.</text>
+<text x="12.0" y="102.0" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="102.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/vessel-detection</tspan></text>
+<text x="12.0" y="122.5" font-size="10.5" fill="#666666" font-weight="700">MCP</text>
+<text x="66.0" y="123.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">vessel_detection_*, sentinel_1_vessel*, sentinel_2_vessel*</tspan></text>
+<text x="12.0" y="143.0" font-size="10.5" fill="#666666" font-weight="700">Runs as</text>
+<text x="66.0" y="143.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">vessel-controller, vessel-storage-init</tspan></text>
+</g>
+</svg>

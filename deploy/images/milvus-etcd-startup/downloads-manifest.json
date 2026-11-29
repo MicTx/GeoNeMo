@@ -1,0 +1,64 @@
+{
+  "downloads": [
+    {
+      "filename": "source.tar.gz",
+      "url": "https://codeload.github.com/milvus-io/milvus/tar.gz/95ec6785266f284d4bfe9c0d7a56f5390243a6b1",
+      "sha256": "e2d14007b8851b3d310eb149eb25c97252d71d0c307533a3d46d6a0c1d03b900",
+      "bytes": 31218166
+    },
+    {
+      "filename": "go1.25.13.linux-amd64.tar.gz",
+      "url": "https://go.dev/dl/go1.25.13.linux-amd64.tar.gz",
+      "sha256": "39042a078ea9ceebe3ecda4a7188f0f5b96e14a071d27923ba7f40b456e85ae3",
+      "bytes": 59908810
+    },
+    {
+      "filename": "milvus-storage.tar.gz",
+      "url": "https://codeload.github.com/milvus-io/milvus-storage/tar.gz/1f14008",
+      "sha256": "4ab2a0205c10192f62bb7c8b2160605cb6e45657897baafe66365d0048c1c68c",
+      "bytes": 632473
+    },
+    {
+      "filename": "milvus-common.tar.gz",
+      "url": "https://codeload.github.com/zilliztech/milvus-common/tar.gz/54cb8fe",
+      "sha256": "ac42531745d38acf5e7cc8d3c42d36bb9ca4bed288df88c02422d99059109ce2",
+      "bytes": 136772
+    },
+    {
+      "filename": "rocksdb.tar.gz",
+      "url": "https://codeload.github.com/facebook/rocksdb/tar.gz/refs/tags/v6.29.5",
+      "sha256": "ddbf84791f0980c0bbce3902feb93a2c7006f6f53bfd798926143e31d4d756f0",
+      "bytes": 9508915
+    },
+    {
+      "filename": "librdkafka.tar.gz",
+      "url": "https://codeload.github.com/confluentinc/librdkafka/tar.gz/refs/tags/v2.6.1",
+      "sha256": "0ddf205ad8d36af0bc72a2fec20639ea02e1d583e353163bf7f4683d949e901b",
+      "bytes": 4742684
+    },
+    {
+      "filename": "arrow.tar.gz",
+      "url": "https://codeload.github.com/apache/arrow/tar.gz/refs/tags/apache-arrow-17.0.0",
+      "sha256": "8379554d89f19f2c8db63620721cabade62541f47a4e706dfb0a401f05a713ef",
+      "bytes": 21478486
+    },
+    {
+      "filename": "cuda_cudart.tar.xz",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/linux-x86_64/cuda_cudart-linux-x86_64-12.9.79-archive.tar.xz",
+      "sha256": "1f6ad42d4f530b24bfa35894ccf6b7209d2354f59101fd62ec4a6192a184ce99",
+      "bytes": 1514676
+    },
+    {
+      "filename": "cuda_nvcc.tar.xz",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/linux-x86_64/cuda_nvcc-linux-x86_64-12.9.86-archive.tar.xz",
+      "sha256": "7a1a5b652e5ef85c82b721d10672fc9a2dbaab44e9bd3c65a69517bf53998c35",
+      "bytes": 81100244
+    },
+    {
+      "filename": "jemalloc.tar.bz2",
+      "url": "https://github.com/jemalloc/jemalloc/releases/download/5.2.1/jemalloc-5.2.1.tar.bz2",
+      "sha256": "34330e5ce276099e2e8950d9335db5a875689a4c6a56751ef3b1d8c537f887f6",
+      "bytes": 554279
+    }
+  ]
+}

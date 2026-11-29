@@ -1,0 +1,3 @@
+# Dateline island search: split the wrapped longitude interval
+
+The fictional Dateline survey searches a narrow island corridor crossing the antimeridian. The request format accepts ordinary non-wrapping west-to-east boxes, so the client splits the corridor into two boxes meeting at the date line. The two result sets are combined and duplicate source IDs are removed. Taking the numerical minimum and maximum longitude would instead describe almost the entire globe and is rejected for this exercise. This policy handles a wrapped geographic extent; it does not change the longitude-before-latitude axis convention.

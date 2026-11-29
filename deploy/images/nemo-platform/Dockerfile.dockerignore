@@ -1,0 +1,8 @@
+# Build context for this Dockerfile: the repository root, limited to what it copies.
+*
+!LICENSE
+!NOTICE
+!deploy/images/nemo-platform/nemo-platform.yaml
+!deploy/images/nemo-platform/nemo-platform-job-capabilities.json
+!tools/gpu_admission.py
+!deploy/images/nemo-platform/*.py

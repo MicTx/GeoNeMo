@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Mounts an approved media source read-only. Each optional part's mounts are in its
+# <part>/compose/media.yml, which deploy/compose_files.py adds after this file.
+services:
+  services-api:
+    volumes:
+      - ${GEONEMO_MEDIA_STORAGE_SOURCE:?set an approved absolute media source}:/storage:ro
+  retrieval-worker:
+    volumes:
+      - ${GEONEMO_MEDIA_STORAGE_SOURCE:?set an approved absolute media source}:/storage:ro

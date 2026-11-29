@@ -1,0 +1,136 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The reference application's services (design sections 2.3 and 2.7): the console,
+# monitoring's API process, telemetry retention, the agent monitor with its DCGM exporter,
+# and the Phoenix trace store with its volume. deploy/compose_files.py adds this overlay
+# after deploy/compose.yml when an environment's parts.yaml names a reference application
+# part. Like every overlay, its relative paths start at deploy/ (decision P51). This
+# folder mirrors deploy/: development/compose.yml joins deploy/development/compose.yml,
+# and so on.
+
+services:
+  console:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    image: ${GEONEMO_CONSOLE_IMAGE:-geonemo-services-console:local}
+    build:
+      context: ../reference/application
+      dockerfile: console.Dockerfile
+    restart: unless-stopped
+    environment:
+      GEONEMO_SERVICES_API_URL: ${GEONEMO_CONSOLE_API_URL:-http://services-api:8000}
+      GEONEMO_CONSOLE_ENVIRONMENT: ${GEONEMO_CONSOLE_ENVIRONMENT:-production}
+      GEONEMO_SERVICES_GIT_SHA: ${GEONEMO_SERVICES_GIT_SHA:-unknown}
+      PORT: 3100
+    ports:
+      - "${GEONEMO_CONSOLE_BIND_ADDRESS:-127.0.0.1}:${GEONEMO_CONSOLE_PORT:-3100}:3100"
+    depends_on:
+      services-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3100/api/config"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - backend
+
+  # Monitoring's API, in its own process (phase 7, #94). services-api forwards its paths.
+  # It reads the agent service over its API, so it gets no agents database login (P217).
+  monitoring-api:
+    extends: {file: templates.yml, service: toolkit-server}
+    command: ["geonemo-services", "api", "--role", "monitoring", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ${GEONEMO_GKB_STORAGE_SOURCE:-gkb_data}:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:8000/v1/health/live', timeout=3)
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  phoenix:
+    image: arizephoenix/phoenix:version-19.4.0
+    restart: unless-stopped
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
+    volumes:
+      - phoenix_data:/mnt/data
+    ports:
+      - "${GEONEMO_PHOENIX_BIND_ADDRESS:-127.0.0.1}:${GEONEMO_PHOENIX_HTTP_PORT:-6006}:6006"
+      - "${GEONEMO_OTLP_BIND_ADDRESS:-127.0.0.1}:${GEONEMO_PHOENIX_GRPC_PORT:-4317}:4317"
+    networks:
+      - backend
+      - agent_runtime
+
+  telemetry-retention:
+    extends: {file: templates.yml, service: server}
+    command: ["geonemo-services", "telemetry-retention"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ${GEONEMO_GKB_STORAGE_SOURCE:-gkb_data}:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+
+  agent-monitor:
+    extends: {file: templates.yml, service: server}
+    profiles: ["agent-monitoring"]
+    command: ["geonemo-services", "agents", "monitor"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nemo-platform:
+        condition: service_healthy
+      dcgm-exporter:
+        condition: service_started
+    volumes:
+      - agent_monitor_exchange:/var/lib/geonemo/agent-monitor:ro
+
+  # GPU telemetry for the agent monitor, its only reader.
+  dcgm-exporter:
+    profiles: ["agent-monitoring"]
+    image: ${GEONEMO_DCGM_EXPORTER_IMAGE:-nvcr.io/nvidia/k8s/dcgm-exporter:4.4.1-4.6.0-ubuntu22.04@sha256:b7a4241c608253aa829041cc3575ea57082491251a4a626bcdddc68eaf9a3101}
+    restart: unless-stopped
+    command:
+      - --collectors
+      - /etc/dcgm-exporter/default-counters.csv
+      - --hpc-job-mapping-dir
+      - /var/lib/geonemo/agent-monitor/dcgm-jobs
+    environment:
+      DCGM_EXPORTER_KUBERNETES: "false"
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: utility
+    gpus: all
+    runtime: nvidia
+    # Embedded hostengine mode requires SYS_ADMIN to read host GPU telemetry.
+    # No host namespace, device node, or Docker socket is mounted.
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_ADMIN
+    volumes:
+      - agent_monitor_exchange:/var/lib/geonemo/agent-monitor:ro
+    expose:
+      - "9400"
+    networks:
+      - backend
+
+volumes:
+  phoenix_data:
+    name: ${GEONEMO_PHOENIX_VOLUME:-geonemo-services-phoenix}

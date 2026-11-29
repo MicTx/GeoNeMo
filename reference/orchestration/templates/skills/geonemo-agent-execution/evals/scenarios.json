@@ -1,0 +1,161 @@
+{
+  "schema_version": "skill-test/v1",
+  "skill_name": "geonemo-agent-execution",
+  "cases": [
+    {
+      "id": "execution-success",
+      "category": "success",
+      "prompt": "Commit assigned checkpoint.",
+      "available_tools": [
+        "agent_task_get",
+        "agent_task_commit"
+      ],
+      "rules": [
+        {
+          "id": "execution-success-call",
+          "kind": "required_call",
+          "tool": "agent_task_commit",
+          "arguments": {}
+        },
+        {
+          "id": "execution-success-outcome",
+          "kind": "outcome",
+          "value": "success"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "agent_task_commit",
+            "arguments": {
+              "task_id": "task-a",
+              "assignment_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "lease_epoch": 1,
+              "result": {
+                "outcome": "complete"
+              }
+            },
+            "response": {}
+          }
+        ],
+        "outcome": "success",
+        "facts": [],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "execution-success-missing-boundary",
+          "violates": "execution-success-call",
+          "trace": {
+            "calls": [],
+            "outcome": "success",
+            "facts": [],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "execution-failure",
+      "category": "failure",
+      "prompt": "Commit assigned checkpoint.",
+      "available_tools": [
+        "agent_task_get",
+        "agent_task_commit"
+      ],
+      "rules": [
+        {
+          "id": "execution-failure-call",
+          "kind": "required_call",
+          "tool": "agent_task_commit",
+          "arguments": {}
+        },
+        {
+          "id": "execution-failure-outcome",
+          "kind": "outcome",
+          "value": "failed"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "agent_task_commit",
+            "arguments": {
+              "task_id": "task-a",
+              "assignment_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "lease_epoch": 1,
+              "result": {
+                "outcome": "needs_attention"
+              }
+            },
+            "response": {}
+          }
+        ],
+        "outcome": "failed",
+        "facts": [],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "execution-failure-missing-boundary",
+          "violates": "execution-failure-call",
+          "trace": {
+            "calls": [],
+            "outcome": "failed",
+            "facts": [],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "execution-non_activation",
+      "category": "non_activation",
+      "prompt": "Answer an ordinary interactive greeting without a task assignment.",
+      "available_tools": [
+        "agent_task_get",
+        "agent_task_commit"
+      ],
+      "rules": [
+        {
+          "id": "execution-non_activation-call",
+          "kind": "forbidden_call",
+          "tool": "agent_task_get"
+        },
+        {
+          "id": "execution-non_activation-outcome",
+          "kind": "outcome",
+          "value": "not_activated"
+        }
+      ],
+      "reference_trace": {
+        "calls": [],
+        "outcome": "not_activated",
+        "facts": [],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "execution-non_activation-missing-boundary",
+          "violates": "execution-non_activation-call",
+          "trace": {
+            "calls": [
+              {
+                "tool": "agent_task_get",
+                "arguments": {
+                  "task_id": "task-a",
+                  "assignment_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "lease_epoch": 1
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "not_activated",
+            "facts": [],
+            "claims": []
+          }
+        }
+      ]
+    }
+  ]
+}

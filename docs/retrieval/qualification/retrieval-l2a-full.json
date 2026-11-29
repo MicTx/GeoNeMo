@@ -1,0 +1,286 @@
+{
+  "status": "passed fixed-release technical qualification",
+  "date_utc": "2026-10-30T07:17:53.425635+00:00",
+  "implementation_commit": "7a09f7689e6710cf036367ffc98bac638490570b",
+  "source": {
+    "rows": 52403033,
+    "fragments": 282341,
+    "queries": 64,
+    "self_queries": 32,
+    "mixed_queries": 32,
+    "k": 10,
+    "metric": "squared_l2",
+    "arithmetic": "FP64 norms and matrix multiply over original FP32 components",
+    "source_manifest_sha256": "a485454a932e50b12489531fdc98f891793dbb1cbfb724ccf679a1cd526c498c",
+    "vector_stream_sha256": "caa20e8109ec7f9ea019ac204931e3d1d6548f8d91885e5d4954a144c62357f4",
+    "seed": 20,
+    "elapsed_seconds": 771.8889924008399,
+    "gpu_used": false
+  },
+  "rows": 52403033,
+  "fragments": 282341,
+  "collection_count": 1,
+  "active_gpu_attested_segments": 30,
+  "bundle": {
+    "milvus": "2.6.25",
+    "knowhere": "2.6.21",
+    "cuvs": "25.10",
+    "pymilvus": "2.6.12",
+    "image_digest": "sha256:b9a5b6383c841d4b835ec348893f0d576df90066d7383b49939a50582ffa4aee",
+    "construction_gpu": "H100 NVL, GPU 0 only"
+  },
+  "configuration": {
+    "build_degree": 32,
+    "build_search_list_size": 64,
+    "inline_pq": 0,
+    "pq_cache_size_per_segment": 1073741824,
+    "rearrange": false,
+    "num_entry_points": 16,
+    "disk_pq_code_budget_gb_ratio": 0.0,
+    "query_search_list_size": 128,
+    "maximum_results_per_query": 240,
+    "query_beamwidth": 8,
+    "cpus": 24,
+    "memory_limit_gib": 256,
+    "pid_limit": 8192
+  },
+  "timing": {
+    "import_seconds": 3142.653863736894,
+    "active_segment_construction_span_seconds": 2497.755000114441
+  },
+  "query_budget_comparison": [
+    {
+      "search_list_size": 128,
+      "rows": 52403033,
+      "queries": 64,
+      "k": 10,
+      "required_smoke_recall_at_10": 0.95,
+      "mean_id_recall_at_10": 0.9921875,
+      "mean_tie_aware_recall_at_10": 0.9921875,
+      "backend_p50_seconds": 0.013122296542860568,
+      "backend_p95_seconds": 0.01761518159182742,
+      "self_or_exact_duplicate_count": 32,
+      "candidate_originals_and_distances_verified": true
+    },
+    {
+      "search_list_size": 192,
+      "rows": 52403033,
+      "queries": 64,
+      "k": 10,
+      "required_smoke_recall_at_10": 0.95,
+      "mean_id_recall_at_10": 0.99375,
+      "mean_tie_aware_recall_at_10": 0.99375,
+      "backend_p50_seconds": 0.013549439958296716,
+      "backend_p95_seconds": 0.017985148006118827,
+      "self_or_exact_duplicate_count": 32,
+      "candidate_originals_and_distances_verified": true
+    },
+    {
+      "search_list_size": 240,
+      "rows": 52403033,
+      "queries": 64,
+      "k": 10,
+      "required_smoke_recall_at_10": 0.95,
+      "mean_id_recall_at_10": 0.9953125,
+      "mean_tie_aware_recall_at_10": 0.9953125,
+      "backend_p50_seconds": 0.014416212448850274,
+      "backend_p95_seconds": 0.019805545418057586,
+      "self_or_exact_duplicate_count": 32,
+      "candidate_originals_and_distances_verified": true
+    }
+  ],
+  "rejected_search_list_size": {
+    "value": 512,
+    "reason": "Pinned AiSAQ 256-node scratch pool exhausted on full-size segments."
+  },
+  "recall": {
+    "gpu": {
+      "search_list_size": 128,
+      "rows": 52403033,
+      "queries": 64,
+      "k": 10,
+      "required_smoke_recall_at_10": 0.95,
+      "mean_id_recall_at_10": 0.9921875,
+      "mean_tie_aware_recall_at_10": 0.9921875,
+      "backend_p50_seconds": 0.011737946420907974,
+      "backend_p95_seconds": 0.015569097839761525,
+      "self_or_exact_duplicate_count": 32,
+      "candidate_originals_and_distances_verified": true
+    },
+    "cpu": {
+      "search_list_size": 128,
+      "rows": 52403033,
+      "queries": 64,
+      "k": 10,
+      "required_smoke_recall_at_10": 0.95,
+      "mean_id_recall_at_10": 0.9921875,
+      "mean_tie_aware_recall_at_10": 0.9921875,
+      "backend_p50_seconds": 0.01424644747748971,
+      "backend_p95_seconds": 0.017949628783389925,
+      "self_or_exact_duplicate_count": 32,
+      "candidate_originals_and_distances_verified": true
+    }
+  },
+  "api": {
+    "gpu": {
+      "query_count": 3,
+      "latency_seconds": [
+        0.13244944089092314,
+        0.11184948100708425,
+        0.11534332786686718
+      ],
+      "original_checksums_verified": true,
+      "whole_release_search": true
+    },
+    "cpu": {
+      "query_count": 3,
+      "latency_seconds": [
+        6.402211769949645,
+        0.14085534401237965,
+        0.1534924099687487
+      ],
+      "original_checksums_verified": true,
+      "whole_release_search": true
+    },
+    "packaged": {
+      "query_count": 3,
+      "latency_seconds": [
+        0.3154357511084527,
+        0.22160749998874962,
+        0.17453805706463754
+      ],
+      "original_checksums_verified": true,
+      "whole_release_search": true
+    }
+  },
+  "maximum_result_api_check": {
+    "results_per_query": 240,
+    "query_count": 3,
+    "original_checksums_verified": true
+  },
+  "recovery": {
+    "cpu_only_device_requests": null,
+    "cpu_runtime": "runc",
+    "snapshot_preserved": true,
+    "api_ranked_ids_preserved": true
+  },
+  "storage": {
+    "utc_epoch": 1793344580.3777552,
+    "groups": {
+      "rdb_data": {
+        "files": 3811,
+        "file_bytes": 217234653430,
+        "allocated_bytes": 217320095744
+      },
+      "rdb_data_meta_kv": {
+        "files": 10,
+        "file_bytes": 96871,
+        "allocated_bytes": 78311424
+      },
+      "data/insert_log/active_release": {
+        "files": 60,
+        "file_bytes": 202483497362,
+        "allocated_bytes": 202483748864
+      },
+      "data/insert_log/retained_release": {
+        "files": 3022,
+        "file_bytes": 402534767238,
+        "allocated_bytes": 402542280704
+      },
+      "data/insert_log/other_collection": {
+        "files": 14,
+        "file_bytes": 1450213045,
+        "allocated_bytes": 1450254336
+      },
+      "data/stats_log": {
+        "files": 1575,
+        "file_bytes": 611331965,
+        "allocated_bytes": 614928384
+      },
+      "data/cache/active_release": {
+        "files": 240,
+        "file_bytes": 468264024600,
+        "allocated_bytes": 468265353216
+      },
+      "data/cache/other_or_retained_build": {
+        "files": 8,
+        "file_bytes": 1711365756,
+        "allocated_bytes": 1711394816
+      },
+      "data/index_files/active_release": {
+        "files": 28104,
+        "file_bytes": 468269138895,
+        "allocated_bytes": 468379013120
+      },
+      "data/index_files/other_or_retained_build": {
+        "files": 108,
+        "file_bytes": 1711385392,
+        "allocated_bytes": 1711804416
+      },
+      "data/delta_log": {
+        "files": 75,
+        "file_bytes": 61506225,
+        "allocated_bytes": 61648896
+      },
+      "etcd": {
+        "files": 3,
+        "file_bytes": 144801792,
+        "allocated_bytes": 133013504
+      }
+    },
+    "total_allocated_bytes": 1764751847424,
+    "active_segments": 30,
+    "rows": 52403033,
+    "row_counts_per_segment": [
+      630300,
+      1692144,
+      1700696,
+      1700946,
+      1716594,
+      1718180,
+      1721790,
+      1722677,
+      1729863,
+      1735482,
+      1736159,
+      1740806,
+      1743791,
+      1765712,
+      1783513,
+      1792602,
+      1816939,
+      1820004,
+      1820265,
+      1820603,
+      1822037,
+      1827357,
+      1827824,
+      1832916,
+      1848679,
+      1859535,
+      1859565,
+      1870372,
+      1870492,
+      1875190
+    ],
+    "existing_source_file_bytes": 347913312008,
+    "existing_source_allocated_bytes": 348649426944,
+    "existing_source_excluded_from_new_instance_bytes": true
+  },
+  "sampled_resources": {
+    "milvus_allocated_bytes_max": 1764751847424,
+    "milvus_storage_sample_interval_seconds": 60,
+    "container_memory_max_bytes": 42530913648,
+    "container_pids_max": 2903,
+    "gpu0_total_memory_max_mib": 12912
+  },
+  "limitations": [
+    "64 self/mixed embedding queries are a technical smoke check, not held-out scientific relevance.",
+    "Sequential loaded-index timings do not establish concurrent throughput or cold-cache service levels.",
+    "API checks use the portable SDK, real bearer-token validation and an in-process HTTP transport; they do not qualify external networking or production deployment.",
+    "Resource maxima are sampled observations; GPU 0 total includes pre-existing processes, and one-second GPU sampling began after construction had started.",
+    "The pinned builder retained threads across segments; the bounded construction container PID allowance was raised to 8192. CPU-only recreation is the serving recovery check.",
+    "Storage includes retained pre-compaction files and queue data; it is not post-garbage-collection steady state. Existing source storage is reported separately.",
+    "Qualification applies to this immutable release and pinned bundle; broader deployment acceptance is deferred to issue #39."
+  ]
+}

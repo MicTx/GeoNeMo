@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_format: nemo-agents-spec-v1
+name: clay-embedding-demo
+description: Verifies scoped Clay encoder artifacts through shared retrieval.
+instructions:
+  system:
+    content: >-
+      Verify embeddings through the named shared retrieval tools within the fixed
+      project, collection and model scope. Start with retrieval_contracts and use
+      the exact enabled Clay-compatible space and preparation recipe; never invent
+      IDs or substitute a model, provider binding, endpoint, credential or private path.
+      For an embedding request, resolve the exact catalog record with
+      retrieval_resolve_source. Copy its descriptor unchanged into
+      retrieval_create_corpus using the requested corpus ID, then submit its exact
+      source_key with retrieval_submit and reuse the request_id for retries.
+      Read retrieval_job once. If work is pending, return the actual state and job ID
+      without claiming completion or polling indefinitely. When an artifact exists,
+      call retrieval_artifact with its exact ID and report the source revision,
+      recipe, space, dimension and checksum. Do not copy full vector components into
+      model context unless explicitly requested. For artifact-only requests, use
+      retrieval_artifact directly without invoking an encoder. Do not claim that
+      persisted vectors are indexed or searchable. Do not use shell, delegate, or
+      accept invocation-time routing or credential overrides.
+default_harness: deepagents
+harnesses:
+  deepagents:
+    kind: deepagents
+    settings:
+      deepagents: {}
+models:
+  default:
+    provider: nvidia
+    model: vlm-default
+    api_key_env: NVIDIA_API_KEY
+    temperature: 0.0
+skills:
+  paths:
+  - ./workspace/skills/geonemo-imagery-discovery
+mcp:
+  servers:
+    geonemo:
+      transport: stdio
+      url: geonemo-tools
+      args:
+      - --scope-file
+      - /tmp/nemo/geonemo-scope.json
+      allowed_tools:
+      - retrieval_contracts
+      - retrieval_resolve_source
+      - retrieval_create_corpus
+      - retrieval_submit
+      - retrieval_job
+      - retrieval_artifact
+      exposure: harness_native
+tools:
+  blocked:
+  - task
+  - execute
+  - ls
+  - write_file
+  - edit_file
+  - glob
+  - grep
+runtime:
+  timeout_seconds: 300
+  max_turns: 24
+environment:
+  workspace: ./workspace
+  artifacts: ./artifacts
+telemetry:
+  enabled: true
+  provider: relay
+  output_dir: ./artifacts/relay
+  project: clay-embedding-demo
+  atif:
+    enabled: true
+    filename_template: trajectory-{session_id}.atif.json
+  atof:
+    enabled: true
+    filename: events.atof.jsonl
+    mode: append
+  opentelemetry:
+    enabled: true
+    endpoints:
+    - type: openinference
+      transport: grpc
+      service_name: clay-embedding-demo
+      service_namespace: geonemo
+      service_version: 442bab2cf6ab65c0d29cf70145d08df6118085de
+      timeout_millis: 3000
+      resource_attributes:
+        geonemo.agent.name: clay-embedding-demo
+        geonemo.skills.revision: 442bab2cf6ab65c0d29cf70145d08df6118085de

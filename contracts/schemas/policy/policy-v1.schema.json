@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geonemo.nvidia.com/schemas/policy-v1.schema.json",
+  "title": "GeoNeMo grant policy",
+  "description": "The grants of one deployment, collected in one document (design section 6.5): what each agent role, each agent deployment, the toolkit MCP server and the GPU operators may do. Each grant names the source that holds it today. The policy describes those sources; they stay authoritative, and a deployment's grants remain the snapshot taken when it was created.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "name",
+    "grants"
+  ],
+  "properties": {
+    "schema": {
+      "const": "geonemo.policy/v1"
+    },
+    "name": {
+      "description": "The deployment environment, such as production.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "grants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/grant"
+      }
+    }
+  },
+  "$defs": {
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "source"
+      ],
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "source": {
+          "description": "Where the grant is held today, relative to the repository root.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "project": {
+          "description": "The GKB and catalog project.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "tools": {
+          "description": "The MCP tools the subject may call.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          }
+        },
+        "collections": {
+          "description": "Catalog collections; * is every one.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              }
+            ]
+          }
+        },
+        "datasets": {
+          "description": "Retrieval datasets.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          }
+        },
+        "gkb_projects": {
+          "description": "GKB projects; * is every one.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              }
+            ]
+          }
+        },
+        "capabilities": {
+          "description": "gkb.write: publish to the GKB; gpu.manage: enable, drain and assign GPUs.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "gkb.write",
+              "gpu.manage"
+            ]
+          }
+        },
+        "limits": {
+          "description": "Upper bounds on what a deployment may request.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tools": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "collections": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "datasets": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "gpus": {
+          "description": "The GPUs the grant covers: the host and its devices by index.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "host",
+            "devices"
+          ],
+          "properties": {
+            "host": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253
+            },
+            "devices": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[0-9]{1,2}$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^GPU-[0-9a-f-]{36}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "subject": {
+      "oneOf": [
+        {
+          "description": "An agent role: its definition's allowed tools.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "const": "role"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          }
+        },
+        {
+          "description": "Each agent deployment: the project, collections, datasets and publication its owner grants when creating it, within its role's tools.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "deployment"
+            }
+          }
+        },
+        {
+          "description": "The toolkit MCP server's scope in this deployment.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "mcp_server"
+            }
+          }
+        },
+        {
+          "description": "The users who may operate the GPUs: every authenticated user, or an allowlist.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "access"
+          ],
+          "properties": {
+            "kind": {
+              "const": "gpu_operators"
+            },
+            "access": {
+              "enum": [
+                "authenticated",
+                "allowlist"
+              ]
+            },
+            "user_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

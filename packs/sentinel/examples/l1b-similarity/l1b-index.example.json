@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "cugeo_checkout": "/opt/l1b/cugeo",
+  "libraries": {
+    "session": "/opt/l1b/build/warp/libcugeo_raster.so",
+    "inverse": "/opt/l1b/build/warp/libnative_ortho_inverse.so",
+    "helper": "/opt/l1b/build/warp/libnative_ortho_helpers.so",
+    "physical_model": "/opt/l1b/build/physical/libcugeo_local_physical.so",
+    "physical_terrain": "/opt/l1b/build/physical/libcugeo_physical_terrain.so",
+    "projection": "/opt/l1b/build/proj/libcugeo_proj.so",
+    "nvjpeg2k": "/opt/l1b/sdk/nvjpeg2k/lib/libnvjpeg2k.so.0"
+  },
+  "correction": "terrain",
+  "ordering": "source-first",
+  "products": {
+    "S2B_OPER_MSI_L1B_GR_REPLACE_WITH_GRANULE_DIRECTORY_NAME": [
+      "B02/input.json", "B03/input.json", "B04/input.json", "B05/input.json",
+      "B06/input.json", "B07/input.json", "B08/input.json", "B8A/input.json",
+      "B11/input.json", "B12/input.json"
+    ]
+  }
+}

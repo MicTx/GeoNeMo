@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "production_writes": 0,
+  "provider_calls": 0,
+  "gpu_used": false,
+  "cases": [
+    {
+      "case": "sixty-originals",
+      "rows": 60,
+      "state": "ready",
+      "index_type": "FLAT",
+      "space_metric": "cosine",
+      "gpu_constructed": false,
+      "indexed_rows": 60,
+      "physical_rows": 60,
+      "growing_rows": 0,
+      "pending_index_rows": 0,
+      "originals_and_cosine_oracle_verified": true,
+      "reload_verified": true
+    },
+    {
+      "case": "raw-nonunit-originals",
+      "rows": 64,
+      "state": "ready",
+      "index_type": "FLAT",
+      "space_metric": "cosine",
+      "gpu_constructed": false,
+      "indexed_rows": 64,
+      "physical_rows": 64,
+      "growing_rows": 0,
+      "pending_index_rows": 0,
+      "originals_and_cosine_oracle_verified": true,
+      "reload_verified": true
+    },
+    {
+      "case": "one-original",
+      "rows": 1,
+      "state": "ready",
+      "index_type": "FLAT",
+      "space_metric": "cosine",
+      "gpu_constructed": false,
+      "indexed_rows": 1,
+      "physical_rows": 1,
+      "growing_rows": 0,
+      "pending_index_rows": 0,
+      "originals_and_cosine_oracle_verified": true,
+      "reload_verified": true
+    }
+  ],
+  "qualification_boundary": "Actual CPU FLAT qualification of all 49 tiny historical archives (3,294 vectors) on disposable Milvus and isolated PostgreSQL. Every archive passed import, physical/indexed coverage, independent cosine-neighbor queries, original FP32 checksum readback, unchanged Parquet and reload. Three illustrative cases are retained below. No GPU, inference or production mutation. Does not certify production cutover or large AiSAQ construction.",
+  "all_tiny_archives": {
+    "status": "passed",
+    "archives": 49,
+    "vectors": 3294,
+    "smallest_archive": 1,
+    "largest_archive": 613,
+    "all_physical_rows_indexed": true,
+    "all_originals_and_independent_cosine_checks_passed": true,
+    "all_reloads_verified": true,
+    "source_parquet_unchanged": true
+  }
+}

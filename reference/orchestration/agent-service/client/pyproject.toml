@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The agent service's light client distribution (#99, decision P119): its area clients on
+# the toolkit client's transport, with the geonemo CLI's connection commands, for users'
+# machines, without the server. The agent service's server distribution
+# (../pyproject.toml) ships the same folder for the server. This project is outside the
+# uv workspace. A separate change adds its release job and tag.
+[project]
+name = "geonemo-agent-service-client"
+version = "0.3.0"
+description = "The GeoNeMo reference agent service's clients: tasks, scopes, connections and wakes."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "GeoNeMo" }]
+dependencies = [
+    "geonemo-client>=0.3.0,<0.4",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = [
+    "__init__.py",
+    "agent_execution.py",
+    "agent_scope.py",
+    "event_wakes.py",
+    "inference.py",
+]
+sources = { "" = "geonemo/reference/orchestration/agent_service/client" }
+core-metadata-version = "2.4"

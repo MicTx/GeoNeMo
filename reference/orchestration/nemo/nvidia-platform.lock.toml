@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Dependency authority for the immutable Platform 0.5.0 CLI/runtime image.
+platform_release = "0.5.0"
+platform_base_revision = "a8b4f52ec31a993c8f4bdc0f0ce2f562a798da72"
+platform_base_image = "nvcr.io/nvidia/nemo-platform/nmp-api:0.5.0@sha256:691d1b27eb5d31284c38c7bc9b736dd92cceb38ec53287265fefa98f7ea88864"
+platform_wheel_sha256 = "04aa4e81c016b66fae4e31842d0510346e987691e29ba4344b219099aa666b68"
+fabric_version = "0.3.0b1"
+fabric_deepagents_adapter_version = "0.3.0b1"
+relay_version = "0.7.3"
+skills_revision = "442bab2cf6ab65c0d29cf70145d08df6118085de"
+services_client_version = "0.3.0"
+services_client_sha256 = "f6a244b21af88d434ad3be2e5119ef210be7119ecba3fb643393525eadf0ca7b"
+services_client_revision = "442bab2cf6ab65c0d29cf70145d08df6118085de"
+services_client_source_date_epoch = 1791590400
+# The published client, as a package path under /api/v4/ on the GitLab the pipeline runs on.
+services_client_package = "projects/629224/packages/generic/geonemo-services-client/sha256-f6a244b21af88d434ad3be2e5119ef210be7119ecba3fb643393525eadf0ca7b/geonemo_services_client-0.3.0-py3-none-any.whl"
+
+# Direct hosted transport verified by offline fixtures.
+langchain_openai_version = "1.6.7"
+openai_version = "2.54.0"
+httpx_version = "0.28.1"

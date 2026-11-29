@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        run: python -m pip install --no-cache-dir uv==0.11.8
+      - name: Build the site
+        run: |
+          uv run --project docs --locked sphinx-build -W --keep-going -n -b html \
+            -D html_baseurl=https://nvidia.github.io/geonemo/ docs public
+      - name: Verify the published skills
+        shell: bash
+        run: |
+          test -s public/index.html
+          sh skills/catalog/assemble.sh artifacts/catalog-context
+          test "$(find public/_parts/skills -mindepth 2 -maxdepth 2 -name SKILL.html | wc -l)" -eq "$(find artifacts/catalog-context/skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l)"
+          test -z "$(find public/_parts/skills -type d \( -name scripts -o -name tests -o -name evals \) -print -quit)"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
+        with:
+          path: public
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GEONEMO_PAGES == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1

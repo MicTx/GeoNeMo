@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The reference orchestration's lifecycle settings. deploy/compose_files.py adds this file
+# after deploy/development/lifecycle.yml.
+services:
+  agent-service-api:
+    extends: {file: development/templates.yml, service: lifecycle}
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  agent-controller:
+    extends: {file: development/templates.yml, service: lifecycle}
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+      - ${GEONEMO_LIFECYCLE_MEDIA_ROOT:-./development/lifecycle-fixtures}:/storage:ro

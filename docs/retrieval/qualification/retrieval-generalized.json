@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "issue": 38,
+  "status": "passed",
+  "qualified_at_utc": "2026-10-30T09:50:41.754641+00:00",
+  "scope": "Synthetic 32-dimensional engine and current-serving contract qualification; no scientific relevance, production deployment or billion-vector performance claim.",
+  "runtime": {
+    "milvus": "2.6.25",
+    "pymilvus": "2.6.12",
+    "image_digest": "sha256:b9a5b6383c841d4b835ec348893f0d576df90066d7383b49939a50582ffa4aee",
+    "build_device": "GPU 0 only",
+    "serving_after_recreation": "CPU-only runc with no GPU device requests"
+  },
+  "fixture": {
+    "initial_vectors": 2048,
+    "active_vectors_after_changes": 3584,
+    "dimension": 32,
+    "dtype": "float32",
+    "metric": "squared_l2",
+    "gpu_construction_batches": 4,
+    "attested_segments": 4,
+    "registry": "MemoryRegistry service-contract fixture; this run is not PostgreSQL restart qualification",
+    "originals": "Independent checksum-verified filesystem artifact shards"
+  },
+  "construction": {
+    "max_degree": 32,
+    "search_list_size": 64,
+    "inline_pq": 0,
+    "pq_cache_size_bytes": 1073741824,
+    "rearrange": false,
+    "num_entry_points": 16,
+    "evidence": "Fresh explicit GPU construction markers correlated by build, collection and segment; immutable image/device binding and BuildAdmission evidence checksums verified"
+  },
+  "checks": {
+    "all_required_scalar_indexes_ready": true,
+    "attested_segments_visible_before_publication": true,
+    "one_collection_wide_ann_rpc_per_space": true,
+    "total_candidates_in_profile": 32,
+    "present_null_vs_missing": true,
+    "integer_equality_excludes_boolean": true,
+    "numeric_range_excludes_boolean": true,
+    "serving_barrier_precedes_active_row_rewrites": true,
+    "subminimum_cancel_cleanup_keeps_barrier_closed": true,
+    "cancelled_publication_recovers_from_originals": true,
+    "original_vector_checksums": true,
+    "cpu_only_recreation": true,
+    "identical_top10_ids_and_order_after_recreation": true
+  },
+  "accuracy": {
+    "queries_before_recreation": 20,
+    "queries_after_recreation": 20,
+    "reference": "FP64 exhaustive squared-L2 over all 3584 current original vectors",
+    "recall_at_10_before": 1.0,
+    "minimum_recall_at_10_before": 1.0,
+    "recall_at_10_after": 1.0,
+    "minimum_recall_at_10_after": 1.0
+  },
+  "findings_fixed_before_final_run": [
+    "Milvus rejects bare boolean constants used as conjunction operands in generated filters.",
+    "Pinned non-root scalar index upload requires a separate persistent writable index_files mount under the image working directory.",
+    "Vector-index Finished does not prove scalar index readiness.",
+    "A loaded collection can retain an older query target; publication now waits for attested segments in the refreshed view.",
+    "Pinned coordinator rejects refresh before a new collection is initially loaded.",
+    "Competing queued source generations now freeze one selected publication and construct superseded originals inactive.",
+    "Cancellation after physical replacement now restores a still-counted predecessor under qualified GPU cleanup; newer replacement closures retain precedence."
+  ],
+  "limits": [
+    "Small synthetic corpus and sequential queries, not throughput, cold-cache or resource-saturation qualification.",
+    "Background readiness reads collection segment metadata; public candidate requests do not enumerate corpus membership.",
+    "Separate offline tests cover transaction/crash/replay behavior, including resolved-barrier replay; this live run uses in-memory registry state.",
+    "Fixed immutable L2A production collection and all existing deployments were untouched."
+  ],
+  "supplemental_regressions": [
+    {
+      "case": "competing_queued_source_generations",
+      "status": "passed",
+      "fresh_disposable_fixture": true,
+      "dimension": 32,
+      "active_vectors": 3584,
+      "gpu_construction_batches": 4,
+      "attested_segments": 4,
+      "gpu_queries": 20,
+      "cpu_queries": 20,
+      "recall_at_10_before": 1.0,
+      "minimum_recall_at_10_before": 1.0,
+      "recall_at_10_after": 1.0,
+      "minimum_recall_at_10_after": 1.0,
+      "cpu_only_recreation": true,
+      "identical_top10_ids_and_order_after_recreation": true,
+      "competing_jobs": 4,
+      "selected_active_vectors": 256,
+      "superseded_jobs_terminal_with_originals": true
+    },
+    {
+      "case": "cancellation_after_replacement_activation",
+      "status": "passed",
+      "fresh_disposable_fixture": true,
+      "dimension": 32,
+      "active_vectors": 2048,
+      "gpu_construction_batches": 3,
+      "attested_segments": 3,
+      "gpu_queries": 20,
+      "cpu_queries": 20,
+      "recall_at_10_before": 1.0,
+      "minimum_recall_at_10_before": 1.0,
+      "recall_at_10_after": 1.0,
+      "minimum_recall_at_10_after": 1.0,
+      "cpu_only_recreation": true,
+      "identical_top10_ids_and_order_after_recreation": true,
+      "cancelled_during_first_physical_upsert": true,
+      "counted_predecessor_vectors_restored": 256,
+      "cancelled_replacement_rows_retired": true,
+      "restoration_uses_verified_originals_and_gpu_construction": true
+    }
+  ],
+  "supplemental_qualified_at_utc": "2026-10-30T10:17:58.279710+00:00"
+}

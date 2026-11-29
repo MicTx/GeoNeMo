@@ -1,0 +1,3 @@
+# Shoreline retreat review: compare equivalent tidal stages
+
+The synthetic Shoreline archive contains water-boundary traces acquired at different tidal stages. The retreat workflow first compares equivalent tidal stages or applies a separately verified tidal correction. A shifted instantaneous waterline alone is not accepted as permanent land loss. The report keeps the image times, tidal evidence and any residual waterline uncertainty. This is a temporal shoreline-comparability rule. Correcting an elevation datum or measuring suspended sediment may support other analyses, but neither by itself establishes that two water-boundary traces represent the same tidal stage.

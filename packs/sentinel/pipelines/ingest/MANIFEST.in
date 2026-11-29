@@ -1,0 +1,4 @@
+include AGENTS.md
+include L1B.md
+recursive-include tests *.py
+recursive-include tests/data *.json *.md

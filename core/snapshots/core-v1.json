@@ -1,0 +1,2049 @@
+{
+  "cli": [
+    {
+      "group": true,
+      "help": "Host-local access administration.",
+      "path": "access"
+    },
+    {
+      "group": false,
+      "help": "Show short-lived API/MCP check credentials once; capture output privately.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Grant the report canary publication scope.",
+          "kind": "option",
+          "names": [
+            "--publication",
+            "--no-publication"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": 3600,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--lifetime-seconds"
+          ],
+          "required": false,
+          "type": "integer range"
+        }
+      ],
+      "path": "access issue-deployment-check"
+    },
+    {
+      "group": false,
+      "help": "Show a read-only service credential once; capture output privately.\n\nThe credential has only the services:read scope and is refused for any request that\nis not a GET. Issuing a name again replaces its earlier token. Issuing also deletes\nthe service credentials that expired at least an hour ago.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Name of the service that will use the token.",
+          "kind": "option",
+          "names": [
+            "--name"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": 365,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--lifetime-days"
+          ],
+          "required": false,
+          "type": "integer range"
+        }
+      ],
+      "path": "access issue-service-token"
+    },
+    {
+      "group": false,
+      "help": "Delete every access record that expired at least an hour ago.\n\nSign-in and issue-deployment-check already do this, 500 records at a time; this\ncommand repeats that until none remain, to drain a backlog. It removes expired\nsign-in flows, OAuth requests and codes, sessions, refresh credentials and\ncredentials. Expired personal tokens are kept for 30 days, and service credentials\nare left to issue-service-token. The output's ``remaining`` is false when nothing is\nleft; with --limit it may be true, and the command can be run again.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Stop after this many records; by default, when none remain.",
+          "kind": "option",
+          "names": [
+            "--limit"
+          ],
+          "required": false,
+          "type": "integer range"
+        }
+      ],
+      "path": "access prune-expired"
+    },
+    {
+      "group": false,
+      "help": "Revoke a service credential by name.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Name the token was issued under.",
+          "kind": "option",
+          "names": [
+            "--name"
+          ],
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "path": "access revoke-service-token"
+    },
+    {
+      "group": false,
+      "help": "Run the versioned private services API.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Bind host override.",
+          "kind": "option",
+          "names": [
+            "--host"
+          ],
+          "required": false,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--port"
+          ],
+          "required": false,
+          "type": "integer range"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Reload for local development only.",
+          "kind": "option",
+          "names": [
+            "--reload",
+            "--no-reload"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Serve one API service: toolkit, agent-service or monitoring (default: all, or GEONEMO_API_ROLE).",
+          "kind": "option",
+          "names": [
+            "--role"
+          ],
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "path": "api"
+    },
+    {
+      "group": true,
+      "help": "Manage service-owned schemas.",
+      "path": "database"
+    },
+    {
+      "group": false,
+      "help": "Dump all service-owned databases and write a verified manifest.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "destination"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "database backup"
+    },
+    {
+      "group": false,
+      "help": "Apply idempotent service-owned schemas to already provisioned databases.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Verify the installed live-compatible baseline.",
+          "kind": "option",
+          "names": [
+            "--online",
+            "--no-online"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "database migrate"
+    },
+    {
+      "group": false,
+      "help": "Host-local installation of generic collection/ontology registry tables.",
+      "params": [],
+      "path": "database migrate-layers"
+    },
+    {
+      "group": false,
+      "help": "Host-local installation of the shared retrieval registry, as the tools migrator.\n\nThe runtime role cannot create schemas; default privileges give it access to the\ntables this creates. The command is idempotent.",
+      "params": [],
+      "path": "database migrate-retrieval"
+    },
+    {
+      "group": false,
+      "help": "Host-local bounded reconciliation; no remote administration route.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Read sources as this collection owner.",
+          "kind": "option",
+          "names": [
+            "--user-id"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": "",
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--after"
+          ],
+          "required": false,
+          "type": "text"
+        },
+        {
+          "default": 100,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--limit"
+          ],
+          "required": false,
+          "type": "integer range"
+        }
+      ],
+      "path": "database reconcile-layer-dependencies"
+    },
+    {
+      "group": false,
+      "help": "Restore all service databases, requiring every destination to be empty.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "source"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Required destructive confirmation phrase.",
+          "kind": "option",
+          "names": [
+            "--confirmation"
+          ],
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "path": "database restore"
+    },
+    {
+      "group": false,
+      "help": "Verify PostgreSQL archive checksums and archive entry counts.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "source"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "database verify-backup"
+    },
+    {
+      "group": true,
+      "help": "Operate the canonical GKB.",
+      "path": "gkb"
+    },
+    {
+      "group": false,
+      "help": "Back up one verified compacted day to configured object storage.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Project namespace.",
+          "kind": "option",
+          "names": [
+            "--project-id"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "UTC day in YYYY-MM-DD format.",
+          "kind": "option",
+          "names": [
+            "--day"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--latest-sequence"
+          ],
+          "required": true,
+          "type": "integer range"
+        }
+      ],
+      "path": "gkb backup-day"
+    },
+    {
+      "group": false,
+      "help": "Export canonical Markdown without a database dependency.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "output"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Optional project scope.",
+          "kind": "option",
+          "names": [
+            "--project-id"
+          ],
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "path": "gkb export"
+    },
+    {
+      "group": false,
+      "help": "Reconcile, compact, and summarize canonical GKB state.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Run one cycle and exit.",
+          "kind": "option",
+          "names": [
+            "--once",
+            "--no-once"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Back up verified compacted days.",
+          "kind": "option",
+          "names": [
+            "--backup-closed"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Back up incremental open-day segments.",
+          "kind": "option",
+          "names": [
+            "--backup-open"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": 0.0,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--poll-seconds"
+          ],
+          "required": false,
+          "type": "float range"
+        }
+      ],
+      "path": "gkb maintenance"
+    },
+    {
+      "group": false,
+      "help": "Reconcile durable canonical artifacts with rebuildable projections.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Require an empty projection DB and rebuild it from canonical bytes.",
+          "kind": "option",
+          "names": [
+            "--rebuild-empty-catalog"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "gkb reconcile"
+    },
+    {
+      "group": false,
+      "help": "Delete only initialized GKB filesystem and projection state.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Must exactly match the destructive confirmation phrase.",
+          "kind": "option",
+          "names": [
+            "--confirmation"
+          ],
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "path": "gkb reset"
+    },
+    {
+      "group": false,
+      "help": "Restore and verify a snapshot into a new or empty local root.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "target"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Pinned snapshot identifier.",
+          "kind": "option",
+          "names": [
+            "--snapshot"
+          ],
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "path": "gkb restore"
+    },
+    {
+      "group": false,
+      "help": "Run the durable canonical-artifact projection worker.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Process one batch and exit.",
+          "kind": "option",
+          "names": [
+            "--once",
+            "--no-once"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": 20,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--batch-size"
+          ],
+          "required": false,
+          "type": "integer range"
+        },
+        {
+          "default": 2.0,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--poll-seconds"
+          ],
+          "required": false,
+          "type": "float range"
+        }
+      ],
+      "path": "gkb worker"
+    },
+    {
+      "group": false,
+      "help": "Run declarative probes and persist health history.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Observe one cycle and exit.",
+          "kind": "option",
+          "names": [
+            "--once",
+            "--no-once"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": 0.0,
+          "envvar": null,
+          "flag": false,
+          "help": "Cycle interval; 0 uses configured status interval.",
+          "kind": "option",
+          "names": [
+            "--poll-seconds"
+          ],
+          "required": false,
+          "type": "float range"
+        }
+      ],
+      "path": "health-monitor"
+    },
+    {
+      "group": false,
+      "help": "Write the deterministic OpenAPI v1 document used by compatibility CI.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Output JSON path.",
+          "kind": "option",
+          "names": [
+            "--output",
+            "-o"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "openapi"
+    },
+    {
+      "group": true,
+      "help": "Check the deployment's parts list.",
+      "path": "parts"
+    },
+    {
+      "group": false,
+      "help": "Refuse a parts list whose parts or providers this installation does not have.\n\nThe deploy script runs this in the image it deploys, with the deployment's list on\nstandard input, before it changes anything (decision P138).",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "The deployment's parts list, or - for standard input (default: the one this image loads).",
+          "kind": "option",
+          "names": [
+            "--file"
+          ],
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "path": "parts check"
+    },
+    {
+      "group": true,
+      "help": "Operate the configured shared retrieval service.",
+      "path": "retrieval"
+    },
+    {
+      "group": false,
+      "help": "Build/publish the complete release with admitted GPU construction and its receipt.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "corpus_id"
+          ],
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "path": "retrieval dataset-build"
+    },
+    {
+      "group": false,
+      "help": "Resume collection-wide ingestion; checkpoints retain the next fragment automatically.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "corpus_id"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": 32,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--limit"
+          ],
+          "required": false,
+          "type": "integer range"
+        }
+      ],
+      "path": "retrieval dataset-import"
+    },
+    {
+      "group": false,
+      "help": "Create one fixed corpus and physical collection for the entire pinned release.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "corpus_id"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "dataset_id"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "space_id"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": "cugeo-pipeline",
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--producer"
+          ],
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "path": "retrieval dataset-provision"
+    },
+    {
+      "group": false,
+      "help": "Report import/build state without exposing private storage or backend coordinates.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "corpus_id"
+          ],
+          "required": true,
+          "type": "text"
+        }
+      ],
+      "path": "retrieval dataset-status"
+    },
+    {
+      "group": false,
+      "help": "Import a bounded page of pinned Parquet fragments without model execution.\n\nRun on the operator host with the imports extra and private dataset configuration.\nEach JSON line records a committed batch and its restart position.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "dataset_id"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "space_id"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "corpus_prefix"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Account recorded as the import owner.",
+          "kind": "option",
+          "names": [
+            "--owner-id"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": "cugeo-pipeline",
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--producer"
+          ],
+          "required": false,
+          "type": "text"
+        },
+        {
+          "default": 0,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--start-fragment"
+          ],
+          "required": false,
+          "type": "integer range"
+        },
+        {
+          "default": 32,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--limit"
+          ],
+          "required": false,
+          "type": "integer range"
+        }
+      ],
+      "path": "retrieval import-parquet"
+    },
+    {
+      "group": false,
+      "help": "Explicitly create the registry schema and enabled physical space collections.",
+      "params": [],
+      "path": "retrieval provision"
+    },
+    {
+      "group": false,
+      "help": "Process durable jobs; never start a worker in the API process.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--once",
+            "--no-once"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": true,
+          "envvar": null,
+          "flag": true,
+          "help": "Construct indexes; disable explicitly for retained-vector runs.",
+          "kind": "option",
+          "names": [
+            "--build-indexes",
+            "--no-build-indexes"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": 1.0,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--poll-seconds"
+          ],
+          "required": false,
+          "type": "float range"
+        },
+        {
+          "default": 32,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--limit"
+          ],
+          "required": false,
+          "type": "integer range"
+        }
+      ],
+      "path": "retrieval worker"
+    }
+  ],
+  "mcp": {
+    "resource_templates": {
+      "skill://{skill}/{+path}": "Progressively disclose a reviewed reference, script, card, or lock file."
+    },
+    "resources": {
+      "skill://geonemo-change-analysis/SKILL.md": "Reviewed GeoNeMo agent skill: geonemo-change-analysis",
+      "skill://geonemo-gkb-publish/SKILL.md": "Reviewed GeoNeMo agent skill: geonemo-gkb-publish",
+      "skill://geonemo-gkb-research/SKILL.md": "Reviewed GeoNeMo agent skill: geonemo-gkb-research",
+      "skill://geonemo-imagery-discovery/SKILL.md": "Reviewed GeoNeMo agent skill: geonemo-imagery-discovery",
+      "skill://geonemo-report-generation/SKILL.md": "Reviewed GeoNeMo agent skill: geonemo-report-generation"
+    },
+    "tools": {
+      "catalog_get_record": "Read one catalog record by collection and record_id and return its full metadata. Private source paths are removed by the server. Fails if the record does not exist.",
+      "catalog_list_collections": "List the catalog collections this deployment scope can read. Takes no arguments; returns each collection's name and details.",
+      "catalog_scan": "Walk every record of one collection in bounded keyset pages, with optional exact filters. Pass the returned cursor back unchanged to get the next page; returns the page of records and the next cursor.",
+      "catalog_search": "Browse or search authoritative catalog metadata with bounded filters, WGS84 geometry, UTC acquisition time, and cursor pagination. For a copied filename, use filters={\"filename\": \"exact name\"} with no text. A complete .SAFE name in text also uses exact filename matching, with no semantic fallback. Other text is literal catalog text matching. Use retrieval_search with an explicit corpus and profile for embedding similarity. Exact scalar filters support scene_id, platform, sensor, modality, product, location_id, and port. Confirm the returned identity using catalog_get_record; preserve multiple matches.",
+      "collection_layer_read": "Read records of one collection layer. With record_id, returns that one record; otherwise returns a page of the layer's records, continued with `after`.",
+      "collection_layers_list": "List the generic layers of one collection: each layer's schema and the operations it supports. Pages with the `after` cursor from the previous result.",
+      "gkb_get_artifact": "Read one canonical GKB artifact by artifact_id: its immutable Markdown, content hash, schema version and metadata, within the deployment's project scope. Search snippets are not authoritative; read the artifact to quote it.",
+      "gkb_publish": "Publish one canonical GKB artifact. Use only on an explicit user request to publish, with the host-granted gkb.write authority, and set publication_requested to true. Pass the frozen canonical Markdown (with its artifact ID and creation time) and the same idempotency_key on every retry. Corrections append a superseding artifact. Returns a receipt and a viewer link; never invokes inference.",
+      "ontology_get": "Read one reviewed ontology version by version_id: its concepts, properties, relationships and the exact mappings to collections.",
+      "ontology_search": "Run a typed query over one ontology version's concepts. Conditions are bounded and exact; the result carries the matching evidence and what the search covered.",
+      "retrieval_artifact": "Read one stored artifact: its verified vector and provenance. Runs no model.",
+      "retrieval_contracts": "List the spaces, recipes and retrieval profiles this deployment enables.",
+      "retrieval_corpus": "Read one corpus: its sources and coverage. Vectors may await indexing.",
+      "retrieval_create_corpus": "Create a corpus from catalog, dataset or GKB sources at their current revisions.",
+      "retrieval_job": "Read one embedding job (corpus_id, job_id): its state and current stage.",
+      "retrieval_job_action": "Pause, resume or cancel one embedding job; returns the job.",
+      "retrieval_list_artifacts": "List a corpus's stored artifacts (identity and provenance, no vectors).",
+      "retrieval_list_corpora": "List a page of corpora in the deployment scope; filter by source_key.",
+      "retrieval_list_jobs": "List a page of this deployment's embedding jobs for one corpus.",
+      "retrieval_list_sources": "List a page of the sources captured in one corpus (corpus_id).",
+      "retrieval_resolve_source": "Resolve a source reference to its descriptor and submission key; copy both unchanged.",
+      "retrieval_search": "Similarity search over one corpus; returns ranked hits with coverage and snapshot.",
+      "retrieval_snapshot": "Publish a corpus snapshot for a profile once its representations are searchable.",
+      "retrieval_submit": "Queue embedding of one corpus source in a space; reuse request_id on retries."
+    }
+  },
+  "owner": "core",
+  "schema": "geonemo.docs-snapshot/v1",
+  "settings": [
+    {
+      "class": "CoreSettings",
+      "default": null,
+      "description": "Connection URL of the access records (credentials, sessions, user connections) through a login limited to them. Unset, the agents database URL is used. Secret.",
+      "env": [
+        "GEONEMO_ACCESS_DATABASE_URL"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the agents database, used at runtime. Secret.",
+      "env": [
+        "GEONEMO_AGENTS_DATABASE_URL"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the agents database for schema migrations, a login with schema rights. Secret.",
+      "env": [
+        "GEONEMO_AGENTS_MIGRATION_DATABASE_URL"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": 45.0,
+      "description": "Age in seconds after which an agent's monitoring data is reported as stale (15-300).",
+      "env": [
+        "GEONEMO_AGENT_MONITORING_STALE_AFTER_SECONDS"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "float",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "default",
+      "description": "Phoenix project that holds the agents' traces.",
+      "env": [
+        "GEONEMO_AGENT_PHOENIX_PROJECT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": null,
+      "description": "API key for the NeMo Platform management service. Secret; unset sends none.",
+      "env": [
+        "GEONEMO_AGENT_PLATFORM_API_KEY"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://nemo-platform-management:8080",
+      "description": "URL of the NeMo Platform management service that hosts agents and GPU jobs.",
+      "env": [
+        "GEONEMO_AGENT_PLATFORM_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "default",
+      "description": "NeMo Platform workspace that the server's agents and secrets live in.",
+      "env": [
+        "GEONEMO_AGENT_PLATFORM_WORKSPACE"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "all",
+      "description": "Which routes this process serves: all of them, or only the toolkit's, the agent service's or monitoring's.",
+      "env": [
+        "GEONEMO_API_ROLE"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "Literal['all', 'toolkit', 'agent-service', 'monitoring']",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": {},
+      "description": "Base URLs of API services running as their own processes, by service name (agent-service or monitoring); the toolkit API forwards that service's paths there. JSON object.",
+      "env": [
+        "GEONEMO_API_SERVICE_ENDPOINTS"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "dict[str, str]",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": true,
+      "description": "Whether API requests must be authenticated. Required to be true unless the environment identity is isolated-development.",
+      "env": [
+        "GEONEMO_AUTH_ENABLED"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": [
+        "http://localhost:3000",
+        "http://localhost:3001"
+      ],
+      "description": "Origins allowed to call the API from a browser; a trailing slash is dropped and the wildcard is rejected. JSON list.",
+      "env": [
+        "GEONEMO_CORS_ORIGINS"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "list[str]",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "development",
+      "description": "Free-text deployment name, such as development or production, for logs and labels.",
+      "env": [
+        "GEONEMO_ENVIRONMENT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "isolated-development",
+      "description": "Deployment class reported in discovery and checked against agent traces; anything other than isolated-development requires authentication.",
+      "env": [
+        "GEONEMO_ENVIRONMENT_IDENTITY"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "Literal['production', 'production-backed-development', 'isolated-development']",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": false,
+      "description": "Whether every authenticated user may operate GPU time sharing.",
+      "env": [
+        "GEONEMO_GPU_ALL_AUTHENTICATED_OPERATORS"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": [],
+      "description": "User IDs allowed to operate GPU time sharing. JSON list.",
+      "env": [
+        "GEONEMO_GPU_OPERATOR_USER_IDS"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "list[str]",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "127.0.0.1",
+      "description": "Address the API and MCP servers bind to.",
+      "env": [
+        "GEONEMO_HOST"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "INFO",
+      "description": "Log level of the server process, such as DEBUG, INFO or WARNING.",
+      "env": [
+        "GEONEMO_LOG_LEVEL"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": 8388608,
+      "description": "Largest request body the API accepts, in bytes (1 KiB to 64 MiB).",
+      "env": [
+        "GEONEMO_MAX_REQUEST_BODY_BYTES"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": null,
+      "description": "Key that lets the MCP server act for a user when it calls the API. Secret; unset disables delegation.",
+      "env": [
+        "GEONEMO_MCP_DELEGATION_KEY"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://services-mcp:8200",
+      "description": "Internal URL of the MCP server, probed for readiness and read for the tool catalog.",
+      "env": [
+        "GEONEMO_MCP_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://localhost:3100/api/services/v1/auth/callback",
+      "description": "URL the OpenID Connect provider redirects back to after sign-in; must match the registered redirect.",
+      "env": [
+        "GEONEMO_OIDC_CALLBACK_URL"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": null,
+      "description": "Client ID registered with the OpenID Connect provider.",
+      "env": [
+        "GEONEMO_OIDC_CLIENT_ID"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str | None",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": null,
+      "description": "Client secret registered with the OpenID Connect provider. Secret.",
+      "env": [
+        "GEONEMO_OIDC_CLIENT_SECRET"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": null,
+      "description": "Issuer URL of the OpenID Connect provider used for sign-in. Unset disables OIDC sign-in.",
+      "env": [
+        "GEONEMO_OIDC_ISSUER"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str | None",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://phoenix:4317",
+      "description": "OTLP gRPC endpoint the server exports traces to.",
+      "env": [
+        "GEONEMO_OTLP_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://phoenix:6006",
+      "description": "Internal URL of the Phoenix tracing UI and API, probed for health and read by agent monitoring.",
+      "env": [
+        "GEONEMO_PHOENIX_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": 8000,
+      "description": "TCP port the API server listens on (1-65535).",
+      "env": [
+        "GEONEMO_PORT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://localhost:3100",
+      "description": "Public URL of the console; the origin accepted for sign-in redirects and state-changing browser requests. An https URL marks session cookies secure.",
+      "env": [
+        "GEONEMO_PUBLIC_CONSOLE_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://localhost:8200/mcp",
+      "description": "Public URL of the MCP server, as clients reach it; reported in discovery and used as the MCP resource identifier.",
+      "env": [
+        "GEONEMO_PUBLIC_MCP_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://localhost:4317",
+      "description": "OTLP URL that discovery gives to clients.",
+      "env": [
+        "GEONEMO_PUBLIC_OTLP_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://localhost:6006",
+      "description": "Phoenix URL that discovery gives to clients.",
+      "env": [
+        "GEONEMO_PUBLIC_PHOENIX_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://localhost:8000",
+      "description": "Public URL of the GeoNeMo server API, as clients reach it; used as the OAuth resource identifier and in discovery.",
+      "env": [
+        "GEONEMO_PUBLIC_SERVICES_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "geonemo-services-local",
+      "description": "Identifier this server reports in discovery, so clients can confirm which deployment they reached; letters, digits, dot, underscore and hyphen, up to 128 characters.",
+      "env": [
+        "GEONEMO_SERVER_IDENTITY"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "http://services-api:8000",
+      "description": "Internal URL of the GeoNeMo server API, used for health probes and by processes that call it.",
+      "env": [
+        "GEONEMO_SERVICES_API_ENDPOINT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": null,
+      "description": "Path of the mounted non-secret configuration file. The file itself is located through GEONEMO_SERVICES_CONFIG at startup.",
+      "env": [
+        "GEONEMO_SERVICES_CONFIG"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "Path | None",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "/var/lib/geonemo/state",
+      "description": "Directory for the server's local state, such as idempotency records and generated artifacts.",
+      "env": [
+        "GEONEMO_STATE_ROOT"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": 365,
+      "description": "Days to keep status incident records before deleting them (at least 1).",
+      "env": [
+        "GEONEMO_STATUS_INCIDENT_RETENTION_DAYS"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "int",
+      "yaml": "status.incident_retention_days"
+    },
+    {
+      "class": "CoreSettings",
+      "default": 30,
+      "description": "Days to keep status observations before deleting them (at least 1).",
+      "env": [
+        "GEONEMO_STATUS_OBSERVATION_RETENTION_DAYS"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "int",
+      "yaml": "status.observation_retention_days"
+    },
+    {
+      "class": "CoreSettings",
+      "default": 60.0,
+      "description": "Seconds between the status monitor's health checks (at least 1).",
+      "env": [
+        "GEONEMO_STATUS_POLL_INTERVAL_SECONDS"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "float",
+      "yaml": "status.poll_interval_seconds"
+    },
+    {
+      "class": "CoreSettings",
+      "default": 180.0,
+      "description": "Seconds after which a status observation counts as stale (at least 1).",
+      "env": [
+        "GEONEMO_STATUS_STALE_AFTER_SECONDS"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "float",
+      "yaml": "status.stale_after_seconds"
+    },
+    {
+      "class": "CoreSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the telemetry database, used at runtime. Secret.",
+      "env": [
+        "GEONEMO_TELEMETRY_DATABASE_URL"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the telemetry database for schema migrations, a login with schema rights. Secret.",
+      "env": [
+        "GEONEMO_TELEMETRY_MIGRATION_DATABASE_URL"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    },
+    {
+      "class": "CoreSettings",
+      "default": true,
+      "description": "Whether the deployment assumes a trusted network. Reported in discovery; it does not add tenant isolation.",
+      "env": [
+        "GEONEMO_TRUSTED_NETWORK"
+      ],
+      "owner": "core",
+      "required": false,
+      "type": "bool",
+      "yaml": "api.trusted_network"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "imagery",
+      "description": "Name of the catalog collection the server creates and serves by default.",
+      "env": [
+        "GEONEMO_CATALOG_COLLECTION"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the catalog database, used at runtime. Secret.",
+      "env": [
+        "GEONEMO_CATALOG_DATABASE_URL"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the catalog database for schema migrations, a login with schema rights. Secret.",
+      "env": [
+        "GEONEMO_CATALOG_MIGRATION_DATABASE_URL"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "/var/lib/geonemo/collection-assets",
+      "description": "Directory holding collection layer assets.",
+      "env": [
+        "GEONEMO_COLLECTION_ASSETS_ROOT"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": false,
+      "description": "Whether the collection layers area (generic layer records and ontology views) is served.",
+      "env": [
+        "GEONEMO_COLLECTION_LAYERS_ENABLED"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "bool",
+      "yaml": "collection_layers.enabled"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": null,
+      "description": "Path of the YAML file naming the deployment's embedding profiles. Unset, there are none.",
+      "env": [
+        "GEONEMO_EMBEDDING_MODELS_FILE"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "Path | None",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "/etc/geonemo/extensions",
+      "description": "Directory of GKB extension schema manifests, loaded before those of the loaded parts.",
+      "env": [
+        "GEONEMO_EXTENSION_REGISTRY_ROOT"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 15,
+      "description": "Minutes between GKB backups (at least 1).",
+      "env": [
+        "GEONEMO_GKB_BACKUP_INTERVAL_MINUTES"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": "gkb.backup_interval_minutes"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 15,
+      "description": "Minutes after midnight UTC during which the previous day is not yet compacted (0-1440).",
+      "env": [
+        "GEONEMO_GKB_COMPACTION_GRACE_MINUTES"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": "gkb.compaction_grace_minutes"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 10000,
+      "description": "Most artifacts in one compacted GKB pack.",
+      "env": [
+        "GEONEMO_GKB_COMPACTION_MAX_ARTIFACTS"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": "gkb.compaction_max_artifacts"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 64,
+      "description": "Target size in MiB of one compacted GKB pack.",
+      "env": [
+        "GEONEMO_GKB_COMPACTION_TARGET_MIB"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": "gkb.compaction_target_mib"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the GKB projection database, used at runtime. Secret.",
+      "env": [
+        "GEONEMO_GKB_DATABASE_URL"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": true,
+      "description": "Whether the GKB is enabled.",
+      "env": [
+        "GEONEMO_GKB_ENABLED"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "bool",
+      "yaml": "gkb.enabled"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 7,
+      "description": "Days a loose artifact is kept after it has been compacted into a pack.",
+      "env": [
+        "GEONEMO_GKB_LOOSE_RETENTION_DAYS"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": "gkb.loose_retention_days"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the GKB projection database for schema migrations, a login with schema rights. Secret.",
+      "env": [
+        "GEONEMO_GKB_MIGRATION_DATABASE_URL"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": true,
+      "description": "Whether the PostgreSQL GKB projection is built and read; the canonical Markdown is unaffected.",
+      "env": [
+        "GEONEMO_GKB_PROJECTION_ENABLED"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "/var/lib/geonemo/gkb",
+      "description": "Canonical GKB Markdown root. The single source of truth; PostgreSQL projections are rebuilt from it.",
+      "env": [
+        "GEONEMO_GKB_ROOT"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": null,
+      "description": "Access key for the GKB backup store. Secret.",
+      "env": [
+        "GEONEMO_GKB_S3_ACCESS_KEY"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": null,
+      "description": "Bucket for GKB backups.",
+      "env": [
+        "GEONEMO_GKB_S3_BUCKET"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "str | None",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": null,
+      "description": "Endpoint URL of the S3-compatible store for GKB backups. Unset disables the backup.",
+      "env": [
+        "GEONEMO_GKB_S3_ENDPOINT"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "str | None",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "gkb",
+      "description": "Key prefix inside the bucket for GKB backups.",
+      "env": [
+        "GEONEMO_GKB_S3_PREFIX"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "us-east-1",
+      "description": "Region of the GKB backup bucket.",
+      "env": [
+        "GEONEMO_GKB_S3_REGION"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": false,
+      "description": "Whether the backup bucket must have object lock enabled; the backup fails if not.",
+      "env": [
+        "GEONEMO_GKB_S3_REQUIRE_OBJECT_LOCK"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": true,
+      "description": "Whether the backup bucket must have object versioning enabled; the backup fails if not.",
+      "env": [
+        "GEONEMO_GKB_S3_REQUIRE_VERSIONING"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": null,
+      "description": "Secret key for the GKB backup store. Secret.",
+      "env": [
+        "GEONEMO_GKB_S3_SECRET_KEY"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 10.0,
+      "description": "Seconds between refreshes of the GKB writer lease; must be shorter than the lease TTL.",
+      "env": [
+        "GEONEMO_GKB_WRITER_LEASE_REFRESH_SECONDS"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "float",
+      "yaml": "gkb.writer_lease_refresh_seconds"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 30.0,
+      "description": "Seconds a GKB writer lease lasts without a refresh (5-3600).",
+      "env": [
+        "GEONEMO_GKB_WRITER_LEASE_TTL_SECONDS"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "float",
+      "yaml": "gkb.writer_lease_ttl_seconds"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "geonemo-services-v1",
+      "description": "Identifier of the one writer set allowed to write the canonical GKB root; letters, digits, dot, underscore and hyphen.",
+      "env": [
+        "GEONEMO_GKB_WRITER_SET_ID"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "str",
+      "yaml": "gkb.writer_set_id"
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": "deploy/configs/inference-gateways.yaml",
+      "description": "Path of the YAML file naming the inference gateways the server may call.",
+      "env": [
+        "GEONEMO_INFERENCE_GATEWAYS_FILE"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 5000,
+      "description": "Most files one directory ingest may take in (1-100000).",
+      "env": [
+        "GEONEMO_MAX_INGEST_DIRECTORY_FILES"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 20971520,
+      "description": "Largest media file ingested into a record, in bytes.",
+      "env": [
+        "GEONEMO_MAX_INGEST_MEDIA_BYTES"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 2147483648,
+      "description": "Most bytes read when downloading a manifest's media (at most 2 GiB).",
+      "env": [
+        "GEONEMO_MAX_MANIFEST_MEDIA_DOWNLOAD_BYTES"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 1000000000,
+      "description": "Largest image named by a product manifest, in pixels (at most 1,000,000,000).",
+      "env": [
+        "GEONEMO_MAX_MANIFEST_MEDIA_PIXELS"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 2147483648,
+      "description": "Largest media file named by a product manifest, in bytes (at most 2 GiB).",
+      "env": [
+        "GEONEMO_MAX_MANIFEST_MEDIA_SOURCE_BYTES"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 100000000,
+      "description": "Largest image the gateway decodes, in pixels.",
+      "env": [
+        "GEONEMO_MAX_MEDIA_PIXELS"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 20971520,
+      "description": "Largest media response the gateway returns, in bytes.",
+      "env": [
+        "GEONEMO_MAX_MEDIA_RESPONSE_BYTES"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": 104857600,
+      "description": "Largest source media file the gateway reads, in bytes.",
+      "env": [
+        "GEONEMO_MAX_MEDIA_SOURCE_BYTES"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": false,
+      "description": "Whether the media gateway serves catalog media; reported in discovery.",
+      "env": [
+        "GEONEMO_MEDIA_GATEWAY_ENABLED"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": {},
+      "description": "Directory serving the preview files of each product type, by product name. JSON object.",
+      "env": [
+        "GEONEMO_MEDIA_PREVIEW_PRODUCT_ROOTS"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "dict[str, Path]",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": {},
+      "description": "Directory serving the source files of each product type, by product name. JSON object.",
+      "env": [
+        "GEONEMO_MEDIA_PRODUCT_ROOTS"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "dict[str, Path]",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": [
+        "/storage"
+      ],
+      "description": "Directories the media and ingest endpoints may read files from. JSON list of paths.",
+      "env": [
+        "GEONEMO_MEDIA_ROOTS"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "list[Path]",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": null,
+      "description": "Path of the YAML file configuring hosted retrieval. Unset, retrieval is not configured.",
+      "env": [
+        "GEONEMO_RETRIEVAL_CONFIG_FILE"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "Path | None",
+      "yaml": null
+    },
+    {
+      "class": "KnowledgeSettings",
+      "default": false,
+      "description": "Whether health reports the retrieval worker as required, so a missing worker is unhealthy.",
+      "env": [
+        "GEONEMO_RETRIEVAL_WORKER_REQUIRED"
+      ],
+      "owner": "knowledge",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "ToolsSettings",
+      "default": "",
+      "description": "JSON list of the physical GPU UUIDs (GPU-...) that GPU time sharing may use. Empty disables the pool.",
+      "env": [
+        "GEONEMO_GPU_POOL_UUIDS"
+      ],
+      "owner": "tools",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "ToolsSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the tools database (tool runs and retrieval state), used at runtime. Secret.",
+      "env": [
+        "GEONEMO_TOOLS_DATABASE_URL"
+      ],
+      "owner": "tools",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    },
+    {
+      "class": "ToolsSettings",
+      "default": "(set per deployment)",
+      "description": "Connection URL of the tools database for schema migrations, a login with schema rights. Secret.",
+      "env": [
+        "GEONEMO_TOOLS_MIGRATION_DATABASE_URL"
+      ],
+      "owner": "tools",
+      "required": false,
+      "type": "SecretStr",
+      "yaml": null
+    }
+  ]
+}

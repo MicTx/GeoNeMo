@@ -1,0 +1,8 @@
+**
+!skills/
+!skills/**
+skills/*/evals/
+skills/*/evals/**
+skills/**/__pycache__/
+skills/**/*.pyc
+skills/**/*.pyo

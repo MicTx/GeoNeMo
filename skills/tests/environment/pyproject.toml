@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The packages the Skills tests run with. `ci/setup.sh skills` installs them from uv.lock
+# into skills/.venv.
+#
+# To change a version, edit it here, then run, from the repository root:
+#   uv lock --project skills/tests/environment
+
+[project]
+name = "geonemo-skills-tests"
+version = "0"
+requires-python = ">=3.12"
+dependencies = [
+    "pytest==8.4.2",
+    "PyYAML==6.0.3",
+    "numpy==2.3.2",
+    "pillow==13.0.0",
+    "rasterio==1.4.3",
+    "shapely==2.1.1",
+]
+
+[tool.uv]
+package = false
+
+# Its own workspace: not part of the server's or the agents' project.
+[tool.uv.workspace]
+members = []

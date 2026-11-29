@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Monitoring's light client distribution (#99, decision P119): its area clients on the
+# toolkit client's transport, for users' machines, without the server. Monitoring's server
+# distribution (../pyproject.toml) ships the same folder for the server. This project is
+# outside the uv workspace. A separate change adds its release job and tag.
+[project]
+name = "geonemo-monitoring-client"
+version = "0.3.0"
+description = "The GeoNeMo reference application's monitoring clients: telemetry and run traces."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "GeoNeMo" }]
+dependencies = [
+    "geonemo-client>=0.3.0,<0.4",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["__init__.py", "telemetry.py", "telemetry_fakes.py", "agent_traces.py"]
+sources = { "" = "geonemo/reference/application/monitoring/client" }
+core-metadata-version = "2.4"

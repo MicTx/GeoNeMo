@@ -1,0 +1,3 @@
+# Orchard vegetation series: use the declared reflectance scaling
+
+The synthetic Orchard vegetation series stores optical surface reflectance as scaled integers. Its release metadata declares a multiplicative scale and an additive offset for every input band. The vegetation workflow applies both declared terms before constructing its band-ratio indicator and excludes invalid observations. The note explicitly rejects treating stored digital numbers as already calibrated reflectance. It also rejects guessing scale from the image histogram. Temporal comparability remains a separate review, and a display stretch is not a substitute for the physical scaling policy.

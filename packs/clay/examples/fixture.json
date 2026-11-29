@@ -1,0 +1,105 @@
+{
+  "source_collection": "Dome-Fire",
+  "target_collection": "clay-demo",
+  "record_ids": [
+    "sentinel:sentinel-2-l2a:S2A_MSIL2A_20260919T184831_N0512_R070_T10SGG_20260920T023113:a6abbc615195330ecf6698734a0769ee24e82665151c5be4c5864ccaaa66eed0",
+    "sentinel:sentinel-2-l2a:S2B_MSIL2A_20260912T183919_N0512_R070_T10SGG_20260912T235112:0457568e6e7299ac9420576bfd75f1299e8536fb10199e08992e7a4d3d645f39",
+    "sentinel:sentinel-2-l2a:S2C_MSIL2A_20260907T183921_N0512_R070_T10SGG_20260907T232614:94977b2e5d1f3847d3bd54d9ebd13eda662c1fb3bb105381418588f4bc857379"
+  ],
+  "grids": [
+    {
+      "crs": "EPSG:32610",
+      "transform": [
+        10,
+        0,
+        750000,
+        0,
+        -10,
+        4150000
+      ]
+    },
+    {
+      "crs": "EPSG:32610",
+      "transform": [
+        10,
+        0,
+        752560,
+        0,
+        -10,
+        4150000
+      ]
+    },
+    {
+      "crs": "EPSG:32610",
+      "transform": [
+        10,
+        0,
+        755120,
+        0,
+        -10,
+        4150000
+      ]
+    },
+    {
+      "crs": "EPSG:32610",
+      "transform": [
+        10,
+        0,
+        757680,
+        0,
+        -10,
+        4150000
+      ]
+    },
+    {
+      "crs": "EPSG:32610",
+      "transform": [
+        10,
+        0,
+        750000,
+        0,
+        -10,
+        4147440
+      ]
+    },
+    {
+      "crs": "EPSG:32610",
+      "transform": [
+        10,
+        0,
+        752560,
+        0,
+        -10,
+        4147440
+      ]
+    },
+    {
+      "crs": "EPSG:32610",
+      "transform": [
+        10,
+        0,
+        750000,
+        0,
+        -10,
+        4152560
+      ]
+    },
+    {
+      "crs": "EPSG:32610",
+      "transform": [
+        10,
+        0,
+        757680,
+        0,
+        -10,
+        4147440
+      ]
+    }
+  ],
+  "acquisition_times": [
+    "2026-09-19T18:54:19.884671+00:00",
+    "2026-09-12T18:54:04.014788+00:00",
+    "2026-09-07T18:54:04.232376+00:00"
+  ],
+  "note": "Real L2A integration fixtures; no fire classification or Oak Fire reproduction is claimed."
+}

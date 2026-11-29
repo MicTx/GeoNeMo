@@ -1,0 +1,331 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Tier of every module in the scanned Python packages, for the import-rule check
+# (ci/import_rules.py) and the design diagrams (docs/diagrams/build.py).
+# The longest matching path wins. A path ending in / covers everything below it.
+# Tiers: core, knowledge, tools, skills, contracts (the toolkit); pack:<name>;
+# refapp, reforch (reference); split (a module the module map marks for splitting).
+# Each server folder has a default tier; a module in another tier needs its own rule.
+
+# The allowlist may never be longer than this. It is empty: no reference part imports what
+# rule R1 forbids. It was 63 (decision P107), then fell by 14 (decision P141), then
+# by 39 (decision P150), one (decision P192) and the final nine: the 7 imports
+# of code the toolkit process ran and the 2 of the maritime pack in the durable publication
+# checks, which moved to the pack (P212, P213, P215).
+allowlist_max = 0
+
+# The server and its parts: each folder is its import package (phase 5, #88).
+[[scan]]
+dir = "core"
+package = "geonemo/core"
+
+[[scan]]
+dir = "knowledge"
+package = "geonemo/knowledge"
+
+[[scan]]
+dir = "tools"
+package = "geonemo/tools"
+
+[[scan]]
+dir = "packs/sentinel"
+package = "geonemo/packs/sentinel"
+
+[[scan]]
+dir = "packs/maritime"
+package = "geonemo/packs/maritime"
+
+[[scan]]
+dir = "packs/clay"
+package = "geonemo/packs/clay"
+
+[[scan]]
+dir = "packs/nemotron"
+package = "geonemo/packs/nemotron"
+
+[[scan]]
+dir = "reference/application/monitoring"
+package = "geonemo/reference/application/monitoring"
+
+[[scan]]
+dir = "reference/orchestration/agent-service"
+package = "geonemo/reference/orchestration/agent_service"
+
+[[scan]]
+dir = "core/compat/geonemo_services"
+package = "geonemo_services"
+
+[[scan]]
+base = "contracts/client/src"
+package = "geonemo/client"
+
+[[scan]]
+base = "contracts/client/src"
+package = "geonemo_services_client"
+
+[[scan]]
+base = "core/mcp/src"
+package = "geonemo/mcp"
+
+[[scan]]
+base = "core/mcp/src"
+package = "geonemo_tools"
+
+[[scan]]
+base = "reference/orchestration/nemo/src"
+package = "geonemo_agents"
+
+# Old import names kept for one release (decision P3), resolved to the new names.
+[aliases]
+geonemo_services_client = "geonemo.client"
+geonemo_tools = "geonemo.mcp"
+
+# A pack's required packs are its geonemo-pack-* package dependencies, read from
+# packs/<name>/pyproject.toml (design section 6.6); there is no separate table here.
+
+# Core's router extension (rule R1): the only core modules a reference part may import.
+# They are what a part needs to attach to the toolkit and serve requests the way the
+# toolkit's own routers do: the part registry (with the settings and runtime a part's admin
+# commands use), the router dependencies and the request principal they set, the shared
+# not-found and conflict errors routers map to 404 and 409, the Idempotency-Key check, the
+# probe types a part's status hooks return, the process heartbeats a part's long-running
+# commands publish and its status hooks read (decision P155), and the MCP tool-family
+# registration (the MCP server's routes). Anything else a reference part imports from the
+# toolkit is on the allowlist with its follow-up issue.
+[router_extension]
+modules = [
+    "core/parts.py",
+    "core/api/deps.py",
+    "core/access/context.py",
+    "core/conflicts.py",
+    "core/idempotency.py",
+    "core/health.py",
+    "core/heartbeats.py",
+    "core/mcp/src/geonemo/mcp/families.py",
+]
+
+# Old package names (decision P3). Only these files may import them: the aliases
+# themselves, the tests of the old names, the programs and agent test modules that run in
+# the previous release's image (P71), and the NeMo runtime, whose own environment installs
+# the old client (rule R6).
+[old_names]
+names = ["geonemo_services", "geonemo_services_client", "geonemo_tools"]
+exempt = [
+    "core/compat/geonemo_services/",
+    "contracts/client/src/geonemo_services_client/",
+    "core/mcp/src/geonemo_tools/",
+    "core/tests/test_old_import_names.py",
+    "contracts/client/tests/test_old_names.py",
+    "contracts/client/tests/test_client_split.py",
+    "deploy/production/live_services_rollout.py",
+    "deploy/production/rollout_reconciler.py",
+    "deploy/production/production_gpu_controls.py",
+    "deploy/production/clay_production.py",
+    "deploy/production/shared_retrieval_admin.py",
+    "reference/orchestration/agent-service/tests/test_agent_instance_postgres.py",
+    "reference/orchestration/agent-service/tests/test_agent_hosting.py",
+    "reference/orchestration/agent-service/tests/test_agent_instances.py",
+    "reference/orchestration/nemo/",
+]
+
+# The server (core/, knowledge/, tools/) and its parts.
+[[rule]]
+path = "core/compat/"
+tier = "core"
+
+[[rule]]
+path = "core/"
+tier = "core"
+
+[[rule]]
+path = "knowledge/"
+tier = "knowledge"
+
+[[rule]]
+path = "tools/"
+tier = "tools"
+
+[[rule]]
+path = "packs/sentinel/"
+tier = "pack:sentinel"
+
+[[rule]]
+path = "packs/maritime/"
+tier = "pack:maritime"
+
+[[rule]]
+path = "packs/clay/"
+tier = "pack:clay"
+
+[[rule]]
+path = "packs/nemotron/"
+tier = "pack:nemotron"
+
+[[rule]]
+path = "reference/application/"
+tier = "refapp"
+
+[[rule]]
+path = "reference/application/monitoring/"
+tier = "refapp"
+
+[[rule]]
+path = "reference/orchestration/"
+tier = "reforch"
+
+[[rule]]
+path = "reference/orchestration/agent-service/"
+tier = "reforch"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/agent_records.py"
+tier = "contracts"
+
+[[rule]]
+path = "core/agent_service_reader.py"
+tier = "contracts"
+
+[[rule]]
+path = "core/openapi_baseline.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/tests/"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/__init__.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/_base.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/_moved.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/_models.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/agent_runs.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/artifacts.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/catalog.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/catalog_scan.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/cli.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/client.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/credentials.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/discovery.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/orchestration.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/inference_gateways.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/embedding.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/errors.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/events.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/fakes.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/gkb.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/gpu.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/layers.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/media.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/models.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/operational_records.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/retrieval.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/source_events.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/status.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/telemetry_sanitization.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/trace_links.py"
+tier = "contracts"
+
+[[rule]]
+path = "contracts/client/src/geonemo/client/transport.py"
+tier = "contracts"
+
+[[rule]]
+path = "core/mcp/src/geonemo/mcp/"
+tier = "core"
+
+[[rule]]
+path = "reference/orchestration/nemo/src/geonemo_agents/"
+tier = "reforch"
+
+[[rule]]
+path = "contracts/client/src/geonemo_services_client/"
+tier = "split"
+
+[[rule]]
+path = "core/mcp/src/geonemo_tools/"
+tier = "core"

@@ -1,0 +1,33 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%; --foreground: 222 47% 11%; --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%; --primary: 222 47% 11%; --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96%; --secondary-foreground: 222 47% 11%; --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%; --accent: 210 40% 96%; --accent-foreground: 222 47% 11%;
+  --destructive: 0 72% 51%; --destructive-foreground: 210 40% 98%; --border: 214 32% 91%;
+  --input: 214 32% 91%; --ring: 222 47% 11%; --radius: 0.6rem;
+}
+
+.dark {
+  --background: 0 0% 4%; --foreground: 0 0% 94%; --card: 0 0% 8%; --card-foreground: 0 0% 94%;
+  --primary: 83 100% 36%; --primary-foreground: 0 0% 4%; --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 92%; --muted: 0 0% 11%; --muted-foreground: 0 0% 63%;
+  --accent: 83 45% 15%; --accent-foreground: 83 100% 45%; --destructive: 0 63% 45%;
+  --destructive-foreground: 0 0% 98%; --border: 0 0% 18%; --input: 0 0% 20%; --ring: 83 100% 36%;
+}
+
+* { border-color: hsl(var(--border)); }
+body {
+  background-color: hsl(var(--background));
+  background-image: radial-gradient(circle at 80% 0%, hsl(83 100% 36% / 0.06), transparent 32rem);
+  color: hsl(var(--foreground));
+  font-feature-settings: "rlig" 1, "calt" 1;
+}

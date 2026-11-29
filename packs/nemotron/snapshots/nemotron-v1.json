@@ -1,0 +1,11 @@
+{
+  "cli": [],
+  "mcp": {
+    "resource_templates": {},
+    "resources": {},
+    "tools": {}
+  },
+  "owner": "nemotron",
+  "schema": "geonemo.docs-snapshot/v1",
+  "settings": []
+}

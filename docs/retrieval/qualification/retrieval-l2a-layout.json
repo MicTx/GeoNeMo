@@ -1,0 +1,142 @@
+{
+  "status": "bounded layout comparison passed; full release qualified separately",
+  "date": "2026-10-29 America/Phoenix",
+  "server": "Milvus 2.6.25",
+  "client": "PyMilvus 2.6.12",
+  "gpu": "H100 NVL, GPU 0 only",
+  "image_digest": "sha256:b9a5b6383c841d4b835ec348893f0d576df90066d7383b49939a50582ffa4aee",
+  "source_manifest_sha256": "a485454a932e50b12489531fdc98f891793dbb1cbfb724ccf679a1cd526c498c",
+  "fixture": "First 1024 real release fragments, 187763 existing normalized 1024D FP32 vectors",
+  "method": {
+    "seed": 20,
+    "queries": 64,
+    "self_queries": 32,
+    "mixed_queries": 32,
+    "mixed_query": "normalize(0.6 * sampled_vector[i] + 0.4 * sampled_vector[i-32])",
+    "ground_truth": "Exact squared L2 over all 187763 pilot vectors; top 10",
+    "warmups_per_setting": 3,
+    "measurement": "Sequential backend RPC latency with a loaded index; full import active concurrently",
+    "build": {
+      "max_degree": 32,
+      "search_list_size": 64,
+      "rearrange": false,
+      "num_entry_points": 16,
+      "disk_pq_code_budget_gb_ratio": 0.0
+    },
+    "search_list_size": 512
+  },
+  "measurements": [
+    {
+      "inline_pq": 0,
+      "beamwidth": 2,
+      "rows": 187763,
+      "queries": 64,
+      "build_seconds": 29.62928521889262,
+      "backend_p50_seconds": 0.09110238857101649,
+      "backend_p95_seconds": 0.1030038695782423,
+      "recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "self_queries_found": 32,
+      "active_graph_file_bytes": 1538158592
+    },
+    {
+      "inline_pq": 0,
+      "beamwidth": 8,
+      "rows": 187763,
+      "queries": 64,
+      "build_seconds": 29.62928521889262,
+      "backend_p50_seconds": 0.06458952534012496,
+      "backend_p95_seconds": 0.07396376758115365,
+      "recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "self_queries_found": 32,
+      "active_graph_file_bytes": 1538158592
+    },
+    {
+      "inline_pq": 32,
+      "beamwidth": 2,
+      "rows": 187763,
+      "queries": 64,
+      "build_seconds": 33.6352445948869,
+      "backend_p50_seconds": 0.05261101049836725,
+      "backend_p95_seconds": 0.05573506803484633,
+      "recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "self_queries_found": 32,
+      "active_graph_file_bytes": 4614467584
+    },
+    {
+      "inline_pq": 32,
+      "beamwidth": 8,
+      "rows": 187763,
+      "queries": 64,
+      "build_seconds": 33.6352445948869,
+      "backend_p50_seconds": 0.020334601984359324,
+      "backend_p95_seconds": 0.022952930617611854,
+      "recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "self_queries_found": 32,
+      "active_graph_file_bytes": 4614467584
+    }
+  ],
+  "selected": {
+    "inline_pq": 0,
+    "pq_cache_size": 1073741824,
+    "beamwidth": 8,
+    "search_list_size": 128,
+    "maximum_results_per_query": 240
+  },
+  "limitations": [
+    "Warm loaded pilot, not cold-cache or concurrent-query throughput",
+    "Single pass per setting, not randomized repeated trials",
+    "Self and mixed embedding queries, not held-out scientific relevance",
+    "Pilot lifecycle evidence applies to its stated layout; see retrieval-l2a-full.json for selected-layout full-release recovery."
+  ],
+  "cache_comparison": [
+    {
+      "inline_pq": 32,
+      "pq_cache_size": 0,
+      "beamwidth": 8,
+      "rows": 187763,
+      "queries": 64,
+      "build_seconds": 35.692213348113,
+      "backend_p50_seconds": 0.021540749934501946,
+      "backend_p95_seconds": 0.024674053024500604,
+      "recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "self_queries_found": 32,
+      "active_graph_file_bytes": 4614467584
+    },
+    {
+      "inline_pq": 0,
+      "pq_cache_size": 1073741824,
+      "beamwidth": 8,
+      "rows": 187763,
+      "queries": 64,
+      "build_seconds": 30.650286267977208,
+      "backend_p50_seconds": 0.01613524556159973,
+      "backend_p95_seconds": 0.018257268739398567,
+      "recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "self_queries_found": 32,
+      "active_graph_file_bytes": 1538158592
+    }
+  ],
+  "inline_pilot_lifecycle": {
+    "rows": 187763,
+    "compaction_completed_before_publication": true,
+    "active_gpu_attested_segments": 1,
+    "authenticated_api_queries": 3,
+    "original_checksums_verified": true,
+    "snapshot_preserved": true,
+    "cpu_only_recreation": true,
+    "api_results_preserved": true,
+    "cpu_api_latency_seconds": [
+      0.19757846207357943,
+      0.5419687919784337,
+      0.4521794319152832
+    ]
+  },
+  "pinned_inline_zero_semantics": "Automatically fills unused graph-sector space: seven inline codes in this vector shape, confirmed by builder logs.",
+  "full_release_record": "retrieval-l2a-full.json"
+}

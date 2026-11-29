@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Runtime-only dependencies for the exact Platform 0.5.0 Fabric server, installed into the
+# agent runtime image (Dockerfile beside this file). Platform's broad self/extras metadata is
+# intentionally bypassed: its wheel is installed with --no-deps. Keep DeepAgents, the native
+# Relay Python integration, scoped MCP, the skill libraries, and the reviewed native
+# OTLP/gRPC exporter and its protobuf transport.
+#
+# To change a version, edit it here, then run, from the repository root:
+#   uv lock --project reference/orchestration/nemo/platform/runtime
+
+[project]
+name = "geonemo-agent-runtime-image"
+version = "0"
+requires-python = "==3.13.*"
+dependencies = [
+    "nemo-fabric[deepagents,relay]==0.3.0b1",
+    "nemo-fabric-adapters-deepagents==0.3.0b1",
+    "deepagents>=0.7.8,<0.8",
+    "langchain-openai==1.6.7",
+    "openai==2.54.0",
+    "nemo-relay==0.7.3",
+    "grpcio==1.83.0",
+    "opentelemetry-exporter-otlp-proto-grpc==1.43.0",
+    "protobuf==6.33.6",
+    "fastapi>=0.115.8,<1",
+    "uvicorn>=0.34,<1",
+    "PyYAML>=6,<7",
+    "jinja2>=3.1",
+    "rich>=13.7.1",
+    "pydantic-settings>=2.6.1,<3",
+    "httpx==0.28.1",
+    "jsonschema>=4.23,<5",
+    "mcp>=1.28,<2",
+    "numpy==2.3.2",
+    "pillow==12.3.0",
+    "rasterio==1.4.3",
+    "shapely==2.1.1",
+    "hatchling>=1.27,<2",
+]
+
+[tool.uv]
+package = false
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+prerelease = "allow"
+
+# Its own workspace: not part of the server's or the agents' project.
+[tool.uv.workspace]
+members = []

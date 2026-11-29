@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geonemo.nvidia.com/schemas/parts-v1.schema.json",
+  "title": "GeoNeMo deployment parts list",
+  "description": "One deployment's operator-reviewed parts list and provider bindings (design rules R3 and R4, decision L18). Each environment keeps its file at deploy/<environment>/parts.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "parts", "providers"],
+  "properties": {
+    "schema": {
+      "const": "geonemo.parts/v1"
+    },
+    "parts": {
+      "description": "The optional parts this deployment enables, in load order. Required parts are always present and are not listed.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "module"],
+        "properties": {
+          "name": {
+            "description": "A short label for the part, unique in the list.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "module": {
+            "description": "The part's Python module, whose register(registry) function core calls.",
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$",
+            "maxLength": 256
+          },
+          "services": {
+            "description": "The API services whose processes load the part. Without it, every process loads the part. Processes that serve no API, such as controllers and admin commands, load every listed part.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"enum": ["toolkit", "agent-service", "monitoring"]}
+          },
+          "skills": {
+            "description": "The part's skills folder, relative to the repository root. Its skills join the deployment's skills catalog and docs site.",
+            "$ref": "#/$defs/folder"
+          }
+        }
+      }
+    },
+    "providers": {
+      "description": "Which implementation serves each replaceable capability (rule R3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_orchestration",
+        "gpu_job_backend",
+        "detector_runtime",
+        "model_gateways",
+        "embedding_profiles"
+      ],
+      "properties": {
+        "agent_orchestration": {
+          "description": "Where agents run: the reference NeMo orchestration, or none.",
+          "enum": ["nemo", "none"]
+        },
+        "gpu_job_backend": {
+          "description": "The adapter behind the toolkit's GPU job backend port.",
+          "enum": ["nemo-platform-jobs"]
+        },
+        "detector_runtime": {
+          "description": "How the maritime pack's detectors run, or none without the pack.",
+          "enum": ["nemo-platform-jobs", "none"]
+        },
+        "model_gateways": {
+          "description": "The registered model gateways file, relative to the repository root.",
+          "$ref": "#/$defs/yamlPath"
+        },
+        "embedding_profiles": {
+          "description": "The embedding profiles file, relative to the repository root. It decides which model serves each profile.",
+          "$ref": "#/$defs/yamlPath"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "folder": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9_./-]+$",
+      "maxLength": 256
+    },
+    "yamlPath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9_./-]+\\.ya?ml$",
+      "maxLength": 256
+    }
+  }
+}

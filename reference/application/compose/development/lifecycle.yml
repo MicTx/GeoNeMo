@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The reference application's lifecycle settings. deploy/compose_files.py adds this file
+# after deploy/development/lifecycle.yml.
+services:
+  monitoring-api:
+    extends: {file: development/templates.yml, service: lifecycle}
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  telemetry-retention:
+    extends: {file: development/templates.yml, service: lifecycle}
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  console:
+    environment:
+      GEONEMO_CONSOLE_ENVIRONMENT: isolated-development
+      GEONEMO_SERVICES_API_URL: http://services-api:8000
+    ports: !override ["127.0.0.1:13137:3100"]
+  phoenix:
+    ports: !override ["127.0.0.1:16037:6006", "127.0.0.1:14337:4317"]
+
+volumes:
+  phoenix_data: {name: geonemo-137-development-phoenix}

@@ -1,0 +1,3 @@
+# Radar mosaic statistics: average power before converting to decibels
+
+The synthetic Radar mosaic combines calibrated power observations stored in decibels. Its processing recipe converts each valid logarithmic value to linear power, calculates the declared weighted power mean, and converts that mean back to decibels. Directly averaging the stored decibel values is not the approved mosaic statistic. The recipe retains the valid support weights and excludes invalid cells. This is an aggregation policy for radar power, not a rule that dark radar pixels imply flood or that optical display contrast calibrates physical measurements.

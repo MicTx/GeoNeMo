@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Opt-in on-demand L1B ortho for a development stack: the L1B ortho service on one GPU,
+# and the API's l1b-ortho media routes pointed at it. Never production.
+# `deploy/development/dev.sh up --l1b-ortho INDEX --l1b-ortho-data DIR` adds it.
+#
+# GEONEMO_L1B_ORTHO_INDEX is the L1B index (packs/sentinel/scripts/prepare_l1b_ortho.py)
+# and GEONEMO_L1B_ORTHO_DATA a host directory holding it and every path its band inputs
+# name. The directory is mounted read-only at the same path. The service computes each
+# requested window from the original granule and keeps nothing.
+#
+# The image is built locally (packs/sentinel/examples/l1b-similarity/build-l1b-image.sh);
+# GeoNeMo does not publish it.
+
+services:
+  services-api:
+    environment:
+      GEONEMO_L1B_ORTHO_ENDPOINT: http://l1b-ortho:8080
+    depends_on:
+      l1b-ortho:
+        condition: service_healthy
+
+  l1b-ortho:
+    image: ${GEONEMO_L1B_ORTHO_IMAGE:-geonemo-l1b-pipeline:local}
+    command:
+      - ortho-service
+      - --l1b-manifest
+      - ${GEONEMO_L1B_ORTHO_INDEX:?set GEONEMO_L1B_ORTHO_INDEX}
+      - --port
+      - "8080"
+    restart: unless-stopped
+    volumes:
+      - ${GEONEMO_L1B_ORTHO_DATA:?set GEONEMO_L1B_ORTHO_DATA}:${GEONEMO_L1B_ORTHO_DATA}:ro
+    shm_size: 2g
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GEONEMO_L1B_ORTHO_GPU:-0}"]
+              capabilities: [gpu]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks:
+      - backend

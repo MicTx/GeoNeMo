@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 753" width="960" height="753" role="img" aria-labelledby="title desc">
+<title id="title">Core</title>
+<desc id="desc">The serving code shared by knowledge, tools and skills.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3aa680"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b26be0"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="752" rx="8" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#e6e6e6" font-weight="700">Core</text>
+<text x="16.0" y="57.0" font-size="13" fill="#a6a6a6" xml:space="preserve">The serving code shared by knowledge, tools and skills.</text>
+<rect x="16.0" y="72.2" width="928.0" height="665.0" rx="10" fill="#1f2b12" stroke="#76b900" stroke-width="2"/>
+<text x="30.0" y="92.2" font-size="12" fill="#8fd14f" font-weight="700" letter-spacing="0.6">CORE</text>
+<text x="84.3" y="92.2" font-size="11.5" fill="#a6a6a6">core/</text>
+<g transform="translate(28.0,106.2)">
+<rect x="0" y="0" width="447.0" height="154.5" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">REST app</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">core/api/app.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">The /v1 FastAPI app: correlation IDs, body limits, authentication,</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">forwarding to other API roles, and the routers that knowledge,</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">tools and parts register. One process serves one role.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">services-api</tspan></text>
+</g>
+<g transform="translate(485.0,106.2)">
+<rect x="0" y="0" width="447.0" height="154.5" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Access + identity</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">core/access/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">OIDC sign-in, API tokens, consent, workload credentials and</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">scopes. Every API role authenticates against the same access</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">records.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/auth</tspan></text>
+<text x="12.0" y="140.0" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="141.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">access records in PostgreSQL</text>
+</g>
+<g transform="translate(28.0,270.7)">
+<rect x="0" y="0" width="447.0" height="175.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">MCP server</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">core/mcp/src/geonemo/mcp/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Scoped MCP tools and skill resources over stdio and streamable</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">HTTP. A caller sees only what its scope grants, and the server</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">calls the REST API like any client.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">services-mcp</tspan></text>
+<text x="12.0" y="140.0" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="140.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/console/mcp</tspan></text>
+<text x="12.0" y="160.5" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="162.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">none; the scope comes from a file</text>
+</g>
+<g transform="translate(485.0,270.7)">
+<rect x="0" y="0" width="447.0" height="175.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Part registry</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">core/parts.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">One place where packs and reference parts add routers, settings,</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">runtime services, CLI groups and checks. The deployment&#x27;s parts</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">list decides what loads; core never imports a part by name.</text>
+</g>
+<g transform="translate(28.0,455.7)">
+<rect x="0" y="0" width="447.0" height="119.5" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Event feeds</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">core/events/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Read-only, cursor-based feeds of catalog and GKB changes, kept</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">for seven days. Nothing is claimed or acknowledged.</text>
+<text x="12.0" y="102.0" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="102.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/events</tspan></text>
+</g>
+<g transform="translate(485.0,455.7)">
+<rect x="0" y="0" width="447.0" height="119.5" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Health + status</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">core/api/health.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Liveness and readiness, per-service status, incidents and history.</text>
+<text x="12.0" y="84.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="85.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/health, /v1/status</tspan></text>
+<text x="12.0" y="105.0" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="105.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">health-monitor</tspan></text>
+</g>
+<g transform="translate(28.0,585.2)">
+<rect x="0" y="0" width="447.0" height="134.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Idempotency + spans</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">core/idempotency.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Durable receipts for retried writes, and OpenTelemetry spans that</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">go to any OTLP collector.</text>
+</g>
+<g transform="translate(485.0,585.2)">
+<rect x="0" y="0" width="447.0" height="134.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Admin CLI</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">core/cli.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">geonemo-services: host-local administration of the database,</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">access, GKB and retrieval. Destructive operations are never</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">remote APIs.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">database-admin</tspan></text>
+</g>
+</svg>

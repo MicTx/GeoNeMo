@@ -1,0 +1,1745 @@
+{
+  "components": {
+    "schemas": {
+      "CollectionRecordRef": {
+        "additionalProperties": false,
+        "description": "Reference to one record in a collection.",
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "CollectionRecordRef",
+        "type": "object"
+      },
+      "GkbShipTileSource": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "candidate_pixels": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Candidate Pixels",
+            "type": "object"
+          },
+          "content_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "height": {
+            "exclusiveMinimum": 0.0,
+            "title": "Height",
+            "type": "integer"
+          },
+          "max_level": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Max Level",
+            "type": "integer"
+          },
+          "renderer_revision": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Renderer Revision",
+            "type": "string"
+          },
+          "revision": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Revision",
+            "type": "string"
+          },
+          "tile_endpoint": {
+            "title": "Tile Endpoint",
+            "type": "string"
+          },
+          "tile_size": {
+            "const": 256,
+            "default": 256,
+            "title": "Tile Size",
+            "type": "integer"
+          },
+          "width": {
+            "exclusiveMinimum": 0.0,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "content_hash",
+          "renderer_revision",
+          "width",
+          "height",
+          "max_level",
+          "revision",
+          "tile_endpoint",
+          "candidate_pixels"
+        ],
+        "title": "GkbShipTileSource",
+        "type": "object"
+      },
+      "GkbShipVisualization": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "cached": {
+            "default": false,
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "content_hash": {
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShipVisualizationError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manifest": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest"
+          },
+          "renderer_revision": {
+            "title": "Renderer Revision",
+            "type": "string"
+          },
+          "resources": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GkbShipVisualizationResource"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "visualization_complete": {
+            "default": false,
+            "title": "Visualization Complete",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "content_hash",
+          "renderer_revision",
+          "status"
+        ],
+        "title": "GkbShipVisualization",
+        "type": "object"
+      },
+      "GkbShipVisualizationResource": {
+        "additionalProperties": false,
+        "properties": {
+          "byte_size": {
+            "minimum": 0.0,
+            "title": "Byte Size",
+            "type": "integer"
+          },
+          "kind": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Kind",
+            "type": "string"
+          },
+          "media_type": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "resource_uri": {
+            "pattern": "^/v1/gkb/artifacts/[A-Za-z0-9][A-Za-z0-9._-]{0,127}/ship-visualization/artifacts/[A-Za-z0-9][A-Za-z0-9._-]{0,255}$",
+            "title": "Resource Uri",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "media_type",
+          "sha256",
+          "byte_size",
+          "resource_uri"
+        ],
+        "title": "GkbShipVisualizationResource",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "PointGeometry": {
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "Point",
+            "default": "Point",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "coordinates"
+        ],
+        "title": "PointGeometry",
+        "type": "object"
+      },
+      "ShipVisualizationError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "default": false,
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ShipVisualizationError",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VesselCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "calibrated": {
+            "const": false,
+            "default": false,
+            "title": "Calibrated",
+            "type": "boolean"
+          },
+          "classification": {
+            "const": "vessel_candidate",
+            "default": "vessel_candidate",
+            "title": "Classification",
+            "type": "string"
+          },
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "estimated_length_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Length M"
+          },
+          "fishing_probability": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fishing Probability"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/PointGeometry"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "objectness": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objectness"
+          },
+          "score_type": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Score Type",
+            "type": "string"
+          },
+          "vessel_probability": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel Probability"
+          }
+        },
+        "required": [
+          "id",
+          "geometry",
+          "confidence",
+          "score_type"
+        ],
+        "title": "VesselCandidate",
+        "type": "object"
+      },
+      "VesselDetectionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "detections": {
+            "items": {
+              "$ref": "#/components/schemas/VesselCandidate"
+            },
+            "maxItems": 50000,
+            "title": "Detections",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/VesselRuntimeProvenance"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "vessel-detection-result/v1",
+            "default": "vessel-detection-result/v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sensor": {
+            "$ref": "#/components/schemas/VesselSensor"
+          },
+          "source": {
+            "$ref": "#/components/schemas/VesselSourceProvenance"
+          },
+          "total": {
+            "maximum": 50000.0,
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "sensor",
+          "source",
+          "detections",
+          "total",
+          "provenance",
+          "completed_at"
+        ],
+        "title": "VesselDetectionResult",
+        "type": "object"
+      },
+      "VesselDetectionRun": {
+        "additionalProperties": false,
+        "properties": {
+          "cancel_requested": {
+            "default": false,
+            "title": "Cancel Requested",
+            "type": "boolean"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VesselRunError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/VesselRunPhase"
+          },
+          "result_available": {
+            "default": false,
+            "title": "Result Available",
+            "type": "boolean"
+          },
+          "schema_version": {
+            "const": "vessel-detection-run/v1",
+            "default": "vessel-detection-run/v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sensor": {
+            "$ref": "#/components/schemas/VesselSensor"
+          },
+          "source": {
+            "$ref": "#/components/schemas/CollectionRecordRef"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VesselRunStatus"
+          }
+        },
+        "required": [
+          "id",
+          "sensor",
+          "source",
+          "status",
+          "phase",
+          "created_at"
+        ],
+        "title": "VesselDetectionRun",
+        "type": "object"
+      },
+      "VesselDetectionStartRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/CollectionRecordRef"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "VesselDetectionStartRequest",
+        "type": "object"
+      },
+      "VesselDetectionVisualReport": {
+        "additionalProperties": false,
+        "properties": {
+          "cached": {
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "manifest": {
+            "additionalProperties": true,
+            "title": "Manifest",
+            "type": "object"
+          },
+          "manifest_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
+          "renderer_revision": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Renderer Revision",
+            "type": "string"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/VesselVisualReportResource"
+            },
+            "maxItems": 16,
+            "title": "Resources",
+            "type": "array"
+          },
+          "run_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "vessel-detection-visual-report-service/v1",
+            "default": "vessel-detection-visual-report-service/v1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "renderer_revision",
+          "cached",
+          "manifest",
+          "manifest_sha256",
+          "resources"
+        ],
+        "title": "VesselDetectionVisualReport",
+        "type": "object"
+      },
+      "VesselRunError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "default": false,
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "VesselRunError",
+        "type": "object"
+      },
+      "VesselRunPhase": {
+        "enum": [
+          "queued",
+          "source_validation",
+          "preprocessing",
+          "inference",
+          "postprocessing",
+          "persisting",
+          "complete"
+        ],
+        "title": "VesselRunPhase",
+        "type": "string"
+      },
+      "VesselRunStatus": {
+        "enum": [
+          "queued",
+          "validating",
+          "running",
+          "succeeded",
+          "failed",
+          "cancelled"
+        ],
+        "title": "VesselRunStatus",
+        "type": "string"
+      },
+      "VesselRuntimeProvenance": {
+        "additionalProperties": false,
+        "properties": {
+          "checkpoint_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checkpoint Sha256",
+            "type": "string"
+          },
+          "model": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "model_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model Revision",
+            "type": "string"
+          },
+          "preprocessing_profile": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Preprocessing Profile",
+            "type": "string"
+          },
+          "service_version": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Service Version",
+            "type": "string"
+          },
+          "tool_version": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Tool Version",
+            "type": "string"
+          },
+          "worker_image": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Worker Image",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service_version",
+          "tool_version",
+          "preprocessing_profile",
+          "model",
+          "model_revision",
+          "checkpoint_sha256",
+          "worker_image"
+        ],
+        "title": "VesselRuntimeProvenance",
+        "type": "object"
+      },
+      "VesselSensor": {
+        "enum": [
+          "sentinel-1",
+          "sentinel-2"
+        ],
+        "title": "VesselSensor",
+        "type": "string"
+      },
+      "VesselSourceProvenance": {
+        "additionalProperties": false,
+        "properties": {
+          "canonical_product_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Canonical Product Name",
+            "type": "string"
+          },
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "inventory_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Inventory Sha256",
+            "type": "string"
+          },
+          "product_type": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Product Type",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          },
+          "tree_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Tree Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id",
+          "product_type",
+          "canonical_product_name",
+          "inventory_sha256",
+          "tree_sha256"
+        ],
+        "title": "VesselSourceProvenance",
+        "type": "object"
+      },
+      "VesselVisualReportResource": {
+        "additionalProperties": false,
+        "properties": {
+          "byte_size": {
+            "minimum": 0.0,
+            "title": "Byte Size",
+            "type": "integer"
+          },
+          "kind": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Kind",
+            "type": "string"
+          },
+          "media_type": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "resource_uri": {
+            "pattern": "^vessel-report://[A-Za-z0-9][A-Za-z0-9._-]{0,127}/[A-Za-z0-9][A-Za-z0-9._-]{0,255}$",
+            "title": "Resource Uri",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "media_type",
+          "sha256",
+          "byte_size",
+          "resource_uri"
+        ],
+        "title": "VesselVisualReportResource",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "ApiBearer": {
+        "description": "Audience-bound API OAuth access or personal token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "ConsoleSession": {
+        "in": "cookie",
+        "name": "geonemo_session",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "The operations the maritime part serves. The GeoNeMo Toolkit's maritime pack: the vessel tool family, detectors and Ship features. Cut from v1.json, the union of every service's routes.",
+    "title": "GeoNeMo maritime part API",
+    "version": "0.2.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/gkb/artifacts/{artifact_id}/ship-visualization": {
+      "get": {
+        "description": "Returns the status and resources of an artifact's saved visualization.",
+        "operationId": "getGkbShipVisualization",
+        "parameters": [
+          {
+            "description": "The artifact ID.",
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GkbShipVisualization"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get ship visualization",
+        "tags": [
+          "gkb"
+        ]
+      },
+      "post": {
+        "description": "Requests the saved visualization for a GKB finding artifact. Returns 202 while it is being\nprepared and 200 once it is ready. Returns 422 when the saved finding is incomplete and 503 when\nthe visualization is unavailable or the problem is retryable.",
+        "operationId": "queueGkbShipVisualization",
+        "parameters": [
+          {
+            "description": "The artifact ID.",
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GkbShipVisualization"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Queue ship visualization",
+        "tags": [
+          "gkb"
+        ]
+      }
+    },
+    "/v1/gkb/artifacts/{artifact_id}/ship-visualization/artifacts/{name}": {
+      "get": {
+        "description": "Returns one allowlisted report resource (HTML, Markdown, JSON or PNG) after verifying its\nchecksum. Returns 404 when the artifact or resource is not found.",
+        "operationId": "getGkbShipVisualizationResource",
+        "parameters": [
+          {
+            "description": "The artifact ID.",
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The visualization resource name.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Checksum-verified allowlisted report resource",
+            "headers": {
+              "Content-Security-Policy": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-GeoNemo-Artifact-SHA256": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get ship visualization resource",
+        "tags": [
+          "gkb"
+        ]
+      }
+    },
+    "/v1/gkb/artifacts/{artifact_id}/ship-visualization/tile-source": {
+      "get": {
+        "description": "Returns the tile source details a map viewer needs for an artifact's saved visualization.",
+        "operationId": "getGkbShipVisualizationTileSource",
+        "parameters": [
+          {
+            "description": "The artifact ID.",
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GkbShipTileSource"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get ship visualization tile source",
+        "tags": [
+          "gkb"
+        ]
+      }
+    },
+    "/v1/gkb/artifacts/{artifact_id}/ship-visualization/tiles/{revision}/{z}/{x}/{y}": {
+      "get": {
+        "description": "Returns one PNG tile of the saved visualization for a revision. Tiles are immutable and\ncacheable, carry their checksum in `X-GeoNemo-Artifact-SHA256`, and support `If-None-Match`.",
+        "operationId": "getGkbShipVisualizationTile",
+        "parameters": [
+          {
+            "description": "The artifact ID.",
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The visualization revision.",
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "title": "Revision",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The tile zoom level.",
+            "in": "path",
+            "name": "z",
+            "required": true,
+            "schema": {
+              "title": "Z",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The tile column.",
+            "in": "path",
+            "name": "x",
+            "required": true,
+            "schema": {
+              "title": "X",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The tile row.",
+            "in": "path",
+            "name": "y",
+            "required": true,
+            "schema": {
+              "title": "Y",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "if-none-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-GeoNemo-Artifact-SHA256": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get ship visualization tile",
+        "tags": [
+          "gkb"
+        ]
+      }
+    },
+    "/v1/vessel-detection/runs/{run_id}": {
+      "get": {
+        "description": "Returns a run's current state. Returns 404 for an unknown run.",
+        "operationId": "getVesselDetectionStatus",
+        "parameters": [
+          {
+            "description": "The run ID.",
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselDetectionRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get vessel detection run",
+        "tags": [
+          "vessel-detection"
+        ]
+      }
+    },
+    "/v1/vessel-detection/runs/{run_id}/cancel": {
+      "post": {
+        "description": "Requests cancellation of a run and returns it. Returns 404 for an unknown run.",
+        "operationId": "cancelVesselDetection",
+        "parameters": [
+          {
+            "description": "The run ID.",
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselDetectionRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel vessel detection run",
+        "tags": [
+          "vessel-detection"
+        ]
+      }
+    },
+    "/v1/vessel-detection/runs/{run_id}/result": {
+      "get": {
+        "description": "Returns a finished run's detections, paged by `limit` (at most 1000) and `cursor`. Returns\n409 while the result is not ready.",
+        "operationId": "getVesselDetectionResult",
+        "parameters": [
+          {
+            "description": "The run ID.",
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselDetectionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get vessel detection result",
+        "tags": [
+          "vessel-detection"
+        ]
+      }
+    },
+    "/v1/vessel-detection/runs/{run_id}/visual-report": {
+      "post": {
+        "description": "Renders the visual report for a finished run and returns its list of artifacts. Returns 409\nwhen the run cannot be reported yet, with a `retryable` flag, and 503 when reports are\nunavailable.",
+        "operationId": "renderVesselDetectionVisualReport",
+        "parameters": [
+          {
+            "description": "The run ID.",
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselDetectionVisualReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Render vessel detection report",
+        "tags": [
+          "vessel-detection"
+        ]
+      }
+    },
+    "/v1/vessel-detection/runs/{run_id}/visual-report/artifacts/{artifact}": {
+      "get": {
+        "description": "Returns one file of a run's visual report inline. Returns 404 when it does not exist, and 422\nor 503 when the report is invalid or retryably unavailable.",
+        "operationId": "getVesselDetectionVisualReportArtifact",
+        "parameters": [
+          {
+            "description": "The run ID.",
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The report file name.",
+            "in": "path",
+            "name": "artifact",
+            "required": true,
+            "schema": {
+              "pattern": "^(?:overview\\.png|candidate-sheet-[0-9]{3}\\.png|report\\.md|report\\.html|manifest\\.json)$",
+              "title": "Artifact",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get vessel detection report file",
+        "tags": [
+          "vessel-detection"
+        ]
+      }
+    },
+    "/v1/vessel-detection/sentinel-1/runs": {
+      "post": {
+        "description": "Starts a Sentinel-1 vessel-detection run on one catalog record and returns 202 with the run.\nThe `Idempotency-Key` header is required; repeating it returns the same run, and reusing it for\na different request returns 409. Returns 503 when the sensor is disabled.",
+        "operationId": "startSentinel1VesselDetection",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VesselDetectionStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselDetectionRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Sentinel-1 vessel detection",
+        "tags": [
+          "vessel-detection"
+        ]
+      }
+    },
+    "/v1/vessel-detection/sentinel-2/runs": {
+      "post": {
+        "description": "Starts a Sentinel-2 vessel-detection run on one catalog record and returns 202 with the run.\nThe `Idempotency-Key` header is required; repeating it returns the same run, and reusing it for\na different request returns 409. Returns 503 when the sensor is disabled.",
+        "operationId": "startSentinel2VesselDetection",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+            "in": "header",
+            "name": "X-GeoNemo-Project-ID",
+            "required": false,
+            "schema": {
+              "default": "default",
+              "description": "Organizational project metadata only; not an authorization or tenant boundary.",
+              "title": "X-Geonemo-Project-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VesselDetectionStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselDetectionRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Sentinel-2 vessel detection",
+        "tags": [
+          "vessel-detection"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiBearer": []
+    },
+    {
+      "ConsoleSession": []
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "source_revision": "dd9d2197eaa69ee422b191593c70074206247810",
+  "source_file": "skills/sentinel-1-single-image-vessel-detection/scripts/s1_preprocess.py",
+  "source_sha256": "7dd2fb7c8c91c7decac7e5a600c4b58830b89b7f047632eaf6e901deee5be93d",
+  "rows": [
+    0.0,
+    1.0,
+    2.5,
+    5.0
+  ],
+  "columns": [
+    0,
+    3,
+    4,
+    7
+  ],
+  "blocks": [
+    [
+      0,
+      5,
+      0,
+      3,
+      [
+        0,
+        5
+      ],
+      [
+        1.0,
+        3.0
+      ]
+    ],
+    [
+      0,
+      5,
+      4,
+      7,
+      [
+        0,
+        5
+      ],
+      [
+        2.0,
+        4.0
+      ]
+    ]
+  ],
+  "azimuth_factor": [
+    [
+      1.0,
+      1.0,
+      2.0,
+      2.0
+    ],
+    [
+      1.399999976158142,
+      1.399999976158142,
+      2.4000000953674316,
+      2.4000000953674316
+    ],
+    [
+      2.0,
+      2.0,
+      3.0,
+      3.0
+    ],
+    [
+      3.0,
+      3.0,
+      4.0,
+      4.0
+    ]
+  ],
+  "covered": [
+    [
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      true,
+      true,
+      true,
+      true
+    ]
+  ],
+  "dn": 8,
+  "range_noise": 4,
+  "calibration_divisor": 4,
+  "sigma_zero_db": [
+    [
+      5.7403130531311035,
+      5.7403130531311035,
+      5.440680980682373,
+      5.440680980682373
+    ],
+    [
+      5.622929573059082,
+      5.622929573059082,
+      5.314789295196533,
+      5.314789295196533
+    ],
+    [
+      5.440680980682373,
+      5.440680980682373,
+      5.118833541870117,
+      5.118833541870117
+    ],
+    [
+      5.118833541870117,
+      5.118833541870117,
+      4.771213054656982,
+      4.771213054656982
+    ]
+  ],
+  "scope": "Pinned original azimuth evaluator and independent intensity calibration; not SNAP terrain/orbit or model accuracy acceptance."
+}

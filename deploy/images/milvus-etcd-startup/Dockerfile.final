@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+FROM milvusdb/milvus@sha256:b9a5b6383c841d4b835ec348893f0d576df90066d7383b49939a50582ffa4aee
+COPY --chmod=0755 milvus /milvus/bin/milvus
+COPY provenance.json /milvus/geonemo-etcd-startup-backport.json
+COPY LICENSE /usr/share/doc/geonemo-milvus-source/LICENSE

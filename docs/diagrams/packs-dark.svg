@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-labelledby="title desc">
+<title id="title">Packs</title>
+<desc id="desc">Optional sensor, domain and model extensions. The toolkit never imports them.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3aa680"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b26be0"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="489" rx="8" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#e6e6e6" font-weight="700">Packs</text>
+<text x="16.0" y="57.0" font-size="13" fill="#a6a6a6" xml:space="preserve">Optional sensor, domain and model extensions. The toolkit never imports them.</text>
+<rect x="16.0" y="72.2" width="928.0" height="402.0" rx="10" fill="#14261f" stroke="#3aa680" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="30.0" y="92.2" font-size="12" fill="#8fd14f" font-weight="700" letter-spacing="0.6">PACKS</text>
+<text x="94.8" y="92.2" font-size="11.5" fill="#a6a6a6">packs/</text>
+<g transform="translate(28.0,106.2)">
+<rect x="0" y="0" width="447.0" height="223.5" rx="8" fill="#1a1a1a" stroke="#3aa680" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Sentinel</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">packs/sentinel/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Sentinel-1 and Sentinel-2. Host-local acquisition from Copernicus</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Data Space into managed storage, catalog and media publication,</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">product manifests, L1B ortho products, the sentinel2 encoder</text>
+<text x="12.0" y="114.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">input and a batch ingest pipeline.</text>
+<text x="12.0" y="137.0" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="137.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">GET /v1/media/records/{collection}/{record_id}/</tspan></text>
+<text x="66.0" y="153.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">product-manifest, GET /v1/media/records/{collection}/</tspan></text>
+<text x="66.0" y="168.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">{record_id}/l1b-ortho</tspan></text>
+<text x="12.0" y="188.5" font-size="10.5" fill="#a6a6a6" font-weight="700">CLI</text>
+<text x="66.0" y="189.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">geonemo-services sentinel</tspan></text>
+<text x="12.0" y="209.0" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="210.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">managed SAFE files and receipts on the host</text>
+</g>
+<g transform="translate(485.0,106.2)">
+<rect x="0" y="0" width="447.0" height="223.5" rx="8" fill="#1a1a1a" stroke="#3aa680" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Maritime</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">packs/maritime/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Requires the Sentinel pack. The vessel-detection tool family,</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Sentinel-1 and Sentinel-2 detector images, Ship report schemas</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">and renderers, and the maritime skills.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/vessel-detection, /v1/gkb/artifacts/</tspan></text>
+<text x="66.0" y="135.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">{artifact_id}/ship-visualization</tspan></text>
+<text x="12.0" y="155.5" font-size="10.5" fill="#a6a6a6" font-weight="700">MCP</text>
+<text x="66.0" y="156.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">vessel_detection_*, sentinel_1_vessel*,</tspan></text>
+<text x="66.0" y="171.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">sentinel_2_vessel*</tspan></text>
+<text x="12.0" y="191.5" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="192.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">vessel-controller, vessel-storage-init</tspan></text>
+</g>
+<g transform="translate(28.0,339.7)">
+<rect x="0" y="0" width="447.0" height="116.5" rx="8" fill="#1a1a1a" stroke="#3aa680" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Clay</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">packs/clay/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">A model pack: the Clay encoder behind the embedding service and</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">shared retrieval. Swappable by configuration.</text>
+<text x="12.0" y="102.0" font-size="10.5" fill="#a6a6a6" font-weight="700">Adds</text>
+<text x="66.0" y="102.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">clay-triton</tspan></text>
+</g>
+<g transform="translate(485.0,339.7)">
+<rect x="0" y="0" width="447.0" height="116.5" rx="8" fill="#1a1a1a" stroke="#3aa680" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Nemotron</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">packs/nemotron/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">A model pack: Nemotron VL text and image embeddings behind the</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">embedding service and shared retrieval.</text>
+<text x="12.0" y="102.0" font-size="10.5" fill="#a6a6a6" font-weight="700">Adds</text>
+<text x="66.0" y="102.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">nemotron-vl</tspan></text>
+</g>
+</svg>

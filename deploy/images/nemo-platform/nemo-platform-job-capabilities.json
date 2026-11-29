@@ -1,0 +1,9 @@
+{
+  "agent_invocation_reason": null,
+  "agent_invocation_supported": true,
+  "agent_gpu_count": 0,
+  "default_task_image": "nvcr.io/nvidia/nemo-platform/nmp-api:0.5.0@sha256:691d1b27eb5d31284c38c7bc9b736dd92cceb38ec53287265fefa98f7ea88864",
+  "docker_jobs_supported": true,
+  "platform_version": "0.5.0",
+  "vessel_gpu_count": 1
+}

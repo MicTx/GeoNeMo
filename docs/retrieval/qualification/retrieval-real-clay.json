@@ -1,0 +1,161 @@
+{
+  "scope": "Bounded real Clay index and public API acceptance; not scientific relevance or target-scale acceptance",
+  "source_revision": "61d66d9b29b4ab4398fd28d385d7ed1d9517e070",
+  "milvus_image": "milvusdb/milvus@sha256:b9a5b6383c841d4b835ec348893f0d576df90066d7383b49939a50582ffa4aee",
+  "build_gpu": 0,
+  "sources_completed": 136,
+  "sources_failed": 1,
+  "vectors": 1088,
+  "dimensions": 1024,
+  "original_checksums_verified": 1088,
+  "corpora": [
+    {
+      "corpus": "issue-20-clay-qualified-0",
+      "sources": 32,
+      "failed_sources": 1,
+      "vectors": 248,
+      "coverage": {
+        "source_count": 32,
+        "eligible_sources": 32,
+        "missing_source_spaces": 1,
+        "searchable_vectors": 248
+      },
+      "partial": true,
+      "self_match": true,
+      "filters_passed": true
+    },
+    {
+      "corpus": "issue-20-clay-qualified-1",
+      "sources": 32,
+      "failed_sources": 0,
+      "vectors": 256,
+      "coverage": {
+        "source_count": 32,
+        "eligible_sources": 32,
+        "missing_source_spaces": 0,
+        "searchable_vectors": 256
+      },
+      "partial": false,
+      "self_match": true,
+      "filters_passed": true
+    },
+    {
+      "corpus": "issue-20-clay-qualified-2",
+      "sources": 32,
+      "failed_sources": 0,
+      "vectors": 256,
+      "coverage": {
+        "source_count": 32,
+        "eligible_sources": 32,
+        "missing_source_spaces": 0,
+        "searchable_vectors": 256
+      },
+      "partial": false,
+      "self_match": true,
+      "filters_passed": true
+    },
+    {
+      "corpus": "issue-20-clay-qualified-3",
+      "sources": 32,
+      "failed_sources": 0,
+      "vectors": 256,
+      "coverage": {
+        "source_count": 32,
+        "eligible_sources": 32,
+        "missing_source_spaces": 0,
+        "searchable_vectors": 256
+      },
+      "partial": false,
+      "self_match": true,
+      "filters_passed": true
+    },
+    {
+      "corpus": "issue-20-clay-qualified-reserve",
+      "sources": 9,
+      "failed_sources": 0,
+      "vectors": 72,
+      "coverage": {
+        "source_count": 9,
+        "eligible_sources": 9,
+        "missing_source_spaces": 0,
+        "searchable_vectors": 72
+      },
+      "partial": false,
+      "self_match": true,
+      "filters_passed": true
+    }
+  ],
+  "builder_log_sha256": "76dd1fe8d0cac8cad57fca244cca5f1c31b40d11335935564f7c731a5684d540",
+  "cpu_recovery_report_sha256": "0007837eb29911be1bfa2d2abe98976e65f713be92157a164f7936e7d5cd9411",
+  "api_acceptance_report_sha256": "3fa4524edfbc8bc81ecaa079ea881c860cbb73a38a86dd98bedf6b4308ec16db",
+  "artifact_query_report_sha256": "1643ade72b028dfc72756274f3d64f92ab7a1670100156e895a02fce51baaa04",
+  "cpu_recovery": {
+    "status": "passed",
+    "runtime": "runc",
+    "gpu_devices": []
+  },
+  "gpu_build_correlation": [
+    {
+      "segment_id": 470065708789722042,
+      "build_id": 470065708789882047,
+      "collection_id": 470065708789308519,
+      "rows": 1088,
+      "dimension": 1024,
+      "explicit_gpu_marker": true
+    }
+  ],
+  "hosted_artifact_query": {
+    "status": "passed",
+    "run_id": "d414fa71-a1ce-43da-aebd-d8e8aca4fbd1",
+    "started_at": "2026-10-30T01:36:18.689301Z",
+    "completed_at": "2026-10-30T01:36:34.891447Z",
+    "coverage": {
+      "source_count": 32,
+      "eligible_sources": 32,
+      "missing_source_spaces": 0,
+      "searchable_vectors": 256
+    },
+    "matches": 3,
+    "partial": false,
+    "truncated": false,
+    "snapshot_id": "snapshot_ea1e7effffde58f23acf1e907c99b773ca0f61f141637cbf5713f0657337feb7",
+    "assistant_matches_independent_public_api": true,
+    "services_client_sha256": "dcdcbcd810c79350c172c28d368a8a82f070efe72ece88b2bd5020d7ef5f609c",
+    "conversation_report_sha256": "f430bb2c18a801fbbc7838d9cef4a3df2fbae5f90c64cf7ab1a777f29e02e203",
+    "role_image_digest": "sha256:e4fc2d04f83646abd75d1cda804852445454e7cb71ed4bc529a7e2fc6ad1b8d9"
+  },
+  "canonical_gkb": {
+    "status": "passed",
+    "source": "synthetic canonical Markdown published through public SDK",
+    "source_sha256": "cfd083ad58139fdc3f403a9563e3c96c14c35f6ab9f856dd2bb9e9c8955f6ce0",
+    "model": "nvidia/llama-nemotron-embed-vl-1b-v2",
+    "dimension": 2048,
+    "original_checksum_verified": true,
+    "canonical_unchanged": true,
+    "same_nemotron_space_as_imagery": true,
+    "partial": true,
+    "coverage": {
+      "source_count": 1,
+      "eligible_sources": 1,
+      "missing_source_spaces": 1,
+      "searchable_vectors": 0
+    },
+    "job_id": "request_522faf32feaa75fc192d0da7bce88e6dff3da20f43573be95484c70ead76b4ed",
+    "corpus": "issue-20-canonical-gkb",
+    "hosted": {
+      "status": "passed",
+      "run_id": "486e0000-eb59-4661-9eac-6e5a7451d983",
+      "started_at": "2026-10-30T01:45:00.307184Z",
+      "completed_at": "2026-10-30T01:45:12.058273Z",
+      "source_revision_matches_public_api": true,
+      "coverage": {
+        "source_count": 1,
+        "eligible_sources": 1,
+        "missing_source_spaces": 1,
+        "searchable_vectors": 0
+      },
+      "partial": true,
+      "conversation_report_sha256": "9f454f5b716661ced0367b9c2c0a132e1dad2c433192a30a348d495dbd038c80"
+    }
+  }
+}

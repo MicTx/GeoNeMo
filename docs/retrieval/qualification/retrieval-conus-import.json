@@ -1,0 +1,50 @@
+{
+  "qualification": "bounded-real-data-api-import",
+  "transport": "in-process authenticated API with actual isolated PostgreSQL, artifact and Milvus stores",
+  "manifest_sha256": "a485454a932e50b12489531fdc98f891793dbb1cbfb724ccf679a1cd526c498c",
+  "declared_rows": 52403033,
+  "declared_fragments": 282341,
+  "sample_vectors": 148,
+  "space": {
+    "id": "space_eab66b7a371279bc6830b1528fdf1a537adbe6d23666995776210d8b27e5be9b",
+    "model": "producer-reported-clay-v1.5",
+    "weights_digest": null,
+    "compatibility": "producer-snapshot:a485454a932e50b12489531fdc98f891793dbb1cbfb724ccf679a1cd526c498c",
+    "dimension": 1024,
+    "output": "l2-normalized-cls",
+    "encoding_enabled": false
+  },
+  "producer_revision": "7fafe7489c43c6b265e857ba3f504a1e06261b59",
+  "corpus_id": "issue-20-conus-import-sample",
+  "imports": [
+    {
+      "qualification_paused": true,
+      "job_id": "request_44159cbd3a1b15514651927d91fd012c3b805af4cbe3327f8644dd60f67f1e3a",
+      "vectors": 91,
+      "original_checksums_verified": true,
+      "idempotent_retry": true,
+      "worker_state": "queued"
+    },
+    {
+      "qualification_paused": true,
+      "job_id": "request_4ca7b1c0a5c86d8d2d514be2121438ecc3f33e5066a9e363f18b32c92ae1c613",
+      "vectors": 57,
+      "original_checksums_verified": true,
+      "idempotent_retry": true,
+      "worker_state": "queued"
+    }
+  ],
+  "provider_calls": 0,
+  "encoding_submission_rejected": true,
+  "incomplete_snapshot_rejected": true,
+  "index": "milvus-aisaq",
+  "indexed_sample": false,
+  "coverage": {
+    "source_count": 2,
+    "eligible_sources": 2,
+    "missing_source_spaces": 2,
+    "searchable_vectors": 0
+  },
+  "partial": true,
+  "full_dataset_import": false
+}

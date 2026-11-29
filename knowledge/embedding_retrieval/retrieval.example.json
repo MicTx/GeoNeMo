@@ -1,0 +1,11 @@
+{
+  "milvus_uri": "http://milvus:19530",
+  "artifact_root": "/var/lib/geonemo/state/retrieval/artifacts",
+  "collections": ["imagery"],
+  "gkb_projects": ["default"],
+  "clay_profile_id": "clay-s2",
+  "nemotron_profile_id": "nemotron-vl",
+  "clay_grid_sets": [[]],
+  "prepared_bytes": 16777216,
+  "lease_seconds": 60
+}

@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# For a dedicated CI builder. Do not restart/reconfigure the production daemon.
+# Activate through the runner's reviewed builder provisioning, then select that
+# builder consistently for explicit builds and locked Platform packaging.
+[worker.oci]
+  gc = true
+  reservedSpace = "2GB"
+  maxUsedSpace = "20GB"
+  minFreeSpace = "100GB"
+
+[[worker.oci.gcpolicy]]
+  filters = ["type==source.local", "type==exec.cachemount", "type==source.git.checkout"]
+  keepDuration = "48h"
+  reservedSpace = "2GB"
+  maxUsedSpace = "5GB"
+
+[[worker.oci.gcpolicy]]
+  keepDuration = "168h"
+  reservedSpace = "2GB"
+  maxUsedSpace = "20GB"
+
+[[worker.oci.gcpolicy]]
+  all = true
+  reservedSpace = "2GB"
+  maxUsedSpace = "20GB"

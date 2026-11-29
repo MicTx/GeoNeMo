@@ -1,0 +1,226 @@
+--- a/cmd/roles/roles.go
++++ b/cmd/roles/roles.go
+@@ -15,3 +15,5 @@
+ // limitations under the License.
+-
++
++// Modified by GeoNemo to propagate embedded etcd startup errors.
++
+ package roles
+@@ -409,12 +411,15 @@
+ 		params := paramtable.Get()
+ 		if params.EtcdCfg.UseEmbedEtcd.GetAsBool() {
+ 			// Start etcd server.
+-			etcd.InitEtcdServer(
++			if err := etcd.InitEtcdServer(
+ 				params.EtcdCfg.UseEmbedEtcd.GetAsBool(),
+ 				params.EtcdCfg.ConfigPath.GetValue(),
+ 				params.EtcdCfg.DataDir.GetValue(),
+ 				params.EtcdCfg.EtcdLogPath.GetValue(),
+-				params.EtcdCfg.EtcdLogLevel.GetValue())
++				params.EtcdCfg.EtcdLogLevel.GetValue()); err != nil {
++				log.Error("failed to start embedded Etcd server", zap.Error(err))
++				panic(err)
++			}
+ 			defer etcd.StopEtcdServer()
+ 		}
+ 		paramtable.SetRole(typeutil.StandaloneRole)
+--- a/internal/util/sessionutil/session_util.go
++++ b/internal/util/sessionutil/session_util.go
+@@ -15,3 +15,5 @@
+ // limitations under the License.
+-
++
++// Modified by GeoNemo to retry session ID initialization.
++
+ package sessionutil
+@@ -331,7 +333,6 @@
+ 	s.Address = address
+ 	s.Exclusive = exclusive
+ 	s.TriggerKill = triggerKill
+-	s.checkIDExist()
+ 	serverID, err := s.getServerID()
+ 	if err != nil {
+ 		panic(err)
+@@ -420,7 +421,16 @@
+ 			return nodeID, nil
+ 		}
+ 	}
+-	nodeID, err := s.getServerIDWithKey(DefaultIDKey)
++	var nodeID int64
++	// The ID-key creation transaction and read share the bounded startup retry.
++	err := retry.Do(s.ctx, func() error {
++		if err := s.checkIDExist(); err != nil {
++			return err
++		}
++		var err error
++		nodeID, err = s.getServerIDWithKey(DefaultIDKey)
++		return err
++	}, retry.Attempts(uint(s.sessionRetryTimes)), retry.RetryErr(etcd.IsRetriableEtcdErr))
+ 	if err != nil {
+ 		return nodeID, err
+ 	}
+@@ -430,13 +440,14 @@
+ 	return nodeID, nil
+ }
+ 
+-func (s *Session) checkIDExist() {
+-	s.etcdCli.Txn(s.ctx).If(
++func (s *Session) checkIDExist() error {
++	_, err := s.etcdCli.Txn(s.ctx).If(
+ 		clientv3.Compare(
+ 			clientv3.Version(path.Join(s.metaRoot, DefaultServiceRoot, DefaultIDKey)),
+ 			"=",
+ 			0)).
+ 		Then(clientv3.OpPut(path.Join(s.metaRoot, DefaultServiceRoot, DefaultIDKey), "1")).Commit()
++	return err
+ }
+ 
+ func (s *Session) getServerIDWithKey(key string) (int64, error) {
+--- a/pkg/util/etcd/etcd_server.go
++++ b/pkg/util/etcd/etcd_server.go
+@@ -1,7 +1,10 @@
++// Modified by GeoNemo to wait for embedded etcd readiness and propagate errors.
++
+ package etcd
+-
++
+ import (
+ 	"sync"
++	"time"
+-
++
+ 	clientv3 "go.etcd.io/etcd/client/v3"
+ 	"go.etcd.io/etcd/server/v3/embed"
+@@ -9,6 +12,7 @@
+ 	"go.uber.org/zap"
+ 
+ 	"github.com/milvus-io/milvus/pkg/v2/log"
++	"github.com/milvus-io/milvus/pkg/v2/util/merr"
+ )
+ 
+ // EtcdServer is the singleton of embedded etcd server
+@@ -16,10 +20,14 @@
+ 	initOnce   sync.Once
+ 	closeOnce  sync.Once
+ 	etcdServer *embed.Etcd
++	initError  error
+ )
+ 
+ // GetEmbedEtcdClient returns client of embed etcd server
+ func GetEmbedEtcdClient() (*clientv3.Client, error) {
++	if etcdServer == nil {
++		return nil, merr.WrapErrServiceUnavailableMsg("embedded etcd server is not initialized")
++	}
+ 	client := v3client.New(etcdServer.Server)
+ 	return client, nil
+ }
+@@ -33,7 +41,6 @@
+ 	logLevel string,
+ ) error {
+ 	if useEmbedEtcd {
+-		var initError error
+ 		initOnce.Do(func() {
+ 			path := configPath
+ 			var cfg *embed.Config
+@@ -41,6 +48,7 @@
+ 				cfgFromFile, err := embed.ConfigFromFile(path)
+ 				if err != nil {
+ 					initError = err
++					return
+ 				}
+ 				cfg = cfgFromFile
+ 			} else {
+@@ -49,10 +57,11 @@
+ 			cfg.Dir = dataDir
+ 			cfg.LogOutputs = []string{logPath}
+ 			cfg.LogLevel = logLevel
+-			e, err := embed.StartEtcd(cfg)
++			e, err := startEmbeddedEtcd(cfg, 60*time.Second)
+ 			if err != nil {
+ 				log.Error("failed to init embedded Etcd server", zap.Error(err))
+ 				initError = err
++				return
+ 			}
+ 			etcdServer = e
+ 			log.Info("finish init Etcd config", zap.String("path", path), zap.String("data", dataDir))
+@@ -66,6 +75,33 @@
+ 	return etcdServer != nil
+ }
+ 
++// startEmbeddedEtcd waits for the initial Raft election before exposing the
++// server to in-process clients, which bypass the network serving readiness gate.
++func startEmbeddedEtcd(cfg *embed.Config, timeout time.Duration) (*embed.Etcd, error) {
++	e, err := embed.StartEtcd(cfg)
++	if err != nil {
++		return nil, err
++	}
++	timer := time.NewTimer(timeout)
++	defer timer.Stop()
++	select {
++	case <-e.Server.ReadyNotify():
++		return e, nil
++	case <-timer.C:
++		err = merr.WrapErrServiceUnavailableMsg("embedded etcd did not become ready within %s", timeout)
++	case <-e.Server.StopNotify():
++		err = merr.WrapErrServiceUnavailableMsg("embedded etcd stopped before becoming ready")
++	case err = <-e.Err():
++		if err == nil {
++			err = merr.WrapErrServiceUnavailableMsg("embedded etcd closed before becoming ready")
++		}
++	}
++	// Stop before Close so pre-readiness client serving goroutines can finish.
++	e.Server.Stop()
++	e.Close()
++	return nil, err
++}
++
+ // StopEtcdServer stops embedded etcd server singleton.
+ func StopEtcdServer() {
+ 	if etcdServer != nil {
+--- a/pkg/util/etcd/etcd_util.go
++++ b/pkg/util/etcd/etcd_util.go
+@@ -15,3 +15,5 @@
+ // limitations under the License.
+-
++
++// Modified by GeoNemo to classify retryable etcd errors.
++
+ package etcd
+@@ -33,6 +35,8 @@
+ 	"go.etcd.io/etcd/server/v3/embed"
+ 	"go.uber.org/zap"
+ 	"google.golang.org/grpc"
++	"google.golang.org/grpc/codes"
++	"google.golang.org/grpc/status"
+ 
+ 	"github.com/milvus-io/milvus/pkg/v2/common"
+ 	"github.com/milvus-io/milvus/pkg/v2/log"
+@@ -100,6 +104,27 @@
+ 	return false
+ }
+ 
++func IsRetriableEtcdErr(err error) bool {
++	if err == nil {
++		return false
++	}
++	// Context cancellation / deadline is a terminal condition, never retried.
++	if errors.IsAny(err, context.Canceled, context.DeadlineExceeded) {
++		return false
++	}
++	return errors.Is(err, rpctypes.ErrLeaderChanged) ||
++		errors.Is(err, rpctypes.ErrNoLeader) ||
++		errors.Is(err, rpctypes.ErrNotLeader) ||
++		errors.Is(err, rpctypes.ErrNotCapable) ||
++		errors.Is(err, rpctypes.ErrTimeout) ||
++		errors.Is(err, rpctypes.ErrTimeoutDueToLeaderFail) ||
++		errors.Is(err, rpctypes.ErrTimeoutDueToConnectionLost) ||
++		errors.Is(err, rpctypes.ErrTimeoutWaitAppliedIndex) ||
++		errors.Is(err, rpctypes.ErrUnhealthy) ||
++		errors.Is(err, rpctypes.ErrClusterVersionUnavailable) ||
++		status.Code(err) == codes.Unavailable
++}
++
+ type ClientOption func(*clientv3.Config)
+ 
+ // WithDialKeepAlive configures gRPC keepalive and autosync behaviors for the etcd client.

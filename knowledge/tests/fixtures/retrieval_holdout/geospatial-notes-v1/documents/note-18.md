@@ -1,0 +1,3 @@
+# Cloud-screen confidence: keep uncertainty as a third state
+
+The fictional Cloud-screen release distinguishes clear, cloud and unknown confidence states. Reviewers must preserve unknown as a separate state rather than converting it to clear sky. Only observations explicitly accepted as clear enter the clear-scene analysis. This classification-confidence policy does not redefine the numerical nodata sentinel or the validity mask in the original raster. The report includes the amount of area withheld for uncertainty so an apparently complete clear mask cannot hide missing evidence. This is a one-observation confidence decision, not a monthly observation-count composite.

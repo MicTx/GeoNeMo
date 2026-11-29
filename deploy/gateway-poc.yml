@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Explicit opt-in overlay. Do not combine with the production overlay.
+services:
+  local-gateway:
+    image: cr.agentgateway.dev/agentgateway:v1.6.0@sha256:9d3e6044ddcdc0878b1787f77bd401252b95e22684203fb5e874c4c42d2ed90c
+    command: ["-f", "/config/gateway-poc.yaml"]
+    user: "65532:65532"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GEONEMO_GATEWAY_NVIDIA_HOST: ${GEONEMO_GATEWAY_NVIDIA_HOST:-integrate.api.nvidia.com:443}
+      GEONEMO_GATEWAY_NVIDIA_AUTHORITY: ${GEONEMO_GATEWAY_NVIDIA_AUTHORITY:-integrate.api.nvidia.com}
+    volumes:
+      - type: bind
+        source: ./configs
+        target: /config
+        read_only: true
+    ports:
+      - "127.0.0.1:${GEONEMO_GATEWAY_PORT:-8300}:4000"
+    networks: [backend]
+
+  services-api:
+    environment:
+      GEONEMO_PUBLIC_MCP_ENDPOINT: http://localhost:${GEONEMO_GATEWAY_PORT:-8300}/mcp
+
+  services-mcp:
+    environment:
+      GEONEMO_PUBLIC_MCP_ENDPOINT: http://localhost:${GEONEMO_GATEWAY_PORT:-8300}/mcp

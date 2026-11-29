@@ -1,0 +1,89 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cugeo-pipeline"
+version = "0.1.0"
+description = "Sentinel-2 ingestion, embedding, and retrieval pipelines for GeoNeMo"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = [
+  # cuGeo comes from a local checkout of cuGeo main. See [tool.uv.sources].
+  "cugeo-proj",
+  "cugeo-raster",
+  "nemo-retriever==2026.9.29.dev679",
+  "numpy>=2",
+  "pandas>=2,<3",
+  "pillow>=11",
+  "affine>=2.4",
+  "typer>=0.12",
+]
+
+[project.optional-dependencies]
+raster-gpu = ["cugeo-raster[cuda,nvjpeg2k]"]
+cuvs = ["cuvs-cu13>=26.10", "cupy-cuda13x>=13", "pyarrow>=14"]
+clay = [
+  "huggingface-hub>=0.23", "torch>=2.9", "torchvision>=0.24",
+  "lightning>=2", "einops>=0.7", "timm>=0.6", "python-box", "pyyaml", "claymodel",
+]
+tensorrt = ["tensorrt==11.2.1.2"]
+dev = ["pytest>=8", "ruff>=0.6", "pyarrow>=14", "pyproj>=3.6"]
+
+[project.scripts]
+cugeo-pipeline = "cugeo.pipeline.cli:main"
+
+[tool.uv]
+# nemo-retriever pins urllib3==2.7.0, which is affected by CVE-2026-97687 and
+# CVE-2026-97689; remove this override once nemo-retriever allows 2.8.0 or later.
+#
+# nemo-retriever asks for ray[data,serve], but the pipeline never uses Ray Serve.
+# Keep data and default (default carries the runtime-env agent and dashboard deps
+# that serve also pulled in) and drop serve. Re-check when bumping
+# nemo-retriever or Ray.
+override-dependencies = ["urllib3>=2.8.0", "ray[data,default]==2.59.0"]
+
+[tool.uv.sources]
+# packs/sentinel/scripts/fetch-cugeo.sh fetches cuGeo main here.
+cugeo-proj = { path = "../cugeo/cugeo-proj" }
+cugeo-raster = { path = "../cugeo/cugeo-raster" }
+claymodel = { git = "https://github.com/Clay-foundation/model.git" }
+torch = { index = "pytorch-cu130", marker = "sys_platform == 'linux'" }
+torchvision = { index = "pytorch-cu130", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.setuptools]
+include-package-data = false
+packages = ["cugeo.pipeline", "cugeo.pipeline.data", "cugeo.pipeline.vectorstore"]
+
+[tool.setuptools.package-dir]
+"cugeo.pipeline" = "."
+
+[tool.setuptools.package-data]
+"cugeo.pipeline" = ["data/*.yaml", "data/CLAY-LICENSE", "data/CLAY-NOTICE.md"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cugeo", "cugeo.pipeline"]
+known-third-party = ["cugeo.proj", "cugeo.raster"]
+
+[tool.ruff.lint.per-file-ignores]
+"cli.py" = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

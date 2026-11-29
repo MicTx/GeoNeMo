@@ -1,0 +1,316 @@
+{
+  "kind": "fresh_engineering_ANN_holdout",
+  "seed": "geonemo-39-l2a-engineering-holdout-v1",
+  "source_manifest_sha256": "a485454a932e50b12489531fdc98f891793dbb1cbfb724ccf679a1cd526c498c",
+  "corpus_rows": 52403033,
+  "queries": 32,
+  "stored_queries": 16,
+  "mixed_queries": 16,
+  "geographic_policy": "unique1degreeblocks;excludeallprior64contributorsblocks;2kmminimumcenterboundarybuffer",
+  "prior_exposure_sha256": "416aa10f98a0c46bec0d1a7ece2b35140de5e6fee629968d871a7505f189552b",
+  "new_source_fragments": 48,
+  "previous_exposed_source_fragments": 64,
+  "query_recipe": "16originalFP32;16L2normalized0.6/0.4mixtureswithallcontributorsnew",
+  "metric": "squared_l2",
+  "k": 10,
+  "search_list_size": 128,
+  "beamwidth": 8,
+  "minimum_tie_aware_recall_at_10": 0.95,
+  "model_training_exclusion": "unknown",
+  "scientific_relevance": "notestablished",
+  "no_tuning_after_freeze": true,
+  "queries_sha256": "c289fa4f8d648c7d3d5ac18c118758477ee28a43f8d58ca996bf34dc8d482b12",
+  "arithmetic": "FP64exhaustivenormsandmatrixmultiplyoveroriginalFP32",
+  "vector_stream_sha256": "caa20e8109ec7f9ea019ac204931e3d1d6548f8d91885e5d4954a144c62357f4",
+  "reference_sha256": "08647d814fabc2fcf79b5243f42d8fb26a0606879eee60bc1ecc95ac50a76c80",
+  "elapsed_seconds": 972.2037610569969,
+  "gpu_used": false,
+  "model_used": false,
+  "reference_complete": true,
+  "query_source_fragments_disjoint": true,
+  "query_geographic_groups_disjoint": true,
+  "ANN_run": true,
+  "evaluation_runs": 1,
+  "tuning_after_freeze": false,
+  "read_only": true,
+  "index_metadata_sha256": "f098e7ff6b5c2135a70e94555b58dbde73a2069b92d7861c69f1da3928fd6ad7",
+  "rows_before_and_after": 52403033,
+  "warmup": "3oldregressionqueriesexcluded;32freshqueriesrunonce",
+  "mean_id_recall_at_10": 1.0,
+  "mean_tie_aware_recall_at_10": 1.0,
+  "stored_query_self_or_duplicate": 16,
+  "original_vectors_and_distances_verified": true,
+  "ann_p50_ms": 11.702137067914009,
+  "ann_p95_ms": 14.495529001578689,
+  "latency_boundary": "PyMilvussearchonly;excludesoriginalquerylookup,candidatehydration,APIandnetworkclientpath",
+  "percentile_method": "nearest_rank",
+  "capacity_or_SLO_claim": false,
+  "tie_tolerance_squared_l2": 1e-08,
+  "per_query": [
+    {
+      "query": 0,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.511950124055147,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 1,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.8011809643358,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 2,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 12.678705155849457,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 3,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.170941008254886,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 4,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.862872935831547,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 5,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 12.054913910105824,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 6,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.583325987681746,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 7,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 9.506697999313474,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 8,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.263878852128983,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 9,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.915521997958422,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 10,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 11.675947811454535,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 11,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.928901843726635,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 12,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 12.002154951915145,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 13,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 9.975779103115201,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 14,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 9.873344795778394,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 15,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.568283963948488,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": true
+    },
+    {
+      "query": 16,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 10.971636045724154,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 17,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 11.702137067914009,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 18,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 13.081155950203538,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 19,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 13.634111965075135,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 20,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 13.427624013274908,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 21,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 11.064684949815273,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 22,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 14.15714411996305,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 23,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 14.162040082737803,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 24,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 12.825914891436696,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 25,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 13.911456102505326,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 26,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 13.550278032198548,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 27,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 12.025629868730903,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 28,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 13.535024132579565,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 29,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 14.809308107942343,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 30,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 14.495529001578689,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    },
+    {
+      "query": 31,
+      "id_recall_at_10": 1.0,
+      "tie_aware_recall_at_10": 1.0,
+      "ann_latency_ms": 13.405050849542022,
+      "distance_validated": true,
+      "stored_query_self_or_duplicate": null
+    }
+  ],
+  "status": "passed_frozen_engineering_target",
+  "generator_code_sha256": "968cf219dbc6265a163484bcf9a54d4a59e5ec0e2e9ebe5d2116dd2459d22141",
+  "evaluation_code_sha256": "ba44822fbbbf699111c6c8e813e20fa0b7bc21a0bb4d0c72734233b84ce3020c",
+  "qualification_boundary": "Fresh query engineering ANN accuracy on the existing fixed full L2A index; not generalized maintained-publication scale, scientific imagery relevance, full API latency, concurrency or an SLO.",
+  "frozen_queries_equal_reconstructed_originals": true,
+  "geographic_provenance_rechecked": true,
+  "public_recipe_query_arrays_equal": true,
+  "public_recipe_contributor_and_geographic_identity_equal": true,
+  "public_reference_utility_sha256": "a86d9a7ee2831db684427ceb10319306360e45bc6664e75d4a7081cabb0b66e9"
+}

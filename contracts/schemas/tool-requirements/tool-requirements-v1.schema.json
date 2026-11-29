@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geonemo.nvidia.com/schemas/tool-requirements-v1.schema.json",
+  "title": "GeoNeMo use-case tool requirements",
+  "description": "The tools a use case of the reference orchestration adds to the agent service, and what an agent definition needs before the service admits them (design sections 2.4 and 6.5, decision P104). The agent service loads the file tool-requirements.yaml from each use-case root it is configured with. Every list names only tools that `tools` adds; ci/check_tool_requirements.py checks that, which this schema cannot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "tools"
+  ],
+  "properties": {
+    "schema": {
+      "const": "geonemo.tool-requirements/v1"
+    },
+    "tools": {
+      "description": "The tools the use case adds. None may be a tool the agent service or another use case already admits.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/tool"
+      }
+    },
+    "collection_tools": {
+      "description": "Tools that read imagery: an agent deployment or instance that grants one names a collection.",
+      "$ref": "#/$defs/tools"
+    },
+    "vision_tools": {
+      "description": "Tools that send images to the deployment's model themselves. The model must accept images, and the tool gets the model's endpoint, model ID and key.",
+      "$ref": "#/$defs/tools"
+    },
+    "retired_tools": {
+      "description": "Tools that only retired roles use. The agent service admits them, but launches no agent instance from a release that grants one.",
+      "$ref": "#/$defs/tools"
+    },
+    "requirements": {
+      "description": "What a definition that grants a tool needs. The agent service checks them in order, before its own, and the first one a definition misses refuses it.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirement"
+      }
+    },
+    "route_grants": {
+      "description": "The toolkit routes the tools call. A workload credential that grants one of `tools` may call the routes that the agent service grants to its own tool `routes_of` (decision P30).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/route_grant"
+      }
+    },
+    "evidence_extensions": {
+      "description": "GKB extension namespaces, without their version, that the use case's agents publish and whose evidence a part must check before a durable task's publication is frozen (decision P213). A durable task's publication that carries one is refused when no loaded part checks it.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9.-]{0,127}/$"
+      }
+    }
+  },
+  "$defs": {
+    "tool": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,127}$"
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tool"
+      }
+    },
+    "skill": {
+      "description": "A packaged skill's name, its folder in ./workspace/skills/.",
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "requirement": {
+      "description": "What a definition needs when it grants any of `tools`: one skill, one of several skills, or another granted tool. Without `message`, the refusal names the tool and what it needs.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tools"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "skill"
+          ]
+        },
+        {
+          "required": [
+            "any_skill"
+          ]
+        },
+        {
+          "required": [
+            "tool"
+          ]
+        }
+      ],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        },
+        "skill": {
+          "$ref": "#/$defs/skill"
+        },
+        "any_skill": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/skill"
+          }
+        },
+        "tool": {
+          "description": "Another tool the definition must grant; one the agent service admits.",
+          "$ref": "#/$defs/tool"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "route_grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tools",
+        "routes_of"
+      ],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        },
+        "routes_of": {
+          "description": "One of the agent service's own tools; the routes its route table grants to it.",
+          "$ref": "#/$defs/tool"
+        }
+      }
+    }
+  }
+}

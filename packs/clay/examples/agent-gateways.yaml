@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+gateways:
+- id: local-clay
+  name: Locally hosted Clay tensors
+  base_url: http://local-gateway:4000/clay
+  protocol: triton-v2
+  authentication: bearer
+  models_path: null
+  capabilities:
+    chat: false
+    agent_llm: false
+- id: local-embeddings
+  name: Synthetic local embedding fixture (demo only)
+  base_url: http://local-gateway:4000/local-embeddings/v1
+  protocol: openai-compatible
+  authentication: none
+  models_path: null
+  capabilities:
+    chat: false
+- id: nvidia-build
+  name: NVIDIA Build
+  base_url: https://integrate.api.nvidia.com/v1
+  protocol: openai-compatible
+  authentication: bearer
+  models_path: /models
+  capabilities: {}
+  model_capabilities:
+    baai/bge-m3:
+      chat: false
+    snowflake/arctic-embed-l:
+      chat: false
+    nvidia/embed-qa-4:
+      chat: false
+    nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1:
+      chat: false
+    nvidia/llama-3.2-nemoretriever-300m-embed-v2:
+      chat: false
+    nvidia/llama-3.2-nemoretriever-500m-rerank-v2:
+      chat: false
+    nvidia/llama-3.2-nv-embedqa-1b-v2:
+      chat: false
+    nvidia/llama-3.2-nv-rerankqa-1b-v1:
+      chat: false
+    nvidia/llama-3.2-nv-rerankqa-1b-v2:
+      chat: false
+    nvidia/llama-nemotron-embed-1b-v2:
+      chat: false
+    nvidia/llama-nemotron-embed-vl-1b-v2:
+      chat: false
+    nvidia/llama-nemotron-rerank-1b-v2:
+      chat: false
+    nvidia/llama-nemotron-rerank-vl-1b-v2:
+      chat: false
+    nvidia/nemotron-3-embed-1b:
+      chat: false
+    nvidia/nvclip:
+      chat: false
+    nvidia/nv-embedqa-e5-v5:
+      chat: false
+    nvidia/nv-rerankqa-mistral-4b-v3:
+      chat: false
+    nvidia/nemoguard-jailbreak-detect:
+      agent_llm: false
+    meta/llama-3.1-8b-instruct:
+      chat: true
+    meta/llama-3.1-70b-instruct:
+      chat: true
+- id: development
+  name: Standalone Nemotron development model
+  base_url: http://development-llm:8000/v1
+  capabilities:
+    agent_llm: true
+    chat: true
+    tools: true

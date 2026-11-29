@@ -1,0 +1,319 @@
+{
+  "$defs": {
+    "ShipCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "calibrated": {
+          "const": false,
+          "title": "Calibrated",
+          "type": "boolean"
+        },
+        "classification": {
+          "const": "vessel_candidate",
+          "title": "Classification",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "estimated_length_m": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Length M"
+        },
+        "fishing_probability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fishing Probability"
+        },
+        "geometry": {
+          "$ref": "#/$defs/ShipPoint"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "objectness": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Objectness"
+        },
+        "score_type": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Score Type",
+          "type": "string"
+        },
+        "vessel_probability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vessel Probability"
+        }
+      },
+      "required": [
+        "id",
+        "classification",
+        "geometry",
+        "confidence",
+        "score_type",
+        "calibrated"
+      ],
+      "title": "ShipCandidate",
+      "type": "object"
+    },
+    "ShipPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "coordinates": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "const": "Point",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "ShipPoint",
+      "type": "object"
+    },
+    "VesselRuntimeProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "checkpoint_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Checkpoint Sha256",
+          "type": "string"
+        },
+        "model": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "model_revision": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "preprocessing_profile": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Preprocessing Profile",
+          "type": "string"
+        },
+        "service_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Service Version",
+          "type": "string"
+        },
+        "tool_version": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Tool Version",
+          "type": "string"
+        },
+        "worker_image": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Worker Image",
+          "type": "string"
+        }
+      },
+      "required": [
+        "service_version",
+        "tool_version",
+        "preprocessing_profile",
+        "model",
+        "model_revision",
+        "checkpoint_sha256",
+        "worker_image"
+      ],
+      "title": "VesselRuntimeProvenance",
+      "type": "object"
+    },
+    "VesselSourceProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical_product_name": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Canonical Product Name",
+          "type": "string"
+        },
+        "collection": {
+          "title": "Collection",
+          "type": "string"
+        },
+        "inventory_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inventory Sha256",
+          "type": "string"
+        },
+        "product_type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Product Type",
+          "type": "string"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "tree_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Tree Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "collection",
+        "record_id",
+        "product_type",
+        "canonical_product_name",
+        "inventory_sha256",
+        "tree_sha256"
+      ],
+      "title": "VesselSourceProvenance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "analysis_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Analysis Digest",
+      "type": "string"
+    },
+    "completed_at": {
+      "title": "Completed At",
+      "type": "string"
+    },
+    "detections": {
+      "items": {
+        "$ref": "#/$defs/ShipCandidate"
+      },
+      "maxItems": 50000,
+      "title": "Detections",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 128,
+      "title": "Limitations",
+      "type": "array"
+    },
+    "page_digests": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "title": "Page Digests",
+      "type": "array"
+    },
+    "provenance": {
+      "$ref": "#/$defs/VesselRuntimeProvenance"
+    },
+    "run_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "sensor": {
+      "enum": [
+        "sentinel-1",
+        "sentinel-2"
+      ],
+      "title": "Sensor",
+      "type": "string"
+    },
+    "service_result_schema": {
+      "const": "vessel-detection-result/v1",
+      "title": "Service Result Schema",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/VesselSourceProvenance"
+    },
+    "total": {
+      "maximum": 50000,
+      "minimum": 0,
+      "title": "Total",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "service_result_schema",
+    "run_id",
+    "sensor",
+    "source",
+    "detections",
+    "total",
+    "limitations",
+    "provenance",
+    "completed_at",
+    "analysis_digest",
+    "page_digests"
+  ],
+  "title": "ShipDetection",
+  "type": "object"
+}

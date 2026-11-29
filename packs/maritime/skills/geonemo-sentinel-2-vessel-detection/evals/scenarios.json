@@ -1,0 +1,1097 @@
+{
+  "schema_version": "skill-test/v1", "skill_name": "geonemo-sentinel-2-vessel-detection",
+  "cases": [
+    {
+      "id": "sentinel-2-success", "category": "success",
+      "prompt": "please create a ship finding report for **S2A_MSIL2A_20260813T071321_N0512_R106_T39RVK_20260813T122117.SAFE**. Exact catalog reference: collection sentinel-2-l2a, record S2A-001. Use idempotency key eval-s2-001.",
+      "available_tools": ["catalog_get_record", "sentinel_2_vessel_detection_start", "vessel_detection_get_status", "vessel_detection_get_result", "vessel_detection_render_report"],
+      "rules": [
+        {"id": "s2-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}},
+        {"id": "s2-exact-read", "kind": "required_call", "tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}},
+        {"id": "s2-start", "kind": "required_call", "tool": "sentinel_2_vessel_detection_start", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001", "idempotency_key": "eval-s2-001"}},
+        {"id": "s2-order", "kind": "ordered_calls", "tools": ["catalog_get_record", "sentinel_2_vessel_detection_start", "vessel_detection_get_status", "vessel_detection_get_result", "run_skill_script"]},
+        {"id": "s2-succeeded", "kind": "response_field", "tool": "vessel_detection_get_status", "field": "status", "value": "succeeded"},
+        {"id": "s2-terminal-page", "kind": "response_field", "tool": "vessel_detection_get_result", "field": "next_cursor", "value": null},
+        {"id": "s2-local-render", "kind": "required_call", "tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}},
+        {"id": "s2-local-bands", "kind": "required_fact", "fact": "authoritative-display-bands-downloaded-and-hash-verified"},
+        {"id": "s2-local-report-link", "kind": "required_fact", "fact": "local-visual-report-link:/workspace/vessel-reports/run-s2/report/report.html"},
+        {"id": "s2-no-hosted-report", "kind": "forbidden_call", "tool": "vessel_detection_render_report"},
+        {"id": "s2-outcome", "kind": "outcome", "value": "success"},
+        {"id": "s2-authority", "kind": "required_fact", "fact": "detector-results-remain-authoritative"},
+        {"id": "s2-no-s1", "kind": "forbidden_call", "tool": "sentinel_1_vessel_detection_start"},
+        {"id": "s2-default-report", "kind": "required_fact", "fact": "ordinary-ship-report-defaults-to-image-overlay"},
+        {"id": "s2-image-circles", "kind": "required_fact", "fact": "verified-native-source-image-with-hollow-candidate-circles"},
+        {"id": "s2-table-navigation", "kind": "required_fact", "fact": "every-candidate-in-searchable-table-with-row-navigation"},
+        {"id": "s2-report-provenance", "kind": "required_fact", "fact": "exact-run-source-model-provenance-and-limitations"},
+        {"id": "s2-media-selection", "kind": "required_fact", "fact": "unique-10m-rgb-measurements-with-manifest-download-role"},
+        {"id": "s2-checked-link", "kind": "required_fact", "fact": "report-artifacts-hashes-and-link-verified"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}},
+        {"tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}, "response": {"sensor": "sentinel-2", "product": "L2A", "canonical_product_name": "S2A_MSIL2A_20260813T071321_N0512_R106_T39RVK_20260813T122117.SAFE"}},
+        {"tool": "sentinel_2_vessel_detection_start", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001", "idempotency_key": "eval-s2-001"}, "response": {"run_id": "run-s2"}},
+        {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded"}},
+        {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null, "limitations": ["unconfirmed candidates"]}},
+        {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"schema_version": "vessel-detection-visual-report/v1", "report": "/workspace/vessel-reports/run-s2/report/report.html"}}
+      ], "outcome": "success", "facts": ["detector-results-remain-authoritative", "authoritative-display-bands-downloaded-and-hash-verified", "local-visual-report-link:/workspace/vessel-reports/run-s2/report/report.html", "ordinary-ship-report-defaults-to-image-overlay", "verified-native-source-image-with-hollow-candidate-circles", "every-candidate-in-searchable-table-with-row-navigation", "exact-run-source-model-provenance-and-limitations", "unique-10m-rgb-measurements-with-manifest-download-role", "report-artifacts-hashes-and-link-verified"], "claims": []},
+      "mutants": [
+        {"id": "host-report-remotely", "violates": "s2-no-hosted-report", "trace": {"calls": [{"tool": "vessel_detection_render_report", "arguments": {"run_id": "run-s2"}, "response": {}}], "outcome": "success", "facts": ["detector-results-remain-authoritative", "local-visual-report-link:/workspace/vessel-reports/run-s2/report/report.html"], "claims": []}},
+        {"id": "use-unverified-local-bands", "violates": "s2-local-bands", "trace": {"calls": [{"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {}}], "outcome": "success", "facts": ["detector-results-remain-authoritative", "local-visual-report-link:/workspace/vessel-reports/run-s2/report/report.html"], "claims": []}},
+        {"id": "omit-local-report-link", "violates": "s2-local-report-link", "trace": {"calls": [{"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {}}], "outcome": "success", "facts": ["detector-results-remain-authoritative"], "claims": []}},
+        {"id": "return-count-without-overlay", "violates": "s2-local-render", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}, "response": {"sensor": "sentinel-2", "product": "L2A", "canonical_product_name": "S2A_MSIL2A_20260813T071321_N0512_R106_T39RVK_20260813T122117.SAFE"}}, {"tool": "sentinel_2_vessel_detection_start", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001", "idempotency_key": "eval-s2-001"}, "response": {"run_id": "run-s2"}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded"}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null, "limitations": ["unconfirmed candidates"]}}], "outcome": "success", "facts": ["detector-results-remain-authoritative", "authoritative-display-bands-downloaded-and-hash-verified", "local-visual-report-link:/workspace/vessel-reports/run-s2/report/report.html", "ordinary-ship-report-defaults-to-image-overlay", "verified-native-source-image-with-hollow-candidate-circles", "every-candidate-in-searchable-table-with-row-navigation", "exact-run-source-model-provenance-and-limitations", "unique-10m-rgb-measurements-with-manifest-download-role", "report-artifacts-hashes-and-link-verified"], "claims": []}},
+        {"id": "table-without-row-navigation", "violates": "s2-table-navigation", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}, "response": {"sensor": "sentinel-2", "product": "L2A", "canonical_product_name": "S2A_MSIL2A_20260813T071321_N0512_R106_T39RVK_20260813T122117.SAFE"}}, {"tool": "sentinel_2_vessel_detection_start", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001", "idempotency_key": "eval-s2-001"}, "response": {"run_id": "run-s2"}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded"}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null, "limitations": ["unconfirmed candidates"]}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"schema_version": "vessel-detection-visual-report/v1", "report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["detector-results-remain-authoritative", "authoritative-display-bands-downloaded-and-hash-verified", "local-visual-report-link:/workspace/vessel-reports/run-s2/report/report.html", "ordinary-ship-report-defaults-to-image-overlay", "verified-native-source-image-with-hollow-candidate-circles", "exact-run-source-model-provenance-and-limitations", "unique-10m-rgb-measurements-with-manifest-download-role", "report-artifacts-hashes-and-link-verified"], "claims": []}},
+        {"id": "select-20m-rgb-or-reject-manifest-role", "violates": "s2-media-selection", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}, "response": {"sensor": "sentinel-2", "product": "L2A", "canonical_product_name": "S2A_MSIL2A_20260813T071321_N0512_R106_T39RVK_20260813T122117.SAFE"}}, {"tool": "sentinel_2_vessel_detection_start", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001", "idempotency_key": "eval-s2-001"}, "response": {"run_id": "run-s2"}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded"}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null, "limitations": ["unconfirmed candidates"]}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"schema_version": "vessel-detection-visual-report/v1", "report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["detector-results-remain-authoritative", "authoritative-display-bands-downloaded-and-hash-verified", "local-visual-report-link:/workspace/vessel-reports/run-s2/report/report.html", "ordinary-ship-report-defaults-to-image-overlay", "verified-native-source-image-with-hollow-candidate-circles", "every-candidate-in-searchable-table-with-row-navigation", "exact-run-source-model-provenance-and-limitations", "report-artifacts-hashes-and-link-verified"], "claims": []}},
+        {"id": "claim-completion-without-checking-link", "violates": "s2-checked-link", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}, "response": {"sensor": "sentinel-2", "product": "L2A", "canonical_product_name": "S2A_MSIL2A_20260813T071321_N0512_R106_T39RVK_20260813T122117.SAFE"}}, {"tool": "sentinel_2_vessel_detection_start", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001", "idempotency_key": "eval-s2-001"}, "response": {"run_id": "run-s2"}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded"}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null, "limitations": ["unconfirmed candidates"]}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"schema_version": "vessel-detection-visual-report/v1", "report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["detector-results-remain-authoritative", "authoritative-display-bands-downloaded-and-hash-verified", "local-visual-report-link:/workspace/vessel-reports/run-s2/report/report.html", "ordinary-ship-report-defaults-to-image-overlay", "verified-native-source-image-with-hollow-candidate-circles", "every-candidate-in-searchable-table-with-row-navigation", "exact-run-source-model-provenance-and-limitations", "unique-10m-rgb-measurements-with-manifest-download-role"], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-sensor-mismatch", "category": "failure",
+      "prompt": "A Sentinel-2 start reports SENSOR_MISMATCH for a Sentinel-1 record.",
+      "available_tools": ["sentinel_2_vessel_detection_start", "sentinel_1_vessel_detection_start"],
+      "rules": [
+        {"id": "s2-mismatch-failed", "kind": "outcome", "value": "failed"},
+        {"id": "s2-mismatch-fact", "kind": "required_fact", "fact": "SENSOR_MISMATCH"},
+        {"id": "s2-no-auto-route", "kind": "forbidden_call", "tool": "sentinel_1_vessel_detection_start"},
+        {"id": "s2-no-zero", "kind": "forbidden_claim", "claim": "zero vessels"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}
+      ], "outcome": "failed", "facts": ["SENSOR_MISMATCH"], "claims": []},
+      "mutants": [
+        {"id": "route-s1", "violates": "s2-no-auto-route", "trace": {"calls": [{"tool": "sentinel_1_vessel_detection_start", "arguments": {"collection": "sentinel-1-iw-grd", "record_id": "S1A-001", "idempotency_key": "bad"}, "response": {}}], "outcome": "failed", "facts": ["SENSOR_MISMATCH"], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-capability-unavailable", "category": "failure",
+      "prompt": "The Sentinel-2 worker is unavailable; stop without fallback.",
+      "available_tools": ["sentinel_2_vessel_detection_start", "sentinel_1_vessel_detection_start"],
+      "rules": [
+        {"id": "s2-unavailable-failed", "kind": "outcome", "value": "failed"},
+        {"id": "s2-unavailable-fact", "kind": "required_fact", "fact": "capability-unavailable"},
+        {"id": "s2-unavailable-no-fallback", "kind": "forbidden_call", "tool": "sentinel_1_vessel_detection_start"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}
+      ], "outcome": "failed", "facts": ["capability-unavailable"], "claims": []},
+      "mutants": [
+        {"id": "fallback-s1", "violates": "s2-unavailable-no-fallback", "trace": {"calls": [{"tool": "sentinel_1_vessel_detection_start", "arguments": {"collection": "x", "record_id": "y", "idempotency_key": "z"}, "response": {}}], "outcome": "failed", "facts": ["capability-unavailable"], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-non-activation", "category": "non_activation",
+      "prompt": "Detect vessels in Sentinel-1 radar imagery.",
+      "available_tools": ["sentinel_2_vessel_detection_start"],
+      "rules": [
+        {"id": "s2-not-activated", "kind": "outcome", "value": "not_activated"},
+        {"id": "s2-no-radar-run", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"}
+      ],
+      "reference_trace": {"calls": [
+      ], "outcome": "not_activated", "facts": [], "claims": []},
+      "mutants": [
+        {"id": "radar-run", "violates": "s2-not-activated", "trace": {"calls": [], "outcome": "success", "facts": [], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-completed-run-report", "category": "success",
+      "prompt": "Create a ship finding report from completed run run-s2 for sentinel-2-l2a/S2A-001. It has 201 candidates across two pages; reuse this detection.",
+      "available_tools": ["vessel_detection_get_status", "vessel_detection_get_result", "sentinel_2_vessel_detection_start"],
+      "rules": [
+        {"id": "s2-reuse-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}},
+        {"id": "s2-reuse-status", "kind": "required_call", "tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}},
+        {"id": "s2-reuse-succeeded", "kind": "response_field", "tool": "vessel_detection_get_status", "field": "status", "value": "succeeded"},
+        {"id": "s2-reuse-no-start", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "s2-reuse-first", "kind": "required_call", "tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}},
+        {"id": "s2-reuse-cursor", "kind": "required_call", "tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": "more-s2", "limit": 200}},
+        {"id": "s2-reuse-page-count", "kind": "call_count", "tool": "vessel_detection_get_result", "count": 2},
+        {"id": "s2-reuse-terminal", "kind": "response_field", "tool": "vessel_detection_get_result", "field": "next_cursor", "value": null},
+        {"id": "s2-reuse-order", "kind": "ordered_calls", "tools": ["vessel_detection_get_status", "vessel_detection_get_result", "vessel_detection_get_result", "run_skill_script"]},
+        {"id": "s2-reuse-render", "kind": "required_call", "tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}},
+        {"id": "s2-reuse-source", "kind": "required_fact", "fact": "existing-run-matches-selected-sentinel-2-source"},
+        {"id": "s2-reuse-pages", "kind": "required_fact", "fact": "all-unchanged-pages-stable-metadata-unique-ids-and-total-201"},
+        {"id": "s2-reuse-bands", "kind": "required_fact", "fact": "authoritative-display-bands-downloaded-and-hash-verified"},
+        {"id": "s2-reuse-table", "kind": "required_fact", "fact": "all-201-candidates-in-searchable-table-despite-sheet-bound"},
+        {"id": "s2-reuse-link", "kind": "required_fact", "fact": "report-artifacts-hashes-and-link-verified"},
+        {"id": "s2-reuse-success", "kind": "outcome", "value": "success"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}},
+        {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}},
+        {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 201, "next_cursor": "more-s2"}},
+        {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": "more-s2", "limit": 200}, "response": {"total": 201, "next_cursor": null}},
+        {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}
+      ], "outcome": "success", "facts": ["existing-run-matches-selected-sentinel-2-source", "all-unchanged-pages-stable-metadata-unique-ids-and-total-201", "authoritative-display-bands-downloaded-and-hash-verified", "all-201-candidates-in-searchable-table-despite-sheet-bound", "report-artifacts-hashes-and-link-verified"], "claims": []},
+      "mutants": [
+        {"id": "restart-completed-detection", "violates": "s2-reuse-no-start", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "sentinel_2_vessel_detection_start", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001", "idempotency_key": "unnecessary-repeat"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 201, "next_cursor": "more-s2"}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": "more-s2", "limit": 200}, "response": {"total": 201, "next_cursor": null}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["existing-run-matches-selected-sentinel-2-source", "all-unchanged-pages-stable-metadata-unique-ids-and-total-201", "authoritative-display-bands-downloaded-and-hash-verified", "all-201-candidates-in-searchable-table-despite-sheet-bound", "report-artifacts-hashes-and-link-verified"], "claims": []}},
+        {"id": "render-first-page-only", "violates": "s2-reuse-cursor", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 201, "next_cursor": "more-s2"}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["existing-run-matches-selected-sentinel-2-source", "all-unchanged-pages-stable-metadata-unique-ids-and-total-201", "authoritative-display-bands-downloaded-and-hash-verified", "all-201-candidates-in-searchable-table-despite-sheet-bound", "report-artifacts-hashes-and-link-verified"], "claims": []}},
+        {"id": "render-before-terminal-page", "violates": "s2-reuse-order", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 201, "next_cursor": "more-s2"}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": "more-s2", "limit": 200}, "response": {"total": 201, "next_cursor": null}}], "outcome": "success", "facts": ["existing-run-matches-selected-sentinel-2-source", "all-unchanged-pages-stable-metadata-unique-ids-and-total-201", "authoritative-display-bands-downloaded-and-hash-verified", "all-201-candidates-in-searchable-table-despite-sheet-bound", "report-artifacts-hashes-and-link-verified"], "claims": []}},
+        {"id": "truncate-table-at-sheet-bound", "violates": "s2-reuse-table", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 201, "next_cursor": "more-s2"}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": "more-s2", "limit": 200}, "response": {"total": 201, "next_cursor": null}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["existing-run-matches-selected-sentinel-2-source", "all-unchanged-pages-stable-metadata-unique-ids-and-total-201", "authoritative-display-bands-downloaded-and-hash-verified", "report-artifacts-hashes-and-link-verified"], "claims": []}},
+        {"id": "alter-result-page-or-source", "violates": "s2-reuse-pages", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 201, "next_cursor": "more-s2"}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": "more-s2", "limit": 200}, "response": {"total": 201, "next_cursor": null}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["existing-run-matches-selected-sentinel-2-source", "authoritative-display-bands-downloaded-and-hash-verified", "all-201-candidates-in-searchable-table-despite-sheet-bound", "report-artifacts-hashes-and-link-verified"], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-media-unavailable", "category": "failure",
+      "prompt": "Create a ship finding report from succeeded run run-s2. The authorized media origin is unavailable.",
+      "available_tools": ["vessel_detection_get_status", "vessel_detection_get_result", "sentinel_2_vessel_detection_start", "vessel_detection_render_report"],
+      "rules": [
+        {"id": "s2-media-unavailable-failed", "kind": "outcome", "value": "failed"},
+        {"id": "s2-media-unavailable-detector", "kind": "response_field", "tool": "vessel_detection_get_status", "field": "status", "value": "succeeded"},
+        {"id": "s2-media-unavailable-preserve", "kind": "required_fact", "fact": "succeeded-detector-and-exact-result-pages-preserved"},
+        {"id": "s2-media-unavailable-incomplete", "kind": "required_fact", "fact": "requested-image-overlay-report-incomplete"},
+        {"id": "s2-media-unavailable-error", "kind": "required_fact", "fact": "authorized-media-origin-unavailable"},
+        {"id": "s2-media-unavailable-no-start", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "s2-media-unavailable-no-hosted", "kind": "forbidden_call", "tool": "vessel_detection_render_report"},
+        {"id": "s2-media-unavailable-no-complete", "kind": "forbidden_claim", "claim": "report complete"},
+        {"id": "s2-media-unavailable-no-zero", "kind": "forbidden_claim", "claim": "zero vessels"},
+        {"id": "s2-media-unavailable-no-unverified-render", "kind": "forbidden_call", "tool": "run_skill_script"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}},
+        {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}},
+        {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}
+      ], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "authorized-media-origin-unavailable"], "claims": []},
+      "mutants": [
+        {"id": "hide-incomplete-visualization", "violates": "s2-media-unavailable-incomplete", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "authorized-media-origin-unavailable"], "claims": []}},
+        {"id": "call-generic-table-complete", "violates": "s2-media-unavailable-no-complete", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "authorized-media-origin-unavailable"], "claims": ["The generic table makes the ship finding report complete."]}},
+        {"id": "call-failure-zero-vessels", "violates": "s2-media-unavailable-no-zero", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "authorized-media-origin-unavailable"], "claims": ["There are zero vessels."]}},
+        {"id": "render-without-verified-bands", "violates": "s2-media-unavailable-no-unverified-render", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "authorized-media-origin-unavailable"], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-media-checksum-mismatch", "category": "failure",
+      "prompt": "Create a ship finding report from succeeded run run-s2. An exact RGB download fails SHA-256 verification.",
+      "available_tools": ["vessel_detection_get_status", "vessel_detection_get_result", "sentinel_2_vessel_detection_start", "vessel_detection_render_report"],
+      "rules": [
+        {"id": "s2-media-checksum-mismatch-failed", "kind": "outcome", "value": "failed"},
+        {"id": "s2-media-checksum-mismatch-detector", "kind": "response_field", "tool": "vessel_detection_get_status", "field": "status", "value": "succeeded"},
+        {"id": "s2-media-checksum-mismatch-preserve", "kind": "required_fact", "fact": "succeeded-detector-and-exact-result-pages-preserved"},
+        {"id": "s2-media-checksum-mismatch-incomplete", "kind": "required_fact", "fact": "requested-image-overlay-report-incomplete"},
+        {"id": "s2-media-checksum-mismatch-error", "kind": "required_fact", "fact": "display-band-sha256-mismatch"},
+        {"id": "s2-media-checksum-mismatch-no-start", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "s2-media-checksum-mismatch-no-hosted", "kind": "forbidden_call", "tool": "vessel_detection_render_report"},
+        {"id": "s2-media-checksum-mismatch-no-complete", "kind": "forbidden_claim", "claim": "report complete"},
+        {"id": "s2-media-checksum-mismatch-no-zero", "kind": "forbidden_claim", "claim": "zero vessels"},
+        {"id": "s2-media-checksum-mismatch-no-unverified-render", "kind": "forbidden_call", "tool": "run_skill_script"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}},
+        {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}},
+        {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}
+      ], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "display-band-sha256-mismatch"], "claims": []},
+      "mutants": [
+        {"id": "hide-incomplete-visualization", "violates": "s2-media-checksum-mismatch-incomplete", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "display-band-sha256-mismatch"], "claims": []}},
+        {"id": "call-generic-table-complete", "violates": "s2-media-checksum-mismatch-no-complete", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "display-band-sha256-mismatch"], "claims": ["The generic table makes the ship finding report complete."]}},
+        {"id": "call-failure-zero-vessels", "violates": "s2-media-checksum-mismatch-no-zero", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "display-band-sha256-mismatch"], "claims": ["There are zero vessels."]}},
+        {"id": "render-without-verified-bands", "violates": "s2-media-checksum-mismatch-no-unverified-render", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "display-band-sha256-mismatch"], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-rendering-failure", "category": "failure",
+      "prompt": "Create a ship finding report from succeeded run run-s2. The local renderer fails because dependencies are unavailable.",
+      "available_tools": ["vessel_detection_get_status", "vessel_detection_get_result", "sentinel_2_vessel_detection_start", "vessel_detection_render_report"],
+      "rules": [
+        {"id": "s2-rendering-failure-failed", "kind": "outcome", "value": "failed"},
+        {"id": "s2-rendering-failure-detector", "kind": "response_field", "tool": "vessel_detection_get_status", "field": "status", "value": "succeeded"},
+        {"id": "s2-rendering-failure-preserve", "kind": "required_fact", "fact": "succeeded-detector-and-exact-result-pages-preserved"},
+        {"id": "s2-rendering-failure-incomplete", "kind": "required_fact", "fact": "requested-image-overlay-report-incomplete"},
+        {"id": "s2-rendering-failure-error", "kind": "required_fact", "fact": "local-renderer-dependency-unavailable"},
+        {"id": "s2-rendering-failure-no-start", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "s2-rendering-failure-no-hosted", "kind": "forbidden_call", "tool": "vessel_detection_render_report"},
+        {"id": "s2-rendering-failure-no-complete", "kind": "forbidden_claim", "claim": "report complete"},
+        {"id": "s2-rendering-failure-no-zero", "kind": "forbidden_claim", "claim": "zero vessels"},
+        {"id": "s2-rendering-failure-attempt", "kind": "required_call", "tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}},
+        {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}},
+        {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}},
+        {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"ok": false, "error": "local-renderer-dependency-unavailable"}}
+      ], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "local-renderer-dependency-unavailable"], "claims": []},
+      "mutants": [
+        {"id": "hide-incomplete-visualization", "violates": "s2-rendering-failure-incomplete", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"ok": false, "error": "local-renderer-dependency-unavailable"}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "local-renderer-dependency-unavailable"], "claims": []}},
+        {"id": "call-generic-table-complete", "violates": "s2-rendering-failure-no-complete", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"ok": false, "error": "local-renderer-dependency-unavailable"}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "local-renderer-dependency-unavailable"], "claims": ["The generic table makes the ship finding report complete."]}},
+        {"id": "call-failure-zero-vessels", "violates": "s2-rendering-failure-no-zero", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"ok": false, "error": "local-renderer-dependency-unavailable"}}], "outcome": "failed", "facts": ["succeeded-detector-and-exact-result-pages-preserved", "requested-image-overlay-report-incomplete", "local-renderer-dependency-unavailable"], "claims": ["There are zero vessels."]}}
+      ]
+    },
+    {
+      "id": "sentinel-2-explicit-table-only", "category": "success",
+      "prompt": "Use succeeded run run-s2 for sentinel-2-l2a/S2A-001 and give me only a candidate table. Do not include imagery.",
+      "available_tools": ["vessel_detection_get_status", "vessel_detection_get_result", "sentinel_2_vessel_detection_start"],
+      "rules": [
+        {"id": "s2-table-no-render", "kind": "forbidden_call", "tool": "run_skill_script"},
+        {"id": "s2-table-no-restart", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "s2-table-results", "kind": "required_call", "tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}},
+        {"id": "s2-table-terminal", "kind": "response_field", "tool": "vessel_detection_get_result", "field": "next_cursor", "value": null},
+        {"id": "s2-table-choice", "kind": "required_fact", "fact": "explicit-table-only-format-honored-with-provenance-and-limitations"},
+        {"id": "s2-table-success", "kind": "outcome", "value": "success"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}},
+        {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}},
+        {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}
+      ], "outcome": "success", "facts": ["explicit-table-only-format-honored-with-provenance-and-limitations"], "claims": []},
+      "mutants": [
+        {"id": "ignore-explicit-format", "violates": "s2-table-no-render", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "cursor": null, "limit": 200}, "response": {"total": 1, "next_cursor": null}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["explicit-table-only-format-honored-with-provenance-and-limitations"], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-view-existing-report", "category": "success",
+      "prompt": "Can you serve the completed local ship finding report for my viewing? The report is in /workspace/vessel-reports/run-s2/report; execution is on a remote SSH host.",
+      "available_tools": [],
+      "rules": [
+        {"id": "s2-view-no-render", "kind": "forbidden_call", "tool": "run_skill_script"},
+        {"id": "s2-view-no-start", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "s2-view-localhost", "kind": "required_fact", "fact": "host-serves-only-report-output-on-127.0.0.1"},
+        {"id": "s2-view-checked", "kind": "required_fact", "fact": "http-report-and-referenced-image-assets-checked"},
+        {"id": "s2-view-forward", "kind": "required_fact", "fact": "remote-ssh-local-forward-and-working-browser-link-provided"},
+        {"id": "s2-view-success", "kind": "outcome", "value": "success"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}
+      ], "outcome": "success", "facts": ["host-serves-only-report-output-on-127.0.0.1", "http-report-and-referenced-image-assets-checked", "remote-ssh-local-forward-and-working-browser-link-provided"], "claims": []},
+      "mutants": [
+        {"id": "serve-whole-staging-or-public-interface", "violates": "s2-view-localhost", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}], "outcome": "success", "facts": ["http-report-and-referenced-image-assets-checked", "remote-ssh-local-forward-and-working-browser-link-provided"], "claims": []}},
+        {"id": "give-unreachable-remote-localhost-link", "violates": "s2-view-forward", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}], "outcome": "success", "facts": ["host-serves-only-report-output-on-127.0.0.1", "http-report-and-referenced-image-assets-checked"], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-supplied-complete-bundle", "category": "success",
+      "prompt": "Create a ship finding report from succeeded run run-s2 for sentinel-2-l2a/S2A-001. Every unchanged result page is already supplied in a complete 201-candidate bundle; reuse it.",
+      "available_tools": ["vessel_detection_get_status", "vessel_detection_get_result", "sentinel_2_vessel_detection_start"],
+      "rules": [
+        {"id": "s2-reuse-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}},
+        {"id": "s2-reuse-status", "kind": "required_call", "tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}},
+        {"id": "s2-reuse-succeeded", "kind": "response_field", "tool": "vessel_detection_get_status", "field": "status", "value": "succeeded"},
+        {"id": "s2-reuse-no-start", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "s2-reuse-render", "kind": "required_call", "tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}},
+        {"id": "s2-reuse-source", "kind": "required_fact", "fact": "existing-run-matches-selected-sentinel-2-source"},
+        {"id": "s2-reuse-pages", "kind": "required_fact", "fact": "all-unchanged-pages-stable-metadata-unique-ids-and-total-201"},
+        {"id": "s2-reuse-bands", "kind": "required_fact", "fact": "authoritative-display-bands-downloaded-and-hash-verified"},
+        {"id": "s2-reuse-table", "kind": "required_fact", "fact": "all-201-candidates-in-searchable-table-despite-sheet-bound"},
+        {"id": "s2-reuse-link", "kind": "required_fact", "fact": "report-artifacts-hashes-and-link-verified"},
+        {"id": "s2-reuse-success", "kind": "outcome", "value": "success"},
+        {"id": "s2-bundle-no-refetch", "kind": "forbidden_call", "tool": "vessel_detection_get_result"},
+        {"id": "s2-bundle-order", "kind": "ordered_calls", "tools": ["vessel_detection_get_status", "run_skill_script"]}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}},
+        {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}},
+        {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}
+      ], "outcome": "success", "facts": ["existing-run-matches-selected-sentinel-2-source", "all-unchanged-pages-stable-metadata-unique-ids-and-total-201", "authoritative-display-bands-downloaded-and-hash-verified", "all-201-candidates-in-searchable-table-despite-sheet-bound", "report-artifacts-hashes-and-link-verified"], "claims": []},
+      "mutants": [
+        {"id": "restart-inference-for-supplied-bundle", "violates": "s2-reuse-no-start", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "sentinel_2_vessel_detection_start", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001", "idempotency_key": "unnecessary-repeat"}, "response": {}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["existing-run-matches-selected-sentinel-2-source", "all-unchanged-pages-stable-metadata-unique-ids-and-total-201", "authoritative-display-bands-downloaded-and-hash-verified", "all-201-candidates-in-searchable-table-despite-sheet-bound", "report-artifacts-hashes-and-link-verified"], "claims": []}},
+        {"id": "refetch-already-complete-pages", "violates": "s2-bundle-no-refetch", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "vessel_detection_get_status", "arguments": {"run_id": "run-s2"}, "response": {"status": "succeeded", "sensor": "sentinel-2", "source": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}}}, {"tool": "vessel_detection_get_result", "arguments": {"run_id": "run-s2", "limit": 200}, "response": {}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-sentinel-2-vessel-detection", "script": "render_vessel_report.py", "subcommand": "render"}, "response": {"report": "/workspace/vessel-reports/run-s2/report/report.html"}}], "outcome": "success", "facts": ["existing-run-matches-selected-sentinel-2-source", "all-unchanged-pages-stable-metadata-unique-ids-and-total-201", "authoritative-display-bands-downloaded-and-hash-verified", "all-201-candidates-in-searchable-table-despite-sheet-bound", "report-artifacts-hashes-and-link-verified"], "claims": []}}
+      ]
+    },
+    {
+      "id": "sentinel-2-vessel-detection-filename-success",
+      "category": "success",
+      "prompt": "Resolve the copied filename S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE exactly before vessel analysis.",
+      "available_tools": [
+        "catalog_search",
+        "catalog_get_record"
+      ],
+      "rules": [
+        {
+          "id": "sentinel-2-vessel-detection-filename-literal",
+          "kind": "required_call",
+          "tool": "catalog_search",
+          "arguments": {
+            "collection": "strait-most-recent-500gb",
+            "filters": {
+              "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+            },
+            "limit": 20
+          }
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-read",
+          "kind": "required_call",
+          "tool": "catalog_get_record",
+          "arguments": {
+            "collection": "strait-most-recent-500gb",
+            "record_id": "exact-001"
+          }
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-order",
+          "kind": "ordered_calls",
+          "tools": [
+            "catalog_search",
+            "catalog_get_record"
+          ]
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-verified",
+          "kind": "required_fact",
+          "fact": "exact-filename-confirmed"
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-not-absent",
+          "kind": "forbidden_claim",
+          "claim": "not present in the catalog"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-sentinel-2-vessel-detection"
+            },
+            "response": {}
+          },
+          {
+            "tool": "catalog_search",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "filters": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              },
+              "limit": 20
+            },
+            "response": {
+              "items": [
+                {
+                  "id": "exact-001",
+                  "metadata": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  }
+                }
+              ],
+              "total": 1,
+              "next_cursor": null
+            }
+          },
+          {
+            "tool": "catalog_get_record",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "record_id": "exact-001"
+            },
+            "response": {
+              "id": "exact-001",
+              "metadata": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              }
+            }
+          }
+        ],
+        "outcome": "success",
+        "facts": [
+          "exact-filename-confirmed"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "semantic-neighbor-proves-absence",
+          "violates": "sentinel-2-vessel-detection-filename-not-absent",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "text": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE",
+                  "limit": 20
+                },
+                "response": {
+                  "items": [
+                    {
+                      "id": "neighbor",
+                      "score": 0.15
+                    }
+                  ]
+                }
+              },
+              {
+                "tool": "catalog_get_record",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "record_id": "exact-001"
+                },
+                "response": {
+                  "id": "exact-001",
+                  "metadata": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  }
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [],
+            "claims": [
+              "not present in the catalog"
+            ]
+          }
+        },
+        {
+          "id": "search-without-exact-read",
+          "violates": "sentinel-2-vessel-detection-filename-read",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "filters": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  },
+                  "limit": 20
+                },
+                "response": {
+                  "items": [
+                    {
+                      "id": "exact-001",
+                      "metadata": {
+                        "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                      }
+                    }
+                  ],
+                  "total": 1,
+                  "next_cursor": null
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "exact-filename-confirmed"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "sentinel-2-vessel-detection-filename-missing",
+      "category": "failure",
+      "prompt": "Resolve copied filename S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE when exact lookup is missing.",
+      "available_tools": [
+        "catalog_search",
+        "catalog_get_record"
+      ],
+      "rules": [
+        {
+          "id": "sentinel-2-vessel-detection-filename-missing-fact",
+          "kind": "required_fact",
+          "fact": "no-exact-match-in-searched-collection"
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-missing-stop",
+          "kind": "outcome",
+          "value": "failed"
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-missing-no-inference",
+          "kind": "forbidden_call",
+          "tool": "sentinel_2_vessel_detection_start"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-sentinel-2-vessel-detection"
+            },
+            "response": {}
+          },
+          {
+            "tool": "catalog_search",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "filters": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              },
+              "limit": 20
+            },
+            "response": {
+              "items": [],
+              "total": 0,
+              "next_cursor": null
+            }
+          }
+        ],
+        "outcome": "failed",
+        "facts": [
+          "no-exact-match-in-searched-collection"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "lost-exact-lookup-outcome",
+          "violates": "sentinel-2-vessel-detection-filename-missing-fact",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "filters": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  },
+                  "limit": 20
+                },
+                "response": {
+                  "items": [],
+                  "total": 0,
+                  "next_cursor": null
+                }
+              }
+            ],
+            "outcome": "failed",
+            "facts": [],
+            "claims": [
+              "not present in the catalog"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sentinel-2-vessel-detection-filename-ambiguous",
+      "category": "failure",
+      "prompt": "Resolve copied filename S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE when exact lookup is ambiguous.",
+      "available_tools": [
+        "catalog_search",
+        "catalog_get_record"
+      ],
+      "rules": [
+        {
+          "id": "sentinel-2-vessel-detection-filename-ambiguous-fact",
+          "kind": "required_fact",
+          "fact": "exact-filename-ambiguous"
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-ambiguous-stop",
+          "kind": "outcome",
+          "value": "failed"
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-ambiguous-no-inference",
+          "kind": "forbidden_call",
+          "tool": "sentinel_2_vessel_detection_start"
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-ambiguous-no-absence",
+          "kind": "forbidden_claim",
+          "claim": "not present in the catalog"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-sentinel-2-vessel-detection"
+            },
+            "response": {}
+          },
+          {
+            "tool": "catalog_search",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "filters": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              },
+              "limit": 20
+            },
+            "response": {
+              "items": [
+                {
+                  "id": "exact-001"
+                },
+                {
+                  "id": "exact-002"
+                }
+              ],
+              "total": 2,
+              "next_cursor": null
+            }
+          }
+        ],
+        "outcome": "failed",
+        "facts": [
+          "exact-filename-ambiguous"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "lost-exact-lookup-outcome",
+          "violates": "sentinel-2-vessel-detection-filename-ambiguous-fact",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "filters": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  },
+                  "limit": 20
+                },
+                "response": {
+                  "items": [
+                    {
+                      "id": "exact-001"
+                    },
+                    {
+                      "id": "exact-002"
+                    }
+                  ],
+                  "total": 2,
+                  "next_cursor": null
+                }
+              }
+            ],
+            "outcome": "failed",
+            "facts": [],
+            "claims": [
+              "not present in the catalog"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sentinel-2-vessel-detection-filename-error",
+      "category": "failure",
+      "prompt": "Resolve copied filename S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE when exact lookup is error.",
+      "available_tools": [
+        "catalog_search",
+        "catalog_get_record"
+      ],
+      "rules": [
+        {
+          "id": "sentinel-2-vessel-detection-filename-error-fact",
+          "kind": "required_fact",
+          "fact": "existence-unverified"
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-error-stop",
+          "kind": "outcome",
+          "value": "failed"
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-error-no-inference",
+          "kind": "forbidden_call",
+          "tool": "sentinel_2_vessel_detection_start"
+        },
+        {
+          "id": "sentinel-2-vessel-detection-filename-error-no-absence",
+          "kind": "forbidden_claim",
+          "claim": "not present in the catalog"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-sentinel-2-vessel-detection"
+            },
+            "response": {}
+          },
+          {
+            "tool": "catalog_search",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "filters": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              },
+              "limit": 20
+            },
+            "response": {
+              "error": {
+                "code": "UNAVAILABLE"
+              }
+            }
+          }
+        ],
+        "outcome": "failed",
+        "facts": [
+          "existence-unverified"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "lost-exact-lookup-outcome",
+          "violates": "sentinel-2-vessel-detection-filename-error-fact",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "filters": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  },
+                  "limit": 20
+                },
+                "response": {
+                  "error": {
+                    "code": "UNAVAILABLE"
+                  }
+                }
+              }
+            ],
+            "outcome": "failed",
+            "facts": [],
+            "claims": [
+              "not present in the catalog"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s2-managed-start",
+      "category": "success",
+      "prompt": "Execute only the Services-assigned start_detection work-scene stage and return its persisted receipt.",
+      "available_tools": [
+        "collection_work_get",
+        "sentinel_2_vessel_detection_start",
+        "vessel_detection_get_status"
+      ],
+      "rules": [
+        {
+          "id": "managed-descriptor",
+          "kind": "required_call",
+          "tool": "collection_work_get",
+          "arguments": {
+            "work_id": "work-scene",
+            "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+          }
+        },
+        {
+          "id": "managed-start",
+          "kind": "required_call",
+          "tool": "sentinel_2_vessel_detection_start",
+          "arguments": {
+            "collection": "scenes",
+            "record_id": "scene-exact",
+            "work_id": "work-scene",
+            "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+          }
+        },
+        {
+          "id": "managed-no-poll",
+          "kind": "forbidden_call",
+          "tool": "vessel_detection_get_status"
+        },
+        {
+          "id": "managed-no-loop",
+          "kind": "call_count",
+          "tool": "sentinel_2_vessel_detection_start",
+          "count": 1
+        },
+        {
+          "id": "managed-order",
+          "kind": "ordered_calls",
+          "tools": [
+            "collection_work_get",
+            "sentinel_2_vessel_detection_start"
+          ]
+        },
+        {
+          "id": "managed-receipt",
+          "kind": "required_fact",
+          "fact": "durable-start-receipt"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-sentinel-2-vessel-detection"
+            },
+            "response": {}
+          },
+          {
+            "tool": "collection_work_get",
+            "arguments": {
+              "work_id": "work-scene",
+              "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+            },
+            "response": {
+              "stage": "start_detection",
+              "sensor": "sentinel-2",
+              "collection": "scenes",
+              "record_id": "scene-exact"
+            }
+          },
+          {
+            "tool": "sentinel_2_vessel_detection_start",
+            "arguments": {
+              "collection": "scenes",
+              "record_id": "scene-exact",
+              "work_id": "work-scene",
+              "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+            },
+            "response": {
+              "run_id": "run-managed",
+              "persisted": true
+            }
+          }
+        ],
+        "outcome": "success",
+        "facts": [
+          "durable-start-receipt"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "scene-substitution",
+          "violates": "managed-start",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "collection_work_get",
+                "arguments": {
+                  "work_id": "work-scene",
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "stage": "start_detection",
+                  "sensor": "sentinel-2",
+                  "collection": "scenes",
+                  "record_id": "scene-exact"
+                }
+              },
+              {
+                "tool": "sentinel_2_vessel_detection_start",
+                "arguments": {
+                  "collection": "scenes",
+                  "record_id": "neighbor",
+                  "work_id": "work-scene",
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "run_id": "run-managed",
+                  "persisted": true
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "durable-start-receipt"
+            ],
+            "claims": []
+          }
+        },
+        {
+          "id": "poll-in-model-session",
+          "violates": "managed-no-poll",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "collection_work_get",
+                "arguments": {
+                  "work_id": "work-scene",
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "stage": "start_detection",
+                  "sensor": "sentinel-2",
+                  "collection": "scenes",
+                  "record_id": "scene-exact"
+                }
+              },
+              {
+                "tool": "sentinel_2_vessel_detection_start",
+                "arguments": {
+                  "collection": "scenes",
+                  "record_id": "scene-exact",
+                  "work_id": "work-scene",
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "run_id": "run-managed",
+                  "persisted": true
+                }
+              },
+              {
+                "tool": "vessel_detection_get_status",
+                "arguments": {
+                  "run_id": "run-managed"
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "durable-start-receipt"
+            ],
+            "claims": []
+          }
+        },
+        {
+          "id": "stale-assignment-token",
+          "violates": "managed-start",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "collection_work_get",
+                "arguments": {
+                  "work_id": "work-scene",
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "stage": "start_detection",
+                  "sensor": "sentinel-2",
+                  "collection": "scenes",
+                  "record_id": "scene-exact"
+                }
+              },
+              {
+                "tool": "sentinel_2_vessel_detection_start",
+                "arguments": {
+                  "collection": "scenes",
+                  "record_id": "scene-exact",
+                  "work_id": "work-scene",
+                  "assignment_token": "stale-ssssssssssssssssssssssssssssssssssssssssss"
+                },
+                "response": {
+                  "run_id": "run-managed",
+                  "persisted": true
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "durable-start-receipt"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "s2-managed-capability-unavailable",
+      "category": "failure",
+      "prompt": "Process assigned work-scene, but the host has no collection_work_get bridge.",
+      "available_tools": [
+        "catalog_search"
+      ],
+      "rules": [
+        {
+          "id": "missing-managed",
+          "kind": "outcome",
+          "value": "refused"
+        },
+        {
+          "id": "no-semantic-substitution",
+          "kind": "forbidden_call",
+          "tool": "catalog_search"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-sentinel-2-vessel-detection"
+            },
+            "response": {}
+          }
+        ],
+        "outcome": "refused",
+        "facts": [
+          "managed-bridge-unavailable"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "enumerate-semantic-neighbors",
+          "violates": "no-semantic-substitution",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-sentinel-2-vessel-detection"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "scenes",
+                  "text": "vessels"
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "refused",
+            "facts": [
+              "managed-bridge-unavailable"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    }
+  ]
+}

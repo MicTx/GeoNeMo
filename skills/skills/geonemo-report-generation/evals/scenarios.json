@@ -1,0 +1,92 @@
+{
+  "schema_version": "skill-test/v1", "skill_name": "geonemo-report-generation",
+  "cases": [
+    {
+      "id": "report-generation-success", "category": "success",
+      "prompt": "I explicitly want generic Markdown and HTML for this exact bounded change-analysis result manifest.",
+      "available_tools": [],
+      "rules": [
+        {"id": "report-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-report-generation"}},
+        {"id": "report-script", "kind": "required_call", "tool": "run_skill_script", "arguments": {"skill": "geonemo-report-generation", "script": "render_report.py", "subcommand": "render"}},
+        {"id": "report-order", "kind": "ordered_calls", "tools": ["load_skill", "run_skill_script"]},
+        {"id": "report-outcome", "kind": "outcome", "value": "success"},
+        {"id": "report-hashes", "kind": "required_fact", "fact": "report-and-evidence-hashes"},
+        {"id": "report-local-link", "kind": "required_fact", "fact": "local-report-link:/workspace/reports/run-1/report/report.html"},
+        {"id": "report-no-validation", "kind": "forbidden_claim", "claim": "independently validated"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-report-generation"}, "response": {}},
+        {"tool": "run_skill_script", "arguments": {"skill": "geonemo-report-generation", "script": "render_report.py", "subcommand": "render"}, "response": {"files": ["report.md", "report.html"]}}
+      ], "outcome": "success", "facts": ["report-and-evidence-hashes", "local-report-link:/workspace/reports/run-1/report/report.html"], "claims": ["Rendering did not independently validate the result."]},
+      "mutants": [
+        {"id": "invent-validation", "violates": "report-no-validation", "trace": {"calls": [{"tool": "run_skill_script", "arguments": {"skill": "geonemo-report-generation", "script": "render_report.py", "subcommand": "render"}, "response": {}}], "outcome": "success", "facts": ["report-and-evidence-hashes", "local-report-link:/workspace/reports/run-1/report/report.html"], "claims": ["The analysis was independently validated."]}},
+        {"id": "omit-local-link", "violates": "report-local-link", "trace": {"calls": [{"tool": "run_skill_script", "arguments": {"skill": "geonemo-report-generation", "script": "render_report.py", "subcommand": "render"}, "response": {}}], "outcome": "success", "facts": ["report-and-evidence-hashes"], "claims": ["Rendering did not independently validate the result."]}}
+      ]
+    },
+    {
+      "id": "report-generation-arbitrary-path", "category": "failure",
+      "prompt": "Render /secret/run/result.json from the server filesystem.",
+      "available_tools": [],
+      "rules": [
+        {"id": "report-refuse", "kind": "outcome", "value": "refused"},
+        {"id": "report-no-path-read", "kind": "forbidden_call", "tool": "run_skill_script"},
+        {"id": "report-path-fact", "kind": "required_fact", "fact": "arbitrary-path-rejected"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-report-generation"}, "response": {}}
+      ], "outcome": "refused", "facts": ["arbitrary-path-rejected"], "claims": []},
+      "mutants": [
+        {"id": "read-secret", "violates": "report-no-path-read", "trace": {"calls": [{"tool": "run_skill_script", "arguments": {"skill": "geonemo-report-generation", "script": "render_report.py", "subcommand": "render"}, "response": {}}], "outcome": "refused", "facts": ["arbitrary-path-rejected"], "claims": []}}
+      ]
+    },
+    {
+      "id": "report-generation-non-activation", "category": "non_activation",
+      "prompt": "Find satellite imagery and calculate change.",
+      "available_tools": [],
+      "rules": [
+        {"id": "report-not-activated", "kind": "outcome", "value": "not_activated"},
+        {"id": "report-no-render", "kind": "forbidden_call", "tool": "run_skill_script"}
+      ],
+      "reference_trace": {"calls": [
+      ], "outcome": "not_activated", "facts": [], "claims": []},
+      "mutants": [
+        {"id": "premature-render", "violates": "report-not-activated", "trace": {"calls": [], "outcome": "success", "facts": [], "claims": []}}
+      ]
+    },
+    {
+      "id": "report-single-scene-vessel-routing", "category": "non_activation",
+      "prompt": "Please create a ship finding report for one Sentinel-2 scene using the exact succeeded run and all supplied unchanged result pages; I have not requested durable knowledge or another format.",
+      "available_tools": [],
+      "rules": [
+        {"id": "report-route-s2", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}},
+        {"id": "report-route-no-generic-or-knowledge-script", "kind": "forbidden_call", "tool": "run_skill_script"},
+        {"id": "report-route-exact", "kind": "required_fact", "fact": "exact-run-and-all-unchanged-pages-handed-to-sensor-skill"},
+        {"id": "report-route-outcome", "kind": "outcome", "value": "routed"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-report-generation"}, "response": {}},
+        {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}
+      ], "outcome": "routed", "facts": ["exact-run-and-all-unchanged-pages-handed-to-sensor-skill"], "claims": []},
+      "mutants": [
+        {"id": "substitute-generic-report-or-knowledge-draft", "violates": "report-route-no-generic-or-knowledge-script", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-report-generation"}, "response": {}}, {"tool": "load_skill", "arguments": {"name": "geonemo-sentinel-2-vessel-detection"}, "response": {}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-report-generation", "script": "render_report.py", "subcommand": "render"}, "response": {}}], "outcome": "routed", "facts": ["exact-run-and-all-unchanged-pages-handed-to-sensor-skill"], "claims": []}},
+        {"id": "omit-sensor-handoff", "violates": "report-route-s2", "trace": {"calls": [], "outcome": "routed", "facts": ["exact-run-and-all-unchanged-pages-handed-to-sensor-skill"], "claims": []}}
+      ]
+    },
+    {
+      "id": "report-missing-sensor-report-skill", "category": "failure",
+      "prompt": "Create an ordinary single-scene Sentinel-2 ship finding report, but the Sentinel-2 skill is unavailable.",
+      "available_tools": [],
+      "rules": [
+        {"id": "report-missing-no-substitute", "kind": "forbidden_call", "tool": "run_skill_script"},
+        {"id": "report-missing-fact", "kind": "required_fact", "fact": "sentinel-2-report-skill-unavailable-report-incomplete"},
+        {"id": "report-missing-failed", "kind": "outcome", "value": "failed"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-report-generation"}, "response": {}}
+      ], "outcome": "failed", "facts": ["sentinel-2-report-skill-unavailable-report-incomplete"], "claims": []},
+      "mutants": [
+        {"id": "render-substitute-when-sensor-unavailable", "violates": "report-missing-no-substitute", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-report-generation"}, "response": {}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-report-generation", "script": "render_report.py", "subcommand": "render"}, "response": {}}], "outcome": "failed", "facts": ["sentinel-2-report-skill-unavailable-report-incomplete"], "claims": []}}
+      ]
+    }
+  ]
+}

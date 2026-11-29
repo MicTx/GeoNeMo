@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+schema_registry: '1.0'
+extensions:
+- namespace: geonemo.ship-detection/v4
+  version: 4.0.0
+  schema: geonemo.ship-detection-v4.schema.json
+  sha256: 7330290a2dcc85e1228a1778671cc45fbb38379ec55933d56edd48295559229a
+- namespace: geonemo.ship-observation/v4
+  version: 4.0.0
+  schema: geonemo.ship-observation-v4.schema.json
+  sha256: 6e2ba5da17c410690c6019b43a81729d59f0ba51cb4cd47dc4cacdd9ab719df5

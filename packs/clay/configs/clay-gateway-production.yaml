@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Private Services-to-Clay gateway. No MCP, provider passthrough or public routes.
+config:
+  adminAddr: 'off'
+  statsAddr: 'off'
+  readinessAddr: 0.0.0.0:15021
+  sensitiveHeaders: [authorization, proxy-authorization, x-api-key, cookie]
+gateways:
+  default:
+    port: 4000
+    bindAddress: 0.0.0.0
+routes:
+- name: clay-inference
+  matches:
+  - path: {exact: /clay/v2/models/clay_s2/infer}
+    method: POST
+  policies:
+    apiKey:
+      mode: strict
+      keys:
+      - key: $GEONEMO_CLAY_GATEWAY_API_KEY
+    timeout:
+      requestTimeout: 300s
+      backendRequestTimeout: 300s
+      responseIdleTimeout: 300s
+    retry: {attempts: 1, codes: []}
+    urlRewrite:
+      path: {full: /v2/models/clay_s2/infer}
+  backends:
+  - host: clay:8000

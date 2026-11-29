@@ -1,0 +1,27 @@
+{
+  "cugeo_package_digest": "cugeo-raster@sha256:43ef57c0bde2ed6fe95e6694a9df44fd84f74f6b7aa4d27b5489a94517dc623f",
+  "dimension": 2048,
+  "fixture": "independently-generated-64x64-georeferenced-uint16-TIFF",
+  "gpu_used": false,
+  "index_backend": "exact-reference offline oracle only",
+  "milvus_publication": false,
+  "model": "nvidia/llama-nemotron-embed-vl-1b-v2",
+  "original_readback_checksums": "verified",
+  "prepared_sha256": "38a37191db7384240abfc5b00e2b63f14856973650c3b36896fd7ce8f1b49f7d",
+  "producer_reprepared": false,
+  "production_state_mutated": false,
+  "provider_requests": 2,
+  "provider_role_counts": {
+    "image_document": 2
+  },
+  "source_sha256": "afe7e8313d9da99bc81c8812938bceaadfb486c407c6c23a35fea08cdbf34f9b",
+  "space_id": "space_2ea6b30353daf555a53dd38bb88689e20598d47675febc5012e55cbf62f0b90b",
+  "status": "passed",
+  "vector_bitwise_equal": true,
+  "vector_sha256": [
+    "60673defded85a178d649054371d31689794fa7327fac9eb3ac22f6e43ecb5f0",
+    "60673defded85a178d649054371d31689794fa7327fac9eb3ac22f6e43ecb5f0"
+  ],
+  "harness_sha256": "32238ed55b4764fa3060636fcdb9e62b52b9fe555a47ddc99efdd3c60900851a",
+  "qualification_boundary": "Two actual model calls through normal composition, grants, jobs and retained-original verification; storage constructors use disposable MemoryRegistry and ExactIndex. Does not qualify Milvus publication, scientific relevance, production deployment or large-image throughput."
+}

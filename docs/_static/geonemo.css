@@ -1,0 +1,12 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * The diagrams in docs/diagrams/ are SVG images drawn as rounded cards, one file per theme
+ * (docs/_ext/geonemo_diagrams.py). Round the image to match the card.
+ */
+figure > img[src$=".svg"] {
+  border-radius: 8px;
+}

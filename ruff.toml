@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+target-version = "py312"
+line-length = 100
+# Test helpers and operational scripts import each other as top-level modules.
+src = [
+    ".",
+    "core/tests",
+    "core/mcp/tests",
+    "knowledge/tests",
+    "tools/tests",
+    "tools/tests/gpu",
+    "packs/sentinel/tests",
+    "packs/maritime/tests",
+    "packs/clay/tests",
+    "packs/nemotron/tests",
+    "reference/application/monitoring/tests",
+    "reference/orchestration/agent-service/tests",
+    "reference/orchestration/maritime/tests",
+    "deploy/tests",
+    "ci/server/tests",
+    "deploy/production",
+    "deploy/development",
+    "knowledge/scripts",
+    "packs/maritime/scripts",
+    "packs/clay/scripts",
+    "contracts/tools",
+    "reference/orchestration/agent-service/scripts",
+    "ci/server",
+]
+# Root tooling, and the server and its parts: each folder is its import package (phase 5).
+include = [
+    "ci/*.py",
+    "ci/marking/*.py",
+    "tests/*.py",
+    "core/**/*.py",
+    "knowledge/**/*.py",
+    "tools/**/*.py",
+    "packs/sentinel/*.py",
+    "packs/maritime/*.py",
+    "packs/maritime/api/**/*.py",
+    "packs/maritime/gkb/**/*.py",
+    "packs/maritime/vessel_detection/**/*.py",
+    "packs/clay/*.py",
+    "packs/nemotron/*.py",
+    "reference/application/monitoring/**/*.py",
+    "reference/orchestration/agent-service/**/*.py",
+    "reference/orchestration/maritime/tests/*.py",
+    "deploy/**/*.py",
+    "contracts/tools/*.py",
+    "packs/*/tests/**/*.py",
+    "packs/*/scripts/*.py",
+    "ci/server/**/*.py",
+]
+# Parts' skills, their tests and nested projects keep their own checks.
+extend-exclude = [
+    "packs/maritime/vessel_detection/vendor",
+    "packs/maritime/skills",
+    "packs/maritime/script_tests",
+    "packs/maritime/tests/skills",
+    "packs/sentinel/pipelines",
+]
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+ignore = ["B008"]
+
+[lint.per-file-ignores]
+# Adapted from another NVIDIA project; long lines kept as upstream wrote them so changes stay comparable.
+"ci/marking/add_headers.py" = ["E501"]
+
+[lint.isort]
+# Test helpers (test_*) are the repository's own even when their part's tests/ folder, which
+# src lists, is missing, so imports sort the same without packs/ and reference/.
+known-first-party = ["geonemo", "geonemo_services", "geonemo_services_client", "test_*"]

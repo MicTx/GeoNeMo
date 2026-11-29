@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Isolated lifecycle acceptance. Only task-owned fixture media is mounted;
+# every mutable store, namespace and port belongs to this development project.
+# Each optional part's lifecycle settings are in its <part>/compose/development/lifecycle.yml,
+# which deploy/compose_files.py adds after this file when the part is present.
+name: geonemo-137-development
+
+services:
+  services-api:
+    extends: {file: development/templates.yml, service: lifecycle}
+    ports: !override ["127.0.0.1:18137:8000"]
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+      - ${GEONEMO_LIFECYCLE_MEDIA_ROOT:-./development/lifecycle-fixtures}:/storage:ro
+  services-mcp:
+    extends: {file: development/templates.yml, service: lifecycle}
+    ports: !override ["127.0.0.1:18237:8200"]
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  gkb-worker:
+    extends: {file: development/templates.yml, service: lifecycle}
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  gkb-maintenance:
+    extends: {file: development/templates.yml, service: lifecycle}
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  health-monitor:
+    extends: {file: development/templates.yml, service: lifecycle}
+  database-admin:
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  postgres:
+    ports: !override ["127.0.0.1:15437:5432"]
+  nemo-platform:
+    environment:
+      GEONEMO_NEMO_DEPLOYMENTS_RESOURCE_SCOPE: geonemo-137-development-agents
+      NEMO_DEPLOYMENTS_DOCKER_NETWORK: geonemo-137-development-agent-runtime
+      NEMO_JOBS_DEFAULT_DOCKER_NETWORK: geonemo-137-development-agent-runtime
+      NMP_JOBS_DOCKER_OWNER_ID: geonemo-137-development-jobs
+      GEONEMO_NEMO_JOBS_VOLUME: geonemo-137-development-nemo-jobs
+
+networks:
+  backend:
+    name: geonemo-137-development-backend
+  agent_runtime:
+    name: geonemo-137-development-agent-runtime
+    internal: false
+
+volumes:
+  postgres_data: {name: geonemo-137-development-postgres}
+  services_state: {name: geonemo-137-development-state}
+  health_data: {name: geonemo-137-development-health}
+  gkb_data: {name: geonemo-137-development-gkb}
+  media_data: {name: geonemo-137-development-media}
+  nemo_platform_data: {name: geonemo-137-development-nemo-platform}
+  nemo_jobs_data: {name: geonemo-137-development-nemo-jobs}
+  agent_monitor_exchange: {name: geonemo-137-development-agent-monitor}

@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+platform:
+  runtime: docker
+  base_url: http://nemo-platform-management:8080
+  loopback_address: nemo-platform-management
+  redirect_root_to_studio: false
+  # The container inventory is the approved host pool. Each Agent and GPU Job
+  # still receives exactly one allocator-selected device through its bounded
+  # compute request and the Docker request policy. An empty Docker override lets
+  # the locked Platform discover every device made visible by Compose.
+  docker: {}
+
+auth:
+  enabled: false
+  allow_unsigned_jwt: true
+  policy_decision_point_provider: embedded
+  policy_decision_point_base_url: http://127.0.0.1:8080
+
+secrets:
+  allow_key_creation: true
+
+deployments:
+  executors:
+    - name: geonemo-services-docker
+      backend: docker
+      config:
+        pull_images: true
+        endpoint_mode: network
+        resource_scope: geonemo-services-agents
+        port_range_start: 55100
+        port_range_end: 55199
+  default_executor: geonemo-services-docker
+
+# Only the Docker profile is admitted on the single-host service plane. Generic
+# maintenance canaries and hosted-inference agents are CPU-only; local vessel
+# workers request one allocator-selected GPU.
+# Compose supplies the deployment-specific volume and network names through
+# NMP_JOBS_* overrides so concurrent disposable planes never share job state.
+jobs:
+  enable_subprocess_executor: false
+  reconcile_interval_seconds: 2
+  schedule_interval_seconds: 2
+  executor_defaults:
+    docker:
+      ttl_seconds_before_active: 300
+      ttl_seconds_active: 3600
+      ttl_seconds_after_finished: 86400
+      # Vessel workers persist their bounded result in the isolated per-job
+      # volume. Keep successful storage until the terminal TTL so the Services
+      # controller can validate and ingest it after Platform reports completion.
+      cleanup_completed_jobs_immediately: false
+      default_task_image: nvcr.io/nvidia/nemo-platform/nmp-api:0.5.0@sha256:691d1b27eb5d31284c38c7bc9b736dd92cceb38ec53287265fefa98f7ea88864
+      storage:
+        volume_name: geonemo-jobs-unconfigured
+        volume_permissions_image: docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+      networking:
+        job_container_network: geonemo-agent-runtime-unconfigured
+
+agents:
+  runner_backend: in_memory
+  deployments:
+    default_image: nvcr.io/nvidia/nemo-platform/nmp-api:0.5.0@sha256:691d1b27eb5d31284c38c7bc9b736dd92cceb38ec53287265fefa98f7ea88864
+    default_executor: geonemo-services-docker
+    docker_executor: geonemo-services-docker
+    gateway_url_override: http://nemo-platform-management:8080
+    container_port: 8000
+
+files:
+  default_storage_config:
+    type: local
+    path: ""

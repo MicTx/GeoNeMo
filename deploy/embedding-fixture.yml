@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Optional synthetic protocol fixture with no ML model or provider key.
+services:
+  local-embedding-fixture:
+    image: ${GEONEMO_SERVICES_IMAGE:-geonemo-services:local}
+    command: [python, -B, /app/scripts/synthetic-embedding-fixture.py, --host, 0.0.0.0, --port, "8400"]
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    labels:
+      geonemo.demo.synthetic-embeddings: "true"
+    networks: [backend]

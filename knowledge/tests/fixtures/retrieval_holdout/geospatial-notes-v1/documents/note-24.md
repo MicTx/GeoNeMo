@@ -1,0 +1,3 @@
+# Basin reservoir survey: cloud-covered area stays unmeasured
+
+The fictional Basin survey estimates reservoir surface area from a partially cloudy scene. The team publishes observed water area together with the unobserved region and does not assign cloud-covered cells to land. Without an independently justified completion method, the visible water area is a lower bound on the scene's total water area rather than an exact total. The report explicitly states that limitation. This is an area-estimation decision for one obscured reservoir scene, not a rule for manufacturing complete pixels in a monthly composite.

@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+services:
+  development-llm:
+    image: vllm/vllm-openai:v0.10.1@sha256:c62343ee72f094ef574ab3af2717d0c60fec5e0808b238f19ac4c0d22fd152f7
+    command:
+    - --model
+    - /weights
+    - --served-model-name
+    - nvidia/NVIDIA-Nemotron-Nano-9B-v2
+    - --trust-remote-code
+    - --mamba-ssm-cache-dtype
+    - float32
+    - --enable-auto-tool-choice
+    - --tool-parser-plugin
+    - /weights/nemotron_toolcall_parser_streaming.py
+    - --tool-call-parser
+    - nemotron_json
+    - --max-num-seqs
+    - '4'
+    - --max-model-len
+    - '65536'
+    - --gpu-memory-utilization
+    - '0.60'
+    - --enforce-eager
+    - --disable-log-requests
+    env_file:
+    - ${GEONEMO_CLAY_AGENT_MODEL_ENV_FILE:?Set a private env file containing VLLM_API_KEY}
+    ports:
+    - 127.0.0.1:${GEONEMO_CLAY_AGENT_MODEL_PORT:-18340}:8000
+    volumes:
+    - ${GEONEMO_CLAY_AGENT_MODEL_WEIGHTS:?Set the pinned Nemotron snapshot directory}:/weights:ro
+    shm_size: 2gb
+    networks:
+    - backend
+    - agent_runtime
+    restart: 'no'
+    labels:
+      geonemo.task: clay119
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            device_ids:
+            - ${GEONEMO_CLAY_AGENT_MODEL_GPU:?Select an unused GPU}
+            capabilities:
+            - gpu

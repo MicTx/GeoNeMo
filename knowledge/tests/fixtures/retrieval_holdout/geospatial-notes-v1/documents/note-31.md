@@ -1,0 +1,3 @@
+# Beacon hull inventory: do not count a wake as an extra vessel
+
+The synthetic Beacon image inventory distinguishes hull candidates from their wakes. Its review counts a connected wake trail as supporting context for an associated hull, not an additional physical vessel. Fragmented bright lines without a confirmed hull remain uncertain. This inventory note governs object counting and does not assign a vessel-position report to a detected ship. Identity association is governed by a separate policy that is not defined by this object-counting rule. Sharing the harbour name or visual proximity does not make these two review tasks equivalent.

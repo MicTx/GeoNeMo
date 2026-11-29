@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Disposable CI state uses memory-backed local-driver volumes so a full host
+# Docker data root cannot corrupt or block the runtime smoke test.
+volumes:
+  postgres_data:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=512m,mode=0700
+  phoenix_data:
+    driver_opts: &tmpfs-volume
+      type: tmpfs
+      device: tmpfs
+      # Multiple pinned images use different non-root UIDs; isolation comes
+      # from the per-job volume and network, not shared host permissions.
+      o: size=1g,mode=0777
+  services_state:
+    driver_opts: *tmpfs-volume
+  collection_assets:
+    driver_opts: *tmpfs-volume
+  health_data:
+    driver_opts: *tmpfs-volume
+  gkb_data:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=1g,mode=0777
+  media_data:
+    driver_opts: *tmpfs-volume
+  nemo_jobs_data:
+    driver_opts: *tmpfs-volume
+
+  gateway_poc_config:
+    name: ${COMPOSE_PROJECT_NAME}-gateway-config
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=1m,mode=0777
+
+services:
+  local-gateway:
+    image: cr.agentgateway.dev/agentgateway:v1.6.0@sha256:9d3e6044ddcdc0878b1787f77bd401252b95e22684203fb5e874c4c42d2ed90c
+    volumes:
+      - type: volume
+        source: gateway_poc_config
+        target: /config
+        read_only: true
+  # Docker unmounts a local-driver tmpfs volume when its last consumer stops,
+  # which would erase state during the lifecycle persistence drill. This
+  # sidecar keeps each disposable mount alive without reading or writing it.
+  ci-state-keeper:
+    image: ${GEONEMO_SERVICES_IMAGE:-geonemo-services:local}
+    command: ["sh", "-c", "trap : TERM INT; sleep infinity & wait"]
+    restart: "no"
+    volumes:
+      - postgres_data:/ci-state/postgres
+      - phoenix_data:/ci-state/phoenix
+      - services_state:/ci-state/services
+      - collection_assets:/ci-state/collection-assets
+      - health_data:/ci-state/health
+      - gkb_data:/ci-state/gkb
+      - media_data:/ci-state/media
+      - nemo_jobs_data:/ci-state/nemo-jobs
+      - gateway_poc_config:/ci-state/gateway-config
+
+  postgres:
+    command: ["postgres", "-c", "cluster_name=geonemo-ci-disposable"]
+    depends_on:
+      ci-state-keeper:
+        condition: service_started

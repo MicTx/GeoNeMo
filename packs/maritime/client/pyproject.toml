@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The maritime pack's light client distribution (#99, decision P119): its area clients on
+# the toolkit client's transport, for users' machines, without the server. The pack's
+# server distribution (../pyproject.toml) ships the same folder for the server. This
+# project is outside the uv workspace. A separate change adds its release job and tag.
+[project]
+name = "geonemo-maritime-client"
+version = "0.3.0"
+description = "The GeoNeMo maritime pack's API clients: vessel detection and Ship visualizations."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "GeoNeMo" }]
+dependencies = [
+    "geonemo-client>=0.3.0,<0.4",
+    "geonemo-sentinel-client>=0.3.0,<0.4",
+]
+
+# The Ship v4 extensions' metadata budget in the toolkit client (geonemo.client._models).
+[project.entry-points."geonemo.client.gkb_extensions"]
+ship = "geonemo.packs.maritime.client.ship:GKB_EXTENSIONS"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["__init__.py", "ship.py", "vessel_detection.py"]
+sources = { "" = "geonemo/packs/maritime/client" }
+core-metadata-version = "2.4"

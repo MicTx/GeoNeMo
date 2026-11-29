@@ -1,0 +1,348 @@
+--- /dev/null
++++ b/pkg/util/etcd/etcd_server_backport_test.go
+@@ -0,0 +1,188 @@
++package etcd
++
++import (
++	"context"
++	"fmt"
++	"net"
++	"net/url"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/stretchr/testify/require"
++	"go.etcd.io/etcd/server/v3/embed"
++	"go.etcd.io/etcd/server/v3/etcdserver/api/v3client"
++)
++
++func backportURL(t *testing.T) url.URL {
++	t.Helper()
++	listener, err := net.Listen("tcp", "127.0.0.1:0")
++	require.NoError(t, err)
++	address := listener.Addr().String()
++	require.NoError(t, listener.Close())
++	parsed, err := url.Parse("http://" + address)
++	require.NoError(t, err)
++	return *parsed
++}
++
++func backportConfig(t *testing.T) *embed.Config {
++	t.Helper()
++	cfg := embed.NewConfig()
++	cfg.Dir = t.TempDir()
++	cfg.LogLevel = "error"
++	cfg.LogOutputs = []string{"stderr"}
++	cfg.ListenClientUrls = []url.URL{backportURL(t)}
++	cfg.AdvertiseClientUrls = cfg.ListenClientUrls
++	cfg.ListenPeerUrls = []url.URL{backportURL(t)}
++	cfg.AdvertisePeerUrls = cfg.ListenPeerUrls
++	cfg.InitialCluster = cfg.InitialClusterFromName(cfg.Name)
++	return cfg
++}
++
++func TestBackportReadyAllowsImmediateLocalLinearizableIO(t *testing.T) {
++	cfg := backportConfig(t)
++	server, err := startEmbeddedEtcd(cfg, 10*time.Second)
++	require.NoError(t, err)
++	defer server.Close()
++	select {
++	case <-server.Server.ReadyNotify():
++	default:
++		t.Fatal("startup returned before embedded etcd readiness")
++	}
++	client := v3client.New(server.Server)
++	defer client.Close()
++	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++	defer cancel()
++	_, err = client.Put(ctx, "backport/ready", "committed")
++	require.NoError(t, err)
++	response, err := client.Get(ctx, "backport/ready")
++	require.NoError(t, err)
++	require.Len(t, response.Kvs, 1)
++	require.Equal(t, "committed", string(response.Kvs[0].Value))
++}
++
++func TestBackportMissingQuorumTimeoutReleasesListenersAndWAL(t *testing.T) {
++	cfg := backportConfig(t)
++	missingPeer := backportURL(t)
++	cfg.InitialCluster += ",missing=" + missingPeer.String()
++	started := time.Now()
++	server, err := startEmbeddedEtcd(cfg, 150*time.Millisecond)
++	require.Error(t, err)
++	require.Nil(t, server)
++	require.Contains(t, err.Error(), "did not become ready")
++	require.Less(t, time.Since(started), 5*time.Second, "cleanup must not deadlock waiting for readiness")
++	for _, endpoint := range append(cfg.ListenClientUrls, cfg.ListenPeerUrls...) {
++		listener, bindErr := net.Listen("tcp", endpoint.Host)
++		require.NoError(t, bindErr, "failed startup leaked listener")
++		require.NoError(t, listener.Close())
++	}
++	// Reopen the same untouched data/WAL. A retained lock would fail startup.
++	reopened, err := startEmbeddedEtcd(cfg, 150*time.Millisecond)
++	require.Error(t, err)
++	require.Nil(t, reopened)
++	require.Contains(t, err.Error(), "did not become ready", "WAL must reopen, not fail with a lock error")
++	require.Less(t, time.Since(started), 5*time.Second)
++}
++
++func TestBackportStartEtcdFailurePropagates(t *testing.T) {
++	cfg := backportConfig(t)
++	listener, err := net.Listen("tcp", cfg.ListenClientUrls[0].Host)
++	require.NoError(t, err)
++	defer listener.Close()
++	server, err := startEmbeddedEtcd(cfg, time.Second)
++	require.Error(t, err)
++	require.Nil(t, server)
++}
++
++// Each singleton failure case executes in a fresh test process: sync.Once and
++// singleton error persistence are the behavior under test, never reset by tests.
++func TestBackportSingletonProcess(t *testing.T) {
++	scenario := os.Getenv("GEONEMO_ETCD_BACKPORT_SCENARIO")
++	if scenario == "" {
++		return
++	}
++	cfg := backportConfig(t)
++	configPath := filepath.Join(t.TempDir(), "embed.yaml")
++	if scenario == "invalid" {
++		require.NoError(t, os.WriteFile(configPath, []byte("listen-client-urls: [broken"), 0600))
++		require.Error(t, InitEtcdServer(true, configPath, cfg.Dir, "stderr", "error"))
++		require.False(t, HasServer())
++		client, err := GetEmbedEtcdClient()
++		require.Error(t, err)
++		require.Nil(t, client)
++		first := initError
++		require.Error(t, InitEtcdServer(true, "", cfg.Dir, "stderr", "error"))
++		require.Same(t, first, initError, "sync.Once must preserve its first failure")
++		return
++	}
++	require.Equal(t, "delayed-ready", scenario)
++	second := backportConfig(t)
++	second.Name = "second"
++	cfg.Name = "first"
++	cluster := "first=" + cfg.ListenPeerUrls[0].String() + ",second=" + second.ListenPeerUrls[0].String()
++	cfg.InitialCluster, second.InitialCluster = cluster, cluster
++	content := fmt.Sprintf("name: first\nlisten-client-urls: %s\nadvertise-client-urls: %s\nlisten-peer-urls: %s\ninitial-advertise-peer-urls: %s\ninitial-cluster: %s\ninitial-cluster-state: new\n", cfg.ListenClientUrls[0].String(), cfg.ListenClientUrls[0].String(), cfg.ListenPeerUrls[0].String(), cfg.ListenPeerUrls[0].String(), cluster)
++	require.NoError(t, os.WriteFile(configPath, []byte(content), 0600))
++	result := make(chan error, 1)
++	go func() { result <- InitEtcdServer(true, configPath, cfg.Dir, "stderr", "error") }()
++	// First member has opened its listener but cannot elect without its peer.
++	deadline := time.Now().Add(5 * time.Second)
++	for {
++		conn, err := net.DialTimeout("tcp", cfg.ListenClientUrls[0].Host, 50*time.Millisecond)
++		if err == nil {
++			require.NoError(t, conn.Close())
++			break
++		}
++		require.True(t, time.Now().Before(deadline), "first member never started")
++		time.Sleep(10 * time.Millisecond)
++	}
++	select {
++	case err := <-result:
++		t.Fatalf("Init returned before a quorum existed: %v", err)
++	default:
++	}
++	require.False(t, HasServer(), "singleton published before a leader existed")
++	unavailable, err := GetEmbedEtcdClient()
++	require.Error(t, err)
++	require.Nil(t, unavailable)
++	peer, err := startEmbeddedEtcd(second, 10*time.Second)
++	require.NoError(t, err)
++	defer peer.Close()
++	select {
++	case err := <-result:
++		require.NoError(t, err)
++	case <-time.After(10 * time.Second):
++		t.Fatal("first member did not become ready after quorum arrived")
++	}
++	require.True(t, HasServer())
++	client, err := GetEmbedEtcdClient()
++	require.NoError(t, err)
++	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
++	defer cancel()
++	_, err = client.Put(ctx, "backport/after-quorum", "committed")
++	require.NoError(t, err)
++	// In-process clients have no remote gRPC connection; Close returns its
++	// now-cancelled context (etcd client/v3 Close contract), not a data error.
++	if closeErr := client.Close(); closeErr != nil {
++		require.ErrorIs(t, closeErr, context.Canceled)
++	}
++	StopEtcdServer()
++}
++
++func TestBackportSingletonFailureAndDelayedReadiness(t *testing.T) {
++	executable, err := os.Executable()
++	require.NoError(t, err)
++	for _, scenario := range []string{"invalid", "delayed-ready"} {
++		t.Run(scenario, func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
++			defer cancel()
++			// #nosec G204 -- current test executable and fixed test arguments.
++			command := exec.CommandContext(ctx, executable, "-test.run=^TestBackportSingletonProcess$", "-test.count=1", "-test.timeout=20s")
++			command.Env = append(os.Environ(), "GEONEMO_ETCD_BACKPORT_SCENARIO="+scenario)
++			output, err := command.CombinedOutput()
++			require.NoError(t, err, string(output))
++		})
++	}
++}
+--- /dev/null
++++ b/pkg/util/etcd/etcd_errors_backport_test.go
+@@ -0,0 +1,42 @@
++package etcd
++
++import (
++	"context"
++	"fmt"
++	"testing"
++
++	"github.com/stretchr/testify/require"
++	"go.etcd.io/etcd/api/v3/v3rpc/rpctypes"
++	"google.golang.org/grpc/codes"
++	"google.golang.org/grpc/status"
++)
++
++func TestBackportTransientEtcdClassification(t *testing.T) {
++	for _, scenario := range []struct {
++		name  string
++		err   error
++		retry bool
++	}{
++		{"leader changed", rpctypes.ErrLeaderChanged, true},
++		{"wrapped leader changed", fmt.Errorf("ID allocation: %w", rpctypes.ErrLeaderChanged), true},
++		{"no leader", rpctypes.ErrNoLeader, true},
++		{"not leader", rpctypes.ErrNotLeader, true},
++		{"timeout", rpctypes.ErrTimeout, true},
++		{"leader failure", rpctypes.ErrTimeoutDueToLeaderFail, true},
++		{"lost connection", rpctypes.ErrTimeoutDueToConnectionLost, true},
++		{"unavailable", status.Error(codes.Unavailable, "transport unavailable"), true},
++		{"nil", nil, false},
++		{"permission denied", rpctypes.ErrPermissionDenied, false},
++		{"grpc permission denied", status.Error(codes.PermissionDenied, "denied"), false},
++		{"unknown", fmt.Errorf("unknown startup failure"), false},
++		{"same words without sentinel", fmt.Errorf("etcdserver: leader changed"), false},
++		{"cancelled", context.Canceled, false},
++		{"wrapped cancellation", fmt.Errorf("request: %w", context.Canceled), false},
++		{"deadline", context.DeadlineExceeded, false},
++		{"grpc deadline", status.Error(codes.DeadlineExceeded, "deadline"), false},
++	} {
++		t.Run(scenario.name, func(t *testing.T) {
++			require.Equal(t, scenario.retry, IsRetriableEtcdErr(scenario.err))
++		})
++	}
++}
+--- /dev/null
++++ b/internal/util/sessionutil/session_backport_test.go
+@@ -0,0 +1,109 @@
++package sessionutil
++
++import (
++	"context"
++	"testing"
++
++	"github.com/stretchr/testify/require"
++	"go.etcd.io/etcd/api/v3/mvccpb"
++	"go.etcd.io/etcd/api/v3/v3rpc/rpctypes"
++	clientv3 "go.etcd.io/etcd/client/v3"
++)
++
++// Embedded interfaces panic if an unexpected client method is called: these
++// tests exercise the real production getServerID retry path, not its replica.
++type backportKV struct {
++	clientv3.KV
++	transactions, reads int
++	failAtTxn           int
++	failRead            bool
++	always              bool
++	failure             error
++}
++
++type backportTxn struct {
++	clientv3.Txn
++	kv *backportKV
++}
++
++func (kv *backportKV) Txn(context.Context) clientv3.Txn   { return &backportTxn{kv: kv} }
++func (txn *backportTxn) If(...clientv3.Cmp) clientv3.Txn  { return txn }
++func (txn *backportTxn) Then(...clientv3.Op) clientv3.Txn { return txn }
++func (txn *backportTxn) Else(...clientv3.Op) clientv3.Txn { return txn }
++func (txn *backportTxn) Commit() (*clientv3.TxnResponse, error) {
++	kv := txn.kv
++	kv.transactions++
++	if kv.always || kv.transactions == kv.failAtTxn {
++		return nil, kv.failure
++	}
++	return &clientv3.TxnResponse{Succeeded: true}, nil
++}
++func (kv *backportKV) Get(context.Context, string, ...clientv3.OpOption) (*clientv3.GetResponse, error) {
++	kv.reads++
++	if kv.failRead && kv.reads == 1 {
++		return nil, kv.failure
++	}
++	return &clientv3.GetResponse{Count: 1, Kvs: []*mvccpb.KeyValue{{Value: []byte("7")}}}, nil
++}
++
++func backportSession(kv *backportKV, attempts int64) *Session {
++	return &Session{ctx: context.Background(), etcdCli: &clientv3.Client{KV: kv}, metaRoot: "backport", reuseNodeID: false, sessionRetryTimes: attempts}
++}
++
++func TestBackportSessionRetriesTransientCreationReadAndAllocation(t *testing.T) {
++	for _, scenario := range []struct {
++		name              string
++		transaction       int
++		read              bool
++		wantTxn, wantRead int
++	}{
++		{"creation", 1, false, 3, 1}, {"read", 0, true, 3, 2}, {"allocation", 2, false, 4, 2},
++	} {
++		t.Run(scenario.name, func(t *testing.T) {
++			kv := &backportKV{failAtTxn: scenario.transaction, failRead: scenario.read, failure: rpctypes.ErrLeaderChanged}
++			id, err := backportSession(kv, 3).getServerID()
++			require.NoError(t, err)
++			require.Equal(t, int64(7), id)
++			require.Equal(t, scenario.wantTxn, kv.transactions)
++			require.Equal(t, scenario.wantRead, kv.reads)
++		})
++	}
++}
++
++func TestBackportSessionTransientRetryAttemptsBounded(t *testing.T) {
++	kv := &backportKV{always: true, failure: rpctypes.ErrLeaderChanged}
++	_, err := backportSession(kv, 2).getServerID()
++	require.ErrorIs(t, err, rpctypes.ErrLeaderChanged)
++	require.Equal(t, 2, kv.transactions)
++	require.Zero(t, kv.reads)
++}
++
++func TestBackportSessionNonTransientErrorNotRetried(t *testing.T) {
++	kv := &backportKV{always: true, failure: rpctypes.ErrPermissionDenied}
++	_, err := backportSession(kv, 3).getServerID()
++	require.ErrorIs(t, err, rpctypes.ErrPermissionDenied)
++	require.Equal(t, 1, kv.transactions)
++	require.Zero(t, kv.reads)
++}
++
++func TestBackportSessionCancelledBeforeAttempt(t *testing.T) {
++	kv := &backportKV{}
++	session := backportSession(kv, 3)
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	session.ctx = ctx
++	_, err := session.getServerID()
++	require.ErrorIs(t, err, context.Canceled)
++	require.Zero(t, kv.transactions)
++	require.Zero(t, kv.reads)
++}
++
++func TestBackportSessionInitTerminalFailureRemainsFatal(t *testing.T) {
++	kv := &backportKV{always: true, failure: rpctypes.ErrPermissionDenied}
++	session := backportSession(kv, 3)
++	require.PanicsWithValue(t, rpctypes.ErrPermissionDenied, func() {
++		session.Init("backport", "127.0.0.1:0", false, false)
++	})
++	require.Equal(t, 1, kv.transactions)
++	require.Zero(t, kv.reads)
++}

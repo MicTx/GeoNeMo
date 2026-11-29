@@ -1,0 +1,3 @@
+# Alder flood review: require an independent inundation check
+
+The synthetic Alder flood exercise compares a river reach before and after a storm. A new dark patch in the radar image is only a candidate observation. The casebook requires an independent inundation check against the river boundary and an optical or field observation before labelling it flooded. The analyst must record wind conditions and radar geometry because a dark return alone is insufficient evidence. The output is a reviewed inundation label with its evidence, not a count of every dark pixel. This note governs the flood decision, not routine wind mapping.

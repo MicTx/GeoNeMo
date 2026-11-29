@@ -1,0 +1,180 @@
+{
+  "status": "engineering-joint-recovery-passed-production-cutover-pending",
+  "production_cutover_certified": false,
+  "historical_vectors": 726491,
+  "accepted_flat": {
+    "spaces": 50,
+    "vectors": 121429,
+    "tiny_spaces": 49,
+    "tiny_vectors": 3294,
+    "explicit_bounded_text_spaces": 1,
+    "explicit_bounded_text_vectors": 118135,
+    "construction": "CPU",
+    "all_56_spaces_recovered_together": true
+  },
+  "accepted_aisaq": {
+    "spaces": 6,
+    "vectors": 605062,
+    "index_type": "AISAQ",
+    "max_degree": 32,
+    "search_list_size": 64,
+    "cpu_only_process_restart_verified": true
+  },
+  "engineering_gate": {
+    "k": 10,
+    "minimum_mean_recall": 0.95,
+    "minimum_recall_each": 0.9,
+    "tie_cosine_tolerance": 2e-06,
+    "maximum_stored_self_cosine_distance": 2e-06
+  },
+  "rejected_candidates": [
+    {
+      "index_type": "AISAQ",
+      "max_degree": 64,
+      "search_list_size": 128,
+      "num_entry_points": 100,
+      "queries": 48,
+      "frozen_query_sha256": "371535d7da71460dd24ae1e66fe6f91f81dc1de91b008c4cc22c8bb9f3e62b1c",
+      "mean_recall_at_10": 0.6604166666666667,
+      "minimum_recall_at_10": 0.0,
+      "gpu_construction_verified": true,
+      "complete_indexed_coverage": true,
+      "accepted": false,
+      "runtime_preset_reverted": true
+    },
+    {
+      "index_type": "GPU_CAGRA",
+      "build_algo": "NN_DESCENT",
+      "intermediate_graph_degree": 128,
+      "graph_degree": 64,
+      "nn_descent_niter": 20,
+      "cache_dataset_on_device": true,
+      "adapt_for_cpu": true,
+      "cpu_ef": 128,
+      "queries": 48,
+      "frozen_query_sha256": "3ee03151312f70ebbfb923419944dd8161fc6a4b838a6965d77e81565f6eaa47",
+      "mean_recall_at_10": 0.9791666666666666,
+      "minimum_recall_at_10": 0.0,
+      "gpu_construction_verified": true,
+      "all_projected_vector_bytes_and_source_ids_verified": true,
+      "accepted": false
+    },
+    {
+      "index_type": "GPU_CAGRA",
+      "same_previously_rejected_graph": true,
+      "cpu_ef": 1024,
+      "classification": "development-only comparison, not a fresh holdout",
+      "native_48_mean_recall_at_10": 0.9791666666666666,
+      "native_48_minimum_recall_at_10": 0.0,
+      "prior_48_mean_recall_at_10": 0.9395833333333333,
+      "prior_48_minimum_recall_at_10": 0.0,
+      "accepted": false
+    },
+    {
+      "index_type": "HNSW",
+      "construction": "CPU",
+      "M": 32,
+      "efConstruction": 200,
+      "query_ef": 128,
+      "classification": "development-only feasibility comparison; no new holdout",
+      "native_48_mean_recall_at_10": 0.8520833333333333,
+      "prior_48_mean_recall_at_10": 0.7854166666666668,
+      "minimum_recall_at_10": 0.0,
+      "all_stored_projected_vectors_and_source_ids_verified": true,
+      "accepted": false
+    }
+  ],
+  "native_graph_diagnosis": {
+    "unique_projected_directions": 57616,
+    "all_unique_directions_reachable": true,
+    "base_layer_only_cpu_export": true,
+    "largest_duplicate_classes": [
+      12741,
+      11255
+    ],
+    "finding": "Queries miss nearer directions despite reachability; duplicate-vector basins require uphill traversal. Increasing a candidate queue did not pass the unchanged gate."
+  },
+  "qualification_boundary": "Engineering neighbor recovery over unchanged raw originals and synthetic mixtures passed, followed by joint recovery of all56 isolated spaces on one fresh CPU process and one configured Services host. Explicit native CPU FLAT serves the approved text archive. Failed candidates remain rejected; observed prior sets are development regressions. This does not certify curated imagery semantic validation, unknown-model-training holdout or production cutover.",
+  "runtime_source_commit": "047f8ecab1f546e6889e2a04a25e587c35d397bf",
+  "source_pipeline": {
+    "id": 78008617,
+    "status": "passed",
+    "checks": 33
+  },
+  "accepted_text_archive": {
+    "vectors": 118135,
+    "dimension": 2048,
+    "metric": "cosine",
+    "index_type": "FLAT",
+    "operator_selected": true,
+    "gpu_constructed": false,
+    "normal_dataset_corpus_publication_verified": true,
+    "cpu_only_process_restart_verified": true,
+    "logical_rows": 118135,
+    "physical_rows": 118135,
+    "indexed_rows": 118135,
+    "pending_index_rows": 0,
+    "all_original_primary_keys_verified": true,
+    "all_stored_projected_fp32_bytes_verified": true,
+    "original_source_ids_bound_to_retained_fragment_receipts": true,
+    "candidate_original_sha_and_raw_fp64_cosine_scores_verified": true,
+    "fresh_engineering_frozen_query_sha256": "8a603f537f098c2b993b1a26c40c649beda9ed8f47d5611b367c94ce22bff8f5",
+    "query_scope": "32 stored-vector queries and 16 fixed mixtures frozen before this final FLAT build; prior 99 observed queries are development regressions; not imagery semantic/scientific or model-training holdout",
+    "normal_cpu_receipt_kind": "milvus-flat-cpu-v1",
+    "qualification": {
+      "normal_composition": {
+        "passed": true,
+        "fresh_engineering_queries": 48,
+        "prior_development_queries": 99,
+        "minimum_tie_aware_recall_at_10": 1.0,
+        "mean_tie_aware_recall_at_10": 1.0,
+        "timed_service_calls": 144,
+        "service_call_p50_ms": 46.143,
+        "service_call_p95_ms": 57.402,
+        "all_source_hashes_unchanged": true
+      },
+      "fresh_cpu_process": {
+        "passed": true,
+        "fresh_engineering_queries": 48,
+        "prior_development_queries": 99,
+        "minimum_tie_aware_recall_at_10": 1.0,
+        "mean_tie_aware_recall_at_10": 1.0,
+        "timed_service_calls": 144,
+        "service_call_p50_ms": 49.09,
+        "service_call_p95_ms": 59.894,
+        "all_source_hashes_unchanged": true
+      }
+    },
+    "latency_scope": "in-process shared retrieval search including query validation, native Milvus search and candidate metadata/visibility/publication checks; excludes separate original readbacks, independent oracle, HTTP and browser transport; 144 timed calls per phase, first included; numpy linear percentiles",
+    "same_fresh_cpu_process_aisaq_spaces": 6,
+    "same_fresh_cpu_process_combined_vectors": 723197,
+    "private_normal_host_receipt_sha256": "fcaf2088a2426b0898460cf7f32d466fb7ae8c00d3238de64be7fc73aaaea07e",
+    "private_fresh_cpu_process_receipt_sha256": "80992ba66699674300de9a9678eeba111e82f61bf576b251e74a40e4aef3f515"
+  },
+  "prior_flat_feasibility": {
+    "index_type": "FLAT",
+    "construction": "CPU",
+    "vectors": 118135,
+    "dimension": 2048,
+    "queries": 7,
+    "classification": "historical seven-query development feasibility only; final normal-host acceptance is recorded separately above",
+    "minimum_tie_aware_recall_at_10": 1.0,
+    "native_index_setup_seconds": 2.0117596411146224,
+    "milvus_rpc_p50_ms": 27.891238,
+    "milvus_rpc_p95_ms": 30.2194714,
+    "latency_scope": "local Milvus RPC including transport/serialization/backend; excludes oracle and source hydration, not full API/browser latency",
+    "all_stored_projected_vector_bytes_and_source_ids_verified": true,
+    "production_or_architecture_accepted": false,
+    "cpu_restart_verified": true,
+    "cpu_restart_same_seven_regressions_exact": true,
+    "cpu_restart_milvus_rpc_p50_ms": 37.547988,
+    "cpu_restart_milvus_rpc_p95_ms": 42.2494795,
+    "cpu_restart_all_stored_projected_bytes_and_source_ids_verified": true
+  },
+  "remaining_gates": [
+    "production-instance bindings and deployed configuration",
+    "writer-frozen final export/reconciliation, protected production cutover and rollback"
+  ],
+  "joint_recovery_receipt": "retrieval-historical-recovery.json",
+  "durable_originals_receipt": "retrieval-historical-durable-originals.json"
+}

@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Parts list for throwaway CI and drill stacks (deploy/disposable/).
+# Operator-reviewed (design rules R3 and R4, decision L18). Checked against
+# contracts/schemas/configuration/parts-v1.schema.json by ci/check_parts.py.
+# The disposable stacks run the server image, which loads the production list, so this
+# list names the same parts (decision P135).
+schema: geonemo.parts/v1
+parts:
+  - name: monitoring
+    module: geonemo.reference.application.monitoring.part
+  - name: agent-service
+    module: geonemo.reference.orchestration.agent_service.part
+    # Only the agent service's own API process loads it; the toolkit's and monitoring's
+    # reach it over its API (decision P210). Every other process loads every part (P135).
+    services: [agent-service]
+    skills: reference/orchestration/templates/skills
+  - name: maritime
+    module: geonemo.packs.maritime.vessel_detection.part
+    skills: packs/maritime/skills
+  - name: sentinel
+    module: geonemo.packs.sentinel.part
+  - name: clay
+    module: geonemo.packs.clay.part
+  - name: nemotron
+    module: geonemo.packs.nemotron.part
+providers:
+  agent_orchestration: nemo
+  gpu_job_backend: nemo-platform-jobs
+  detector_runtime: nemo-platform-jobs
+  model_gateways: deploy/configs/inference-gateways.yaml
+  embedding_profiles: deploy/configs/embedding-models.yaml

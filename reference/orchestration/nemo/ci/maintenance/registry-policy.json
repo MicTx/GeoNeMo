@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "repository_prefixes": ["ci-cache-review/", "ci-cache-protected/"],
+  "tag_regex": "^content-[0-9a-f]{64}$",
+  "older_than": "7d",
+  "keep_n": 20,
+  "requires_complete_fresh_lease_exports_from_every_ci_daemon": true,
+  "requires_complete_pending_pipeline_image_inventory": true,
+  "requires_coordinated_cache_writers": true,
+  "release_backup_and_workload_repositories": "excluded"
+}

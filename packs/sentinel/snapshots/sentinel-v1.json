@@ -1,0 +1,478 @@
+{
+  "cli": [
+    {
+      "group": true,
+      "help": "Collect Sentinel-1 and Sentinel-2 SAFE data.",
+      "path": "sentinel"
+    },
+    {
+      "group": false,
+      "help": "Inventory existing SAFE directories as external, never utility-owned, data.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "plan"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Dedicated destination.",
+          "kind": "option",
+          "names": [
+            "--destination"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "sentinel adopt"
+    },
+    {
+      "group": false,
+      "help": "Force full provider discovery and record durable audit state.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "request"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Managed destination.",
+          "kind": "option",
+          "names": [
+            "--destination"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "sentinel audit"
+    },
+    {
+      "group": false,
+      "help": "Idempotently publish verified source metadata and media through the catalog API.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Managed destination.",
+          "kind": "option",
+          "names": [
+            "--destination"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Container-visible ancestor used for zero-copy media paths.",
+          "kind": "option",
+          "names": [
+            "--media-root"
+          ],
+          "required": false,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "GeoNeMo server API origin override.",
+          "kind": "option",
+          "names": [
+            "--api"
+          ],
+          "required": false,
+          "type": "text"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Compare local and remote IDs and planned catalog batches without writes.",
+          "kind": "option",
+          "names": [
+            "--dry-run"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Publish one exact record ID; repeat for a bounded canary set.",
+          "kind": "option",
+          "names": [
+            "--record-id"
+          ],
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "path": "sentinel catalog"
+    },
+    {
+      "group": false,
+      "help": "Dry-run or install checksum-bound manifests into exact catalog rows.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Managed destination.",
+          "kind": "option",
+          "names": [
+            "--destination"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Container-visible ancestor used for zero-copy media paths.",
+          "kind": "option",
+          "names": [
+            "--media-root"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Exact target catalog collection.",
+          "kind": "option",
+          "names": [
+            "--collection"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Exact catalog record ID; repeat for 1-20 records.",
+          "kind": "option",
+          "names": [
+            "--record-id"
+          ],
+          "required": false,
+          "type": "text"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Apply the displayed manifest-only updates.",
+          "kind": "option",
+          "names": [
+            "--apply"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Required exact collection name when --apply is used.",
+          "kind": "option",
+          "names": [
+            "--confirmation"
+          ],
+          "required": false,
+          "type": "text"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Replace only a compatible contract 2.0 manifest with verified contract 2.1.",
+          "kind": "option",
+          "names": [
+            "--upgrade-legacy-v2"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "sentinel install-media-manifests"
+    },
+    {
+      "group": false,
+      "help": "Discover products and exact expanded SAFE bytes without downloading imagery.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "request"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Managed destination.",
+          "kind": "option",
+          "names": [
+            "--destination"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Immutable plan JSON path.",
+          "kind": "option",
+          "names": [
+            "--output",
+            "-o"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "sentinel plan"
+    },
+    {
+      "group": false,
+      "help": "Preview or explicitly apply guarded utility-owned product pruning.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "plan"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Managed destination.",
+          "kind": "option",
+          "names": [
+            "--destination"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Apply the displayed deletion.",
+          "kind": "option",
+          "names": [
+            "--apply"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Required managed collection ID.",
+          "kind": "option",
+          "names": [
+            "--confirmation"
+          ],
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "path": "sentinel prune"
+    },
+    {
+      "group": false,
+      "help": "Report local collection, revision, lifecycle, and byte counts.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Managed destination.",
+          "kind": "option",
+          "names": [
+            "--destination"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "sentinel status"
+    },
+    {
+      "group": false,
+      "help": "Resume, verify, and catalog every product selected by an immutable plan.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "argument",
+          "names": [
+            "plan"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Managed destination.",
+          "kind": "option",
+          "names": [
+            "--destination"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Container-visible ancestor used for zero-copy media paths.",
+          "kind": "option",
+          "names": [
+            "--media-root"
+          ],
+          "required": false,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "GeoNeMo server API origin override.",
+          "kind": "option",
+          "names": [
+            "--api"
+          ],
+          "required": false,
+          "type": "text"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Download and verify SAFE products without catalog publication.",
+          "kind": "option",
+          "names": [
+            "--download-only"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "sentinel sync"
+    },
+    {
+      "group": false,
+      "help": "Verify managed and adopted SAFE products without contacting CDSE.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Managed destination.",
+          "kind": "option",
+          "names": [
+            "--destination"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Rehash every object.",
+          "kind": "option",
+          "names": [
+            "--full"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "sentinel verify"
+    }
+  ],
+  "mcp": {
+    "resource_templates": {},
+    "resources": {},
+    "tools": {}
+  },
+  "owner": "sentinel",
+  "schema": "geonemo.docs-snapshot/v1",
+  "settings": [
+    {
+      "class": "SentinelL1bSettings",
+      "default": null,
+      "description": "Origin URL of the L1B ortho service. Unset, the l1b-ortho media routes answer 404.",
+      "env": [
+        "GEONEMO_L1B_ORTHO_ENDPOINT"
+      ],
+      "owner": "sentinel",
+      "required": false,
+      "type": "str | None",
+      "yaml": null
+    },
+    {
+      "class": "SentinelL1bSettings",
+      "default": 120.0,
+      "description": "Seconds to wait for the L1B ortho service to answer (up to 600).",
+      "env": [
+        "GEONEMO_L1B_ORTHO_TIMEOUT_SECONDS"
+      ],
+      "owner": "sentinel",
+      "required": false,
+      "type": "float",
+      "yaml": null
+    }
+  ]
+}

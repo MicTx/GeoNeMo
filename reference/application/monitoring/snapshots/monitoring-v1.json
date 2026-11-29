@@ -1,0 +1,535 @@
+{
+  "cli": [
+    {
+      "group": true,
+      "help": "",
+      "path": "agents"
+    },
+    {
+      "group": false,
+      "help": "Correlate private Platform/DCGM/Phoenix observations into bounded history.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Collect at most one resource cycle.",
+          "kind": "option",
+          "names": [
+            "--once",
+            "--no-once"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "agents monitor"
+    },
+    {
+      "group": true,
+      "help": null,
+      "path": "agents traces"
+    },
+    {
+      "group": false,
+      "help": "Apply an unchanged durable backfill manifest with a verified rollback journal.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--manifest"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--journal"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Confirm the GeoNeMo server writers are stopped.",
+          "kind": "option",
+          "names": [
+            "--writers-stopped",
+            "--no-writers-stopped"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "agents traces backfill-apply"
+    },
+    {
+      "group": false,
+      "help": "Review durable legacy identities and proven associations without mutation.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Verified historical environment identity.",
+          "kind": "option",
+          "names": [
+            "--environment"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Verified historical Phoenix project; never relocate traces.",
+          "kind": "option",
+          "names": [
+            "--phoenix-project"
+          ],
+          "required": true,
+          "type": "text"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--manifest"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--backup"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "agents traces backfill-dry-run"
+    },
+    {
+      "group": false,
+      "help": "Roll back durable backfill while preserving intervening records.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--journal"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Confirm the GeoNeMo server writers are stopped.",
+          "kind": "option",
+          "names": [
+            "--writers-stopped",
+            "--no-writers-stopped"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "agents traces backfill-rollback"
+    },
+    {
+      "group": false,
+      "help": "Export only durable, proven identities; report unmapped legacy runs.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--output"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "agents traces export-mappings"
+    },
+    {
+      "group": false,
+      "help": "Apply an unchanged dry-run manifest in one exclusive SQLite transaction.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--database"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--mappings"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--manifest"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--journal"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Confirm Phoenix writers are stopped.",
+          "kind": "option",
+          "names": [
+            "--writers-stopped",
+            "--no-writers-stopped"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "agents traces repair-apply"
+    },
+    {
+      "group": false,
+      "help": "Inspect a local Phoenix SQLite database and create a verified backup/manifest.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--database"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--mappings"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--manifest"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--backup"
+          ],
+          "required": true,
+          "type": "path"
+        }
+      ],
+      "path": "agents traces repair-dry-run"
+    },
+    {
+      "group": false,
+      "help": "Restore affected rows from a verified local rollback journal.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--database"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": null,
+          "kind": "option",
+          "names": [
+            "--journal"
+          ],
+          "required": true,
+          "type": "path"
+        },
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Confirm Phoenix writers are stopped.",
+          "kind": "option",
+          "names": [
+            "--writers-stopped",
+            "--no-writers-stopped"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "agents traces repair-rollback"
+    },
+    {
+      "group": true,
+      "help": "Maintain telemetry and status history.",
+      "path": "telemetry"
+    },
+    {
+      "group": false,
+      "help": "Apply configured telemetry and status retention once.",
+      "params": [],
+      "path": "telemetry prune"
+    },
+    {
+      "group": false,
+      "help": "Continuously enforce telemetry and status retention.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Prune once and exit.",
+          "kind": "option",
+          "names": [
+            "--once",
+            "--no-once"
+          ],
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": 0.0,
+          "envvar": null,
+          "flag": false,
+          "help": "Cycle interval; 0 uses the configured interval.",
+          "kind": "option",
+          "names": [
+            "--poll-seconds"
+          ],
+          "required": false,
+          "type": "float range"
+        }
+      ],
+      "path": "telemetry-retention"
+    }
+  ],
+  "mcp": {
+    "resource_templates": {},
+    "resources": {},
+    "tools": {}
+  },
+  "owner": "monitoring",
+  "schema": "geonemo.docs-snapshot/v1",
+  "settings": [
+    {
+      "class": "MonitoringSettings",
+      "default": "http://dcgm-exporter:9400",
+      "description": "URL of the DCGM exporter that GPU metrics are read from.",
+      "env": [
+        "GEONEMO_AGENT_DCGM_ENDPOINT"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": 7,
+      "description": "Days to keep agent monitoring samples (1-31).",
+      "env": [
+        "GEONEMO_AGENT_MONITORING_RETENTION_DAYS"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "int",
+      "yaml": null
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": 15.0,
+      "description": "Seconds between agent monitor sampling passes (5-60).",
+      "env": [
+        "GEONEMO_AGENT_MONITOR_INTERVAL_SECONDS"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "float",
+      "yaml": null
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": "/var/lib/geonemo/agent-monitor/workloads.json",
+      "description": "File the agent monitor writes the workload resource snapshot to.",
+      "env": [
+        "GEONEMO_AGENT_RESOURCE_SNAPSHOT_FILE"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": null,
+      "description": "Read-only service credential for the agent service's API when it runs in another process. Secret; unset, monitoring issues itself a short-lived one.",
+      "env": [
+        "GEONEMO_AGENT_SERVICE_READ_TOKEN"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": "geonemo-services",
+      "description": "Resource scope in NeMo Platform whose deployments the agent monitor reads.",
+      "env": [
+        "GEONEMO_NEMO_DEPLOYMENTS_RESOURCE_SCOPE"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": 10000,
+      "description": "Most error records kept before the oldest are deleted.",
+      "env": [
+        "GEONEMO_TELEMETRY_ERROR_MAX_RECORDS"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "int",
+      "yaml": "telemetry.error_max_records"
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": 30,
+      "description": "Days to keep error records.",
+      "env": [
+        "GEONEMO_TELEMETRY_ERROR_RETENTION_DAYS"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "int",
+      "yaml": "telemetry.error_retention_days"
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": 50000,
+      "description": "Most event records kept before the oldest are deleted.",
+      "env": [
+        "GEONEMO_TELEMETRY_EVENT_MAX_RECORDS"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "int",
+      "yaml": "telemetry.event_max_records"
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": 30,
+      "description": "Days to keep event records.",
+      "env": [
+        "GEONEMO_TELEMETRY_EVENT_RETENTION_DAYS"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "int",
+      "yaml": "telemetry.event_retention_days"
+    },
+    {
+      "class": "MonitoringSettings",
+      "default": 3600.0,
+      "description": "Seconds between telemetry retention passes (at least 60).",
+      "env": [
+        "GEONEMO_TELEMETRY_RETENTION_INTERVAL_SECONDS"
+      ],
+      "owner": "monitoring",
+      "required": false,
+      "type": "float",
+      "yaml": "telemetry.retention_interval_seconds"
+    }
+  ]
+}

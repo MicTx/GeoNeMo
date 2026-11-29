@@ -1,0 +1,3 @@
+# Mesa active-fire feed: thermal detections report heat observations
+
+The synthetic Mesa active-fire feed stores the acquisition time and reported thermal anomaly for each detection. Its operational summary counts active heat observations in a chosen time window and preserves the detector's uncertainty. The feed is useful for tracking detections while an event is active. It does not define the evidence or processing method required to assess vegetation burn change. A missing heat detection does not establish that the area never burned. This note is about active observations, not recovery or the ignition time inferred from a later image.

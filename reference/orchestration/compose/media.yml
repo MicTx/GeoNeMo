@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The agent controller reads the approved media source too. deploy/compose_files.py adds
+# this file after deploy/media.yml.
+services:
+  agent-controller:
+    volumes:
+      - ${GEONEMO_MEDIA_STORAGE_SOURCE:?set an approved absolute media source}:/storage:ro

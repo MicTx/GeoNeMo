@@ -1,0 +1,3 @@
+# Lagoon depth interpretation: stop when the bottom is not visible
+
+The fictional Lagoon exercise explores a shallow-water optical depth indicator. Its interpretation checklist requires visible-bottom evidence and a scene-specific validation set before reporting depth. Where turbidity or surface conditions hide the bottom, the depth result is withheld and the location is flagged outside the method's usable conditions. A strong sediment signal is not accepted as a direct depth measurement. This note establishes an applicability check for the depth workflow; it does not select a turbidity formula or claim performance in deep water.

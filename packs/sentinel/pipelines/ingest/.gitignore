@@ -1,0 +1,13 @@
+.venv/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+examples/*.SAFE/
+outputs/
+cuvs_store/
+lancedb/
+*.engine
+*.ckpt
+*.onnx
+*.onnx.data

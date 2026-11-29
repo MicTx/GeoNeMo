@@ -1,0 +1,3 @@
+# Prairie crop comparison: match crop stage before inferring change
+
+The fictional Prairie archive contains fields observed during planting, peak canopy and harvest. The change-review policy compares observations at the same crop-growth stage rather than matching calendar dates alone. A harvested field and a growing field are not accepted as evidence of land-cover conversion without an aligned seasonal reference. Reviewers document the crop-stage match and any residual ambiguity. This workflow assesses persistent field change; the separate thermal stress note concerns a short-term irrigation response, not conversion of the field.

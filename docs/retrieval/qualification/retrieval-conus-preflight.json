@@ -1,0 +1,40 @@
+{
+  "manifest_sha256": "a485454a932e50b12489531fdc98f891793dbb1cbfb724ccf679a1cd526c498c",
+  "declared_rows": 52403033,
+  "declared_fragments": 282341,
+  "contract": {
+    "chip_size": 128,
+    "encoder_impl": "pytorch",
+    "model_file": "v1.5/clay-v1.5.ckpt",
+    "model_repo": "made-with-clay/Clay",
+    "precision": "fp16-patch32",
+    "preprocessing": "clay-v1.5-cog-dn-native-grid-bilinear-v1",
+    "sensor": "sentinel-2-l2a",
+    "vector_dim": 1024,
+    "vector_normalization": "l2",
+    "version": 1
+  },
+  "sample_checks": [
+    {
+      "manifest_ordinal": 0,
+      "rows": 91,
+      "fragment_sha256": "ec3cbf2f7d7bf28e47e7aa660c3f077c99db18257793b35fffb57593985b66d3",
+      "max_norm_error": 9.451582405617387e-08
+    },
+    {
+      "manifest_ordinal": 141170,
+      "rows": 247,
+      "fragment_sha256": "279fae1e6228a9eeb5844dc0a8a33a29786e0d1cd2f2e4d20f3eb21007ccc4cf",
+      "max_norm_error": 1.0478196865726375e-07
+    },
+    {
+      "manifest_ordinal": 282340,
+      "rows": 39,
+      "fragment_sha256": "bad3967584b0d84511c9f886c8c2e719e46db40155e6c75d1941aa2e34c6ad9d",
+      "max_norm_error": 9.681016144291732e-08
+    }
+  ],
+  "checkpoint_sha256_verified": false,
+  "persistent_import_run": false,
+  "qualification": "read-only-format-preflight"
+}

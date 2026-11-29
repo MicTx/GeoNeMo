@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The development stack's toolkit settings. Each optional part's development settings are
+# in its <part>/compose/development/compose.yml, which deploy/compose_files.py adds after
+# this file when the part is present.
+services:
+  services-api:
+    extends: {file: development/templates.yml, service: api}
+    volumes:
+      - media_data:/storage:ro
+
+  seed:
+    image: ${GEONEMO_SERVICES_IMAGE:-geonemo-services:local}
+    profiles: ["seed"]
+    restart: "no"
+    # The disposable fixture writer initializes an otherwise root-owned named
+    # media volume. Long-running API and worker processes remain non-root.
+    user: "0:0"
+    command: ["python", "/app/scripts/seed-development.py"]
+    environment:
+      GEONEMO_SEED_API_URL: http://services-api:8000
+      GEONEMO_OTLP_ENDPOINT: http://phoenix:4317
+      GEONEMO_SEED_MEDIA_ROOT: /storage
+    volumes:
+      - media_data:/storage
+    depends_on:
+      services-api:
+        condition: service_healthy
+    networks:
+      - backend

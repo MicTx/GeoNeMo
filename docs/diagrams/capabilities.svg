@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1328" width="960" height="1328" role="img" aria-labelledby="title desc">
+<title id="title">GeoNeMo Toolkit capabilities</title>
+<desc id="desc">Toolkit capabilities with their REST route groups, MCP tools and skills.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4d4d4d"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4d4d4d"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#004831"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#952fc6"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="1327" rx="8" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#1a1a1a" font-weight="700">Toolkit capabilities</text>
+<text x="16.0" y="57.0" font-size="13" fill="#666666" xml:space="preserve">What a toolkit-only deployment offers any harness or application: route groups, MCP tools and skills, grouped as knowledge, tools, skills and</text>
+<text x="16.0" y="75.2" font-size="13" fill="#666666" xml:space="preserve">core.</text>
+<rect x="16.0" y="90.4" width="928.0" height="568.5" rx="10" fill="#f1f8e4" stroke="#76b900" stroke-width="2"/>
+<text x="30.0" y="110.4" font-size="12" fill="#004831" font-weight="700" letter-spacing="0.6">1  GEOSPATIAL KNOWLEDGE</text>
+<g transform="translate(28.0,124.4)">
+<rect x="0" y="0" width="447.0" height="192.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Catalog + spatial search</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Collections and records. Search by place, time and attributes.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/catalog</tspan></text>
+<text x="12.0" y="88.0" font-size="10.5" fill="#666666" font-weight="700">MCP</text>
+<text x="66.0" y="88.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">catalog_get_record, catalog_list_collections,</tspan></text>
+<text x="66.0" y="104.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">catalog_scan, catalog_search</tspan></text>
+<text x="12.0" y="124.0" font-size="10.5" fill="#666666" font-weight="700">Skills</text>
+<text x="66.0" y="124.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">imagery-discovery</tspan></text>
+<text x="12.0" y="144.5" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="146.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">sensor packs add product manifests</text>
+</g>
+<g transform="translate(485.0,124.4)">
+<rect x="0" y="0" width="447.0" height="192.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Collection layers + ontology</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Typed layers over collections, snapshots, derived outputs and the</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">ontology.</text>
+<text x="12.0" y="85.0" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="85.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/ontology, /v1/layer-*, /v1/</tspan></text>
+<text x="66.0" y="101.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">collection-descriptors, /v1/derived-outputs</tspan></text>
+<text x="12.0" y="121.0" font-size="10.5" fill="#666666" font-weight="700">MCP</text>
+<text x="66.0" y="121.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">collection_layer_read, collection_layers_list,</tspan></text>
+<text x="66.0" y="137.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">ontology_get, ontology_search</tspan></text>
+<text x="12.0" y="157.0" font-size="10.5" fill="#666666" font-weight="700">Skills</text>
+<text x="66.0" y="157.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">imagery-discovery, gkb-research</tspan></text>
+<text x="12.0" y="177.5" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="179.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">operators compose layer adapters</text>
+</g>
+<g transform="translate(28.0,326.4)">
+<rect x="0" y="0" width="447.0" height="161.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Media + georeferencing</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Inspect, preview, download and georeference media and product</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">assets.</text>
+<text x="12.0" y="85.0" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="85.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/media</tspan></text>
+<text x="12.0" y="105.5" font-size="10.5" fill="#666666" font-weight="700">Skills</text>
+<text x="66.0" y="106.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">change-analysis</tspan></text>
+<text x="12.0" y="126.0" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="127.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">sensor packs add georeferencing and display recipes</text>
+</g>
+<g transform="translate(485.0,326.4)">
+<rect x="0" y="0" width="447.0" height="161.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Knowledge base (GKB)</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Validated reports with evidence and lineage, from canonical</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Markdown.</text>
+<text x="12.0" y="85.0" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="85.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/gkb</tspan></text>
+<text x="12.0" y="105.5" font-size="10.5" fill="#666666" font-weight="700">MCP</text>
+<text x="66.0" y="106.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">gkb_get_artifact, gkb_publish</tspan></text>
+<text x="12.0" y="126.0" font-size="10.5" fill="#666666" font-weight="700">Skills</text>
+<text x="66.0" y="126.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">gkb-publish, gkb-research, report-generation</tspan></text>
+<text x="12.0" y="146.5" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="148.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">packs add extension schemas and renderers</text>
+</g>
+<g transform="translate(28.0,497.4)">
+<rect x="0" y="0" width="447.0" height="143.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Shared retrieval</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Corpora, embedding jobs and search by text, image or vector.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/retrieval</tspan></text>
+<text x="12.0" y="88.0" font-size="10.5" fill="#666666" font-weight="700">MCP</text>
+<text x="66.0" y="88.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">retrieval_*</tspan></text>
+<text x="12.0" y="108.5" font-size="10.5" fill="#666666" font-weight="700">Skills</text>
+<text x="66.0" y="109.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">gkb-research, imagery-discovery</tspan></text>
+<text x="12.0" y="129.0" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="130.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">packs add sources, models and input types</text>
+</g>
+<g transform="translate(485.0,497.4)">
+<rect x="0" y="0" width="447.0" height="143.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Embeddings (model hosting)</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Embedding setups and defaults over any hosted or remote</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">encoder.</text>
+<text x="12.0" y="85.0" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="85.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/embedding-*</tspan></text>
+<text x="12.0" y="105.5" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="107.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">model packs add adapters</text>
+</g>
+<rect x="16.0" y="670.9" width="928.0" height="154.5" rx="10" fill="#f1f8e4" stroke="#76b900" stroke-width="2"/>
+<text x="30.0" y="690.9" font-size="12" fill="#004831" font-weight="700" letter-spacing="0.6">2  GEOSPATIAL TOOLS</text>
+<g transform="translate(28.0,704.9)">
+<rect x="0" y="0" width="904.0" height="102.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Async tool runs + GPU hosting</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Durable GPU jobs, GPU time sharing, and status and control per GPU.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/status/gpus</tspan></text>
+<text x="12.0" y="88.0" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="89.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">tool families add their routes and tools</text>
+</g>
+<rect x="16.0" y="837.4" width="928.0" height="154.5" rx="10" fill="#f1f8e4" stroke="#76b900" stroke-width="2"/>
+<text x="30.0" y="857.4" font-size="12" fill="#004831" font-weight="700" letter-spacing="0.6">3  GEOSPATIAL SKILLS</text>
+<g transform="translate(28.0,871.4)">
+<rect x="0" y="0" width="904.0" height="102.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Skills catalog</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Procedures that teach any harness to work with geospatial data and the APIs.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Skills</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">imagery-discovery, change-analysis, gkb-research, gkb-publish, report-generation, api-credentials, mcp-credentials</tspan></text>
+<text x="12.0" y="88.0" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="89.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">packs add their own skills</text>
+</g>
+<rect x="16.0" y="1003.9" width="928.0" height="305.0" rx="10" fill="#f1f8e4" stroke="#76b900" stroke-width="2"/>
+<text x="30.0" y="1023.9" font-size="12" fill="#004831" font-weight="700" letter-spacing="0.6">CORE</text>
+<g transform="translate(28.0,1037.9)">
+<rect x="0" y="0" width="447.0" height="140.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">MCP tool server</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Every toolkit capability as scoped MCP tools, over HTTP and</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">stdio.</text>
+<text x="12.0" y="85.0" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="85.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/console/mcp</tspan></text>
+</g>
+<g transform="translate(485.0,1037.9)">
+<rect x="0" y="0" width="447.0" height="140.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Access + identity</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Sign-in, API tokens, consent and discovery of what a caller may</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">do.</text>
+<text x="12.0" y="85.0" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="85.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/auth, /v1/discovery, /v1/console/discovery</tspan></text>
+<text x="12.0" y="105.5" font-size="10.5" fill="#666666" font-weight="700">Skills</text>
+<text x="66.0" y="106.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">api-credentials, mcp-credentials</tspan></text>
+<text x="12.0" y="126.0" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="127.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">packs add tool scopes</text>
+</g>
+<g transform="translate(28.0,1188.4)">
+<rect x="0" y="0" width="447.0" height="102.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Health + service status</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Liveness, readiness, per-service status, incidents and history.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/health, /v1/status</tspan></text>
+<text x="12.0" y="88.0" font-size="10.5" fill="#666666" font-weight="700">Packs</text>
+<text x="66.0" y="89.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">packs add health checks</text>
+</g>
+<g transform="translate(485.0,1188.4)">
+<rect x="0" y="0" width="447.0" height="102.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Event feeds</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Replayable feeds of catalog and GKB changes.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">REST</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">/v1/events</tspan></text>
+</g>
+</svg>

@@ -1,0 +1,36 @@
+{
+  "cli": [],
+  "mcp": {
+    "resource_templates": {},
+    "resources": {},
+    "tools": {}
+  },
+  "owner": "clay",
+  "schema": "geonemo.docs-snapshot/v1",
+  "settings": [
+    {
+      "class": "ClaySettings",
+      "default": false,
+      "description": "Whether the locally hosted Clay embedding model is enabled.",
+      "env": [
+        "GEONEMO_CLAY_ENABLED"
+      ],
+      "owner": "clay",
+      "required": false,
+      "type": "bool",
+      "yaml": null
+    },
+    {
+      "class": "ClaySettings",
+      "default": "",
+      "description": "UUID of the physical GPU (GPU-...) that serves Clay.",
+      "env": [
+        "GEONEMO_CLAY_GPU_UUID"
+      ],
+      "owner": "clay",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    }
+  ]
+}

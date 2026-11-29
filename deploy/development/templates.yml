@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Settings the development overlays share across files, for
+# `extends: {file: development/templates.yml, service: ...}`. Like deploy/templates.yml,
+# this is not a stack file and is never passed with -f; the path starts at deploy/.
+#
+# api: the development stack's settings for the toolkit API and the agent service's and
+# monitoring's API processes, which mirror it (decision P87).
+# lifecycle: the lifecycle project's settings for its server processes.
+#
+# api sets no pack's feature flags: the development stack starts no pack's own services,
+# so a feature that needs one stays off unless the environment turns it on
+# (deploy/templates.yml reads the flags, default 0). The lifecycle project starts the
+# Maritime pack's vessel controller, so its block turns vessel detection on.
+
+services:
+  api:
+    environment:
+      GEONEMO_ENVIRONMENT_IDENTITY: isolated-development
+      GEONEMO_SERVER_IDENTITY: geonemo-services-isolated
+      GEONEMO_MEDIA_GATEWAY_ENABLED: "1"
+      GEONEMO_MEDIA_ROOTS: '["/storage"]'
+
+  lifecycle:
+    environment:
+      GEONEMO_ENVIRONMENT_IDENTITY: isolated-development
+      GEONEMO_SERVER_IDENTITY: geonemo-137-development
+      GEONEMO_GKB_WRITER_SET_ID: geonemo-137-development
+      GEONEMO_COLLECTION_WORKFLOWS_ENABLED: "0"
+      GEONEMO_AGENT_EVENT_WAKES_ENABLED: "1"
+      GEONEMO_COLLECTION_WORKFLOW_MAX_ACTIVE: "1"
+      GEONEMO_COLLECTION_WORKFLOW_SCAN_SECONDS: "300"
+      GEONEMO_VESSEL_DETECTION_ENABLED: "1"
+      GEONEMO_VESSEL_DETECTION_S1_ENABLED: "1"
+      GEONEMO_VESSEL_DETECTION_S2_ENABLED: "1"
+      GEONEMO_VESSEL_DETECTION_DEVELOPMENT_MODE: "1"
+      GEONEMO_MEDIA_GATEWAY_ENABLED: "1"
+      GEONEMO_MEDIA_ROOTS: '["/storage"]'

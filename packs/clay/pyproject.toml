@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[project]
+name = "geonemo-pack-clay"
+version = "0.2.0"
+description = "The GeoNeMo Toolkit's Clay model pack: the Clay encoder, its embedding adapter and retrieval model."
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "GeoNeMo" }]
+dependencies = [
+    "geonemo-server>=0.2.0,<0.3",
+    # The part's own third-party imports (P62), beside the toolkit that geonemo-server brings.
+    "affine>=3.0",
+    "fastapi>=0.111",
+    "httpx>=0.27",
+    "numpy>=1.26",
+    "pydantic>=2.7",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+# Each folder is its import package; ci/server_packages.py derives this list.
+package-dir = { "geonemo.packs.clay" = "." }
+packages = [
+    "geonemo.packs.clay",
+]
+
+[tool.uv.sources]
+geonemo-server = { workspace = true }

@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Gateway/model aliases may change; revisions describe the actual embedding contract.
+# Remote models require owned connections; hosted keys are explicit per profile.
+profiles:
+  - id: clay-s2
+    name: Clay v1.5 Sentinel-2 L2A tensors
+    model_id: clay_s2
+    model_identity: clay-v1.5
+    model_revision: 21432069250b9b3f9a65ffd0071c5ad56b793247285ab0604edf7f531d4798d0
+    preprocessing_revision: clay:aa43b2af48fdc80adb7260afc96be94548b467a12fc71754b4e00d87f1ea6365
+    dimension: 1024
+    input_types: [sentinel2]
+    adapter: clay-triton
+    gateway_id: local-clay
+    service_credential_env: GEONEMO_CLAY_GATEWAY_API_KEY
+    max_batch_size: 4
+  - id: nemotron-vl
+    name: NVIDIA Nemotron VL embedding v2
+    model_id: nvidia/llama-nemotron-embed-vl-1b-v2
+    model_identity: nvidia/llama-nemotron-embed-vl-1b-v2
+    model_revision: v2
+    preprocessing_revision: nemotron-vl-query-passage-end-v1
+    dimension: 2048
+    input_types: [text, image]
+    adapter: nemotron-vl
+    gateway_id: nvidia-build
+  - id: local-fixture
+    name: Synthetic local embedding fixture (demo only)
+    model_id: geonemo/synthetic-embedding-fixture
+    model_identity: geonemo/synthetic-embedding-fixture
+    model_revision: synthetic-v1
+    preprocessing_revision: fixture-text-image-v1
+    dimension: 8
+    input_types: [text, image]
+    adapter: nemotron-vl
+    gateway_id: local-embeddings

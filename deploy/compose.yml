@@ -1,0 +1,360 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: geonemo-services
+
+# The toolkit stack (design section 2.8): the server, the MCP server, PostgreSQL, the
+# GKB and retrieval workers, the health monitor and database administration, with the
+# shared NeMo Platform (decision 8). Each optional part's services are in its own overlay,
+# <part>/compose/compose.yml. deploy/compose_files.py adds those overlays from an
+# environment's parts.yaml, after this file and before the environment's overlays.
+# Server processes extend the templates in templates.yml.
+
+# Where the toolkit API forwards the agent service's and monitoring's paths, and where the
+# health monitor probes those processes (phase 7, #94).
+x-api-service-endpoints: &api-service-endpoints >-
+  {"agent-service": "http://agent-service-api:8000",
+  "monitoring": "http://monitoring-api:8000"}
+
+x-service-volumes: &service-volumes
+  - ${GEONEMO_GKB_STORAGE_SOURCE:-gkb_data}:/var/lib/geonemo/gkb
+  - services_state:/var/lib/geonemo/state
+
+services:
+  services-api:
+    extends: {file: templates.yml, service: toolkit-server}
+    # The toolkit's API (phase 7, #94). It forwards the agent service's and monitoring's
+    # paths to their own processes, so clients keep this one address. It does not load the
+    # agent service part, so it gets no agents database login (decisions P210, P217).
+    command: ["geonemo-services", "api", "--role", "toolkit", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      GEONEMO_RETRIEVAL_CONFIG_FILE: ${GEONEMO_RETRIEVAL_CONFIG_FILE:-}
+      GEONEMO_API_SERVICE_ENDPOINTS: *api-service-endpoints
+    volumes:
+      - ${GEONEMO_GKB_STORAGE_SOURCE:-gkb_data}:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+      - collection_assets:/var/lib/geonemo/collection-assets
+    networks:
+      - backend
+      - agent_runtime
+    ports:
+      - "${GEONEMO_SERVICES_BIND_ADDRESS:-127.0.0.1}:${GEONEMO_SERVICES_PORT:-8100}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:8000/v1/health/live', timeout=3)
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  services-mcp:
+    extends: {file: templates.yml, service: server-image}
+    command: ["geonemo-services-mcp", "--host", "0.0.0.0", "--port", "8200", "--path", "/mcp"]
+    environment:
+      GEONEMO_SERVICES_API_ENDPOINT: ${GEONEMO_SERVICES_API_ENDPOINT:-http://services-api:8000}
+      GEONEMO_MCP_DELEGATION_KEY: ${GEONEMO_MCP_DELEGATION_KEY:?set GEONEMO_MCP_DELEGATION_KEY}
+      GEONEMO_PUBLIC_SERVICES_ENDPOINT: ${GEONEMO_PUBLIC_SERVICES_ENDPOINT:-http://localhost:8000}
+      GEONEMO_PUBLIC_MCP_ENDPOINT: ${GEONEMO_PUBLIC_MCP_ENDPOINT:-http://localhost:8200/mcp}
+      GEONEMO_MCP_PROJECT_ID: ${GEONEMO_MCP_PROJECT_ID:-default}
+      GEONEMO_MCP_TOOL_TIMEOUT_SECONDS: ${GEONEMO_MCP_TOOL_TIMEOUT_SECONDS:-15}
+      GEONEMO_MCP_RENDER_TIMEOUT_SECONDS: ${GEONEMO_MCP_RENDER_TIMEOUT_SECONDS:-600}
+      GEONEMO_MCP_SKILLS_ROOT: /app/skills
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "${GEONEMO_MCP_BIND_ADDRESS:-127.0.0.1}:${GEONEMO_MCP_PORT:-8200}:8200"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:8200/readyz', timeout=3)
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - backend
+
+  postgres:
+    build:
+      context: ./images/postgres
+    image: ${GEONEMO_POSTGRES_IMAGE:-geonemo-services/postgres:16-postgis-3.4}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${GEONEMO_POSTGRES_ADMIN_USER:-geonemo_admin}
+      POSTGRES_PASSWORD: ${GEONEMO_POSTGRES_ADMIN_PASSWORD:?set GEONEMO_POSTGRES_ADMIN_PASSWORD}
+      POSTGRES_DB: postgres
+      GEONEMO_GKB_POSTGRES_OWNER: ${GEONEMO_GKB_POSTGRES_OWNER:-geonemo_gkb_owner}
+      GEONEMO_GKB_POSTGRES_MIGRATOR_USER: ${GEONEMO_GKB_POSTGRES_MIGRATOR_USER:-geonemo_gkb_migrator}
+      GEONEMO_GKB_POSTGRES_MIGRATOR_PASSWORD: ${GEONEMO_GKB_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_GKB_POSTGRES_MIGRATOR_PASSWORD}
+      GEONEMO_GKB_POSTGRES_RUNTIME_USER: ${GEONEMO_GKB_POSTGRES_RUNTIME_USER:-geonemo_gkb_runtime}
+      GEONEMO_GKB_POSTGRES_RUNTIME_PASSWORD: ${GEONEMO_GKB_POSTGRES_RUNTIME_PASSWORD:?set GEONEMO_GKB_POSTGRES_RUNTIME_PASSWORD}
+      GEONEMO_GKB_POSTGRES_DB: ${GEONEMO_GKB_POSTGRES_DB:-geonemo_gkb}
+      GEONEMO_CATALOG_POSTGRES_OWNER: ${GEONEMO_CATALOG_POSTGRES_OWNER:-geonemo_catalog_owner}
+      GEONEMO_CATALOG_POSTGRES_MIGRATOR_USER: ${GEONEMO_CATALOG_POSTGRES_MIGRATOR_USER:-geonemo_catalog_migrator}
+      GEONEMO_CATALOG_POSTGRES_MIGRATOR_PASSWORD: ${GEONEMO_CATALOG_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_CATALOG_POSTGRES_MIGRATOR_PASSWORD}
+      GEONEMO_CATALOG_POSTGRES_RUNTIME_USER: ${GEONEMO_CATALOG_POSTGRES_RUNTIME_USER:-geonemo_catalog_runtime}
+      GEONEMO_CATALOG_POSTGRES_RUNTIME_PASSWORD: ${GEONEMO_CATALOG_POSTGRES_RUNTIME_PASSWORD:?set GEONEMO_CATALOG_POSTGRES_RUNTIME_PASSWORD}
+      GEONEMO_CATALOG_POSTGRES_DB: ${GEONEMO_CATALOG_POSTGRES_DB:-geonemo_catalog}
+      GEONEMO_TELEMETRY_POSTGRES_OWNER: ${GEONEMO_TELEMETRY_POSTGRES_OWNER:-geonemo_telemetry_owner}
+      GEONEMO_TELEMETRY_POSTGRES_MIGRATOR_USER: ${GEONEMO_TELEMETRY_POSTGRES_MIGRATOR_USER:-geonemo_telemetry_migrator}
+      GEONEMO_TELEMETRY_POSTGRES_MIGRATOR_PASSWORD: ${GEONEMO_TELEMETRY_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_TELEMETRY_POSTGRES_MIGRATOR_PASSWORD}
+      GEONEMO_TELEMETRY_POSTGRES_RUNTIME_USER: ${GEONEMO_TELEMETRY_POSTGRES_RUNTIME_USER:-geonemo_telemetry_runtime}
+      GEONEMO_TELEMETRY_POSTGRES_RUNTIME_PASSWORD: ${GEONEMO_TELEMETRY_POSTGRES_RUNTIME_PASSWORD:?set GEONEMO_TELEMETRY_POSTGRES_RUNTIME_PASSWORD}
+      GEONEMO_TELEMETRY_POSTGRES_DB: ${GEONEMO_TELEMETRY_POSTGRES_DB:-geonemo_telemetry}
+      GEONEMO_AGENTS_POSTGRES_OWNER: ${GEONEMO_AGENTS_POSTGRES_OWNER:-geonemo_agents_owner}
+      GEONEMO_AGENTS_POSTGRES_MIGRATOR_USER: ${GEONEMO_AGENTS_POSTGRES_MIGRATOR_USER:-geonemo_agents_migrator}
+      GEONEMO_AGENTS_POSTGRES_MIGRATOR_PASSWORD: ${GEONEMO_AGENTS_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_AGENTS_POSTGRES_MIGRATOR_PASSWORD}
+      GEONEMO_AGENTS_POSTGRES_RUNTIME_USER: ${GEONEMO_AGENTS_POSTGRES_RUNTIME_USER:-geonemo_agents_runtime}
+      GEONEMO_AGENTS_POSTGRES_RUNTIME_PASSWORD: ${GEONEMO_AGENTS_POSTGRES_RUNTIME_PASSWORD:?set GEONEMO_AGENTS_POSTGRES_RUNTIME_PASSWORD}
+      GEONEMO_AGENTS_POSTGRES_DB: ${GEONEMO_AGENTS_POSTGRES_DB:-geonemo_agents}
+      # The access records' own login in the agents database (decision P217).
+      GEONEMO_ACCESS_POSTGRES_RUNTIME_USER: ${GEONEMO_ACCESS_POSTGRES_RUNTIME_USER:-geonemo_access_runtime}
+      GEONEMO_ACCESS_POSTGRES_RUNTIME_PASSWORD: ${GEONEMO_ACCESS_POSTGRES_RUNTIME_PASSWORD:?set GEONEMO_ACCESS_POSTGRES_RUNTIME_PASSWORD}
+      GEONEMO_TOOLS_POSTGRES_OWNER: ${GEONEMO_TOOLS_POSTGRES_OWNER:-geonemo_tools_owner}
+      GEONEMO_TOOLS_POSTGRES_MIGRATOR_USER: ${GEONEMO_TOOLS_POSTGRES_MIGRATOR_USER:-geonemo_tools_migrator}
+      GEONEMO_TOOLS_POSTGRES_MIGRATOR_PASSWORD: ${GEONEMO_TOOLS_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_TOOLS_POSTGRES_MIGRATOR_PASSWORD}
+      GEONEMO_TOOLS_POSTGRES_RUNTIME_USER: ${GEONEMO_TOOLS_POSTGRES_RUNTIME_USER:-geonemo_tools_runtime}
+      GEONEMO_TOOLS_POSTGRES_RUNTIME_PASSWORD: ${GEONEMO_TOOLS_POSTGRES_RUNTIME_PASSWORD:?set GEONEMO_TOOLS_POSTGRES_RUNTIME_PASSWORD}
+      GEONEMO_TOOLS_POSTGRES_DB: ${GEONEMO_TOOLS_POSTGRES_DB:-geonemo_tools}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${GEONEMO_POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${GEONEMO_POSTGRES_ADMIN_USER:-geonemo_admin} -d postgres
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+
+  gkb-worker:
+    extends: {file: templates.yml, service: server}
+    command: ["geonemo-services", "gkb", "worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes: *service-volumes
+
+  retrieval-worker:
+    extends: {file: templates.yml, service: server}
+    profiles: [retrieval]
+    command: ["geonemo-services", "retrieval", "worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GEONEMO_RETRIEVAL_CONFIG_FILE: ${GEONEMO_RETRIEVAL_CONFIG_FILE:-}
+    volumes:
+      - ${GEONEMO_GKB_STORAGE_SOURCE:-gkb_data}:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+      - collection_assets:/var/lib/geonemo/collection-assets:ro
+
+  gkb-maintenance:
+    extends: {file: templates.yml, service: server}
+    command: ["geonemo-services", "gkb", "maintenance"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes: *service-volumes
+
+  health-monitor:
+    extends: {file: templates.yml, service: server}
+    command:
+      - geonemo-services
+      - health-monitor
+      - --poll-seconds
+      - ${GEONEMO_STATUS_POLL_INTERVAL_SECONDS:-60}
+    environment:
+      GEONEMO_GKB_ENABLED: "0"
+      GEONEMO_API_SERVICE_ENDPOINTS: *api-service-endpoints
+      GEONEMO_STATUS_OBSERVATION_RETENTION_DAYS: ${GEONEMO_STATUS_OBSERVATION_RETENTION_DAYS:-30}
+      GEONEMO_STATUS_INCIDENT_RETENTION_DAYS: ${GEONEMO_STATUS_INCIDENT_RETENTION_DAYS:-365}
+    depends_on:
+      services-api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ${GEONEMO_GKB_STORAGE_SOURCE:-gkb_data}:/var/lib/geonemo/gkb:ro
+      - health_data:/var/lib/geonemo/state
+
+  # Shared infrastructure (decision 8): the GPU job backend's Platform Jobs adapter and the
+  # reference orchestration's agent hosting. The maritime pack's overlay adds its job
+  # staging initialization to depends_on.
+  nemo-platform:
+    image: ${GEONEMO_NEMO_PLATFORM_IMAGE:-geonemo-services/nemo-platform:0.5.0}
+    build:
+      context: ..
+      dockerfile: deploy/images/nemo-platform/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    command:
+      - --services
+      - entities,auth,secrets,files,jobs,models,inference-gateway,deployments,agents
+      - --controllers
+      - agents-deployment,deployments,jobs,models
+      - --config
+      - /etc/geonemo/nemo-platform.yaml
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+    environment:
+      NMP_DATA_DIR: /var/lib/nemo
+      HOME: /var/lib/nemo/home
+      XDG_STATE_HOME: /tmp/nmp-state
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /opt/geonemo-platform-patches
+      DOCKER_CONFIG: /run/geonemo-registry
+      NMP_BASE_URL: http://nemo-platform-management:8080
+      NMP_AGENTS_DEPLOYMENTS_GATEWAY_URL_OVERRIDE: http://nemo-platform-management:8080
+      NEMO_DEPLOYMENTS_DOCKER_NETWORK: >-
+        ${GEONEMO_AGENT_RUNTIME_NETWORK:?set GEONEMO_AGENT_RUNTIME_NETWORK}
+      NEMO_DEPLOYMENTS_DOCKER_ENDPOINT_MODE: network
+      # Controllers sharing one Docker daemon must never see another stack's
+      # agent containers as orphaned resources.
+      GEONEMO_NEMO_DEPLOYMENTS_RESOURCE_SCOPE: >-
+        ${GEONEMO_NEMO_DEPLOYMENTS_RESOURCE_SCOPE:?set GEONEMO_NEMO_DEPLOYMENTS_RESOURCE_SCOPE}
+      GEONEMO_NEMO_MANAGEMENT_NETWORK: ${GEONEMO_BACKEND_NETWORK:-geonemo-services-backend}
+      GEONEMO_NEMO_TASK_DATA_ENDPOINT: http://nemo-platform:8080
+      NEMO_JOBS_DEFAULT_DOCKER_NETWORK: >-
+        ${GEONEMO_AGENT_RUNTIME_NETWORK:?set GEONEMO_AGENT_RUNTIME_NETWORK}
+      NMP_JOBS_ENABLE_SUBPROCESS_EXECUTOR: "false"
+      # CI supplies a per-stack value so concurrent controllers sharing one
+      # Docker daemon cannot reconcile or clean up each other's job containers.
+      # An empty production value preserves Platform's stable data-dir-derived
+      # owner identity for the single production stack.
+      NMP_JOBS_DOCKER_OWNER_ID: ${GEONEMO_NEMO_JOBS_OWNER_ID:-}
+      GEONEMO_NEMO_JOBS_VOLUME: >-
+        ${GEONEMO_NEMO_JOBS_VOLUME:?set GEONEMO_NEMO_JOBS_VOLUME}
+      GEONEMO_NEMO_JOBS_TASK_IMAGE: >-
+        nvcr.io/nvidia/nemo-platform/nmp-api:0.5.0@sha256:691d1b27eb5d31284c38c7bc9b736dd92cceb38ec53287265fefa98f7ea88864
+      GEONEMO_NEMO_JOBS_HELPER_IMAGE: >-
+        docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+      GEONEMO_VESSEL_S1_WORKER_IMAGE: ${GEONEMO_VESSEL_S1_WORKER_IMAGE:-}
+      GEONEMO_VESSEL_S2_WORKER_IMAGE: ${GEONEMO_VESSEL_S2_WORKER_IMAGE:-}
+      GEONEMO_AGENT_RESOURCE_SNAPSHOT: /var/lib/geonemo/agent-monitor/workloads.json
+      GEONEMO_AGENT_RESOURCE_INTERVAL_SECONDS: ${GEONEMO_AGENT_RESOURCE_INTERVAL_SECONDS:-1}
+      GEONEMO_GPU_POOL_UUIDS: ${GEONEMO_GPU_POOL_UUIDS:-}
+    group_add:
+      - ${GEONEMO_DOCKER_GID:?set GEONEMO_DOCKER_GID}
+    volumes:
+      - nemo_platform_data:/var/lib/nemo
+      # Mounting the executor-owned named volume makes Compose create and label
+      # it before the controller asks the host Docker daemon for the same name.
+      - nemo_jobs_data:/var/lib/nemo-jobs
+      - agent_monitor_exchange:/var/lib/geonemo/agent-monitor
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${GEONEMO_AGENT_REGISTRY_AUTH_FILE:?set GEONEMO_AGENT_REGISTRY_AUTH_FILE}:/run/geonemo-registry/config.json:ro
+    tmpfs:
+      - /tmp:rw,nosuid,size=1g
+    expose:
+      - "8080"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request as u;
+          u.urlopen('http://127.0.0.1:8080/health/ready', timeout=3).read()
+      interval: 10s
+      timeout: 8s
+      retries: 30
+      start_period: 30s
+    networks:
+      backend:
+        aliases: [nemo-platform-management]
+      agent_runtime: {}
+
+  database-admin:
+    extends: {file: templates.yml, service: server}
+    profiles: ["administration"]
+    restart: "no"
+    command: ["geonemo-services", "database", "--help"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GEONEMO_GKB_MIGRATION_DATABASE_URL: >-
+        postgresql://${GEONEMO_GKB_POSTGRES_MIGRATOR_USER:-geonemo_gkb_migrator}:${GEONEMO_GKB_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_GKB_POSTGRES_MIGRATOR_PASSWORD}@postgres:5432/${GEONEMO_GKB_POSTGRES_DB:-geonemo_gkb}
+      GEONEMO_CATALOG_MIGRATION_DATABASE_URL: >-
+        postgresql://${GEONEMO_CATALOG_POSTGRES_MIGRATOR_USER:-geonemo_catalog_migrator}:${GEONEMO_CATALOG_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_CATALOG_POSTGRES_MIGRATOR_PASSWORD}@postgres:5432/${GEONEMO_CATALOG_POSTGRES_DB:-geonemo_catalog}
+      GEONEMO_TELEMETRY_MIGRATION_DATABASE_URL: >-
+        postgresql://${GEONEMO_TELEMETRY_POSTGRES_MIGRATOR_USER:-geonemo_telemetry_migrator}:${GEONEMO_TELEMETRY_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_TELEMETRY_POSTGRES_MIGRATOR_PASSWORD}@postgres:5432/${GEONEMO_TELEMETRY_POSTGRES_DB:-geonemo_telemetry}
+      GEONEMO_AGENTS_MIGRATION_DATABASE_URL: >-
+        postgresql://${GEONEMO_AGENTS_POSTGRES_MIGRATOR_USER:-geonemo_agents_migrator}:${GEONEMO_AGENTS_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_AGENTS_POSTGRES_MIGRATOR_PASSWORD}@postgres:5432/${GEONEMO_AGENTS_POSTGRES_DB:-geonemo_agents}
+      GEONEMO_TOOLS_MIGRATION_DATABASE_URL: >-
+        postgresql://${GEONEMO_TOOLS_POSTGRES_MIGRATOR_USER:-geonemo_tools_migrator}:${GEONEMO_TOOLS_POSTGRES_MIGRATOR_PASSWORD:?set GEONEMO_TOOLS_POSTGRES_MIGRATOR_PASSWORD}@postgres:5432/${GEONEMO_TOOLS_POSTGRES_DB:-geonemo_tools}
+
+  gkb-backup:
+    extends: {file: templates.yml, service: server}
+    profiles: ["gkb-backup"]
+    restart: "no"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        test -n "$$GEONEMO_GKB_S3_ACCESS_KEY"
+        test -n "$$GEONEMO_GKB_S3_SECRET_KEY"
+        test -n "$$GEONEMO_GKB_S3_ENDPOINT"
+        test -n "$$GEONEMO_GKB_S3_BUCKET"
+        exec "$$@"
+      - --
+    command:
+      ["geonemo-services", "gkb", "maintenance", "--backup-closed", "--backup-open"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GEONEMO_GKB_S3_ENDPOINT: ${GEONEMO_GKB_S3_ENDPOINT:-}
+      GEONEMO_GKB_S3_BUCKET: ${GEONEMO_GKB_S3_BUCKET:-}
+      GEONEMO_GKB_S3_PREFIX: ${GEONEMO_GKB_S3_PREFIX:-gkb}
+      GEONEMO_GKB_S3_ACCESS_KEY: ${GEONEMO_GKB_S3_ACCESS_KEY:-}
+      GEONEMO_GKB_S3_SECRET_KEY: ${GEONEMO_GKB_S3_SECRET_KEY:-}
+      GEONEMO_GKB_S3_REGION: ${GEONEMO_GKB_S3_REGION:-us-east-1}
+      GEONEMO_GKB_S3_REQUIRE_VERSIONING: ${GEONEMO_GKB_S3_REQUIRE_VERSIONING:-0}
+      GEONEMO_GKB_S3_REQUIRE_OBJECT_LOCK: ${GEONEMO_GKB_S3_REQUIRE_OBJECT_LOCK:-0}
+    volumes: *service-volumes
+
+networks:
+  backend:
+    name: ${GEONEMO_BACKEND_NETWORK:-geonemo-services-backend}
+  agent_runtime:
+    name: ${GEONEMO_AGENT_RUNTIME_NETWORK:?set GEONEMO_AGENT_RUNTIME_NETWORK}
+    internal: false
+
+volumes:
+  postgres_data:
+    name: ${GEONEMO_POSTGRES_VOLUME:-geonemo-services-postgres}
+  collection_assets:
+    name: ${GEONEMO_COLLECTION_ASSETS_VOLUME:-geonemo-services-collection-assets}
+  services_state:
+    name: ${GEONEMO_STATE_VOLUME:-geonemo-services-state}
+  health_data:
+    name: ${GEONEMO_HEALTH_VOLUME:-geonemo-services-health}
+  gkb_data:
+    name: ${GEONEMO_GKB_VOLUME:-geonemo-services-gkb}
+  media_data:
+    name: ${GEONEMO_MEDIA_VOLUME:-geonemo-services-media}
+  nemo_platform_data:
+    name: ${GEONEMO_NEMO_PLATFORM_VOLUME:-geonemo-services-nemo-platform}
+  nemo_jobs_data:
+    name: ${GEONEMO_NEMO_JOBS_VOLUME:-geonemo-services-nemo-jobs}
+  agent_monitor_exchange:
+    name: ${GEONEMO_AGENT_MONITOR_VOLUME:-geonemo-services-agent-monitor}

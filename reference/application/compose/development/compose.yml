@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The reference application's development settings. deploy/compose_files.py adds this
+# file after deploy/development/compose.yml.
+services:
+  monitoring-api:
+    extends: {file: development/templates.yml, service: api}
+
+  console:
+    environment:
+      GEONEMO_CONSOLE_ENVIRONMENT: isolated-development
+    depends_on:
+      services-api:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # The seed also writes trace spans to Phoenix.
+  seed:
+    depends_on:
+      phoenix:
+        condition: service_started

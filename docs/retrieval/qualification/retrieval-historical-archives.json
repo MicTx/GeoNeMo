@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "archives": 56,
+  "vectors": 726491,
+  "all_original_values_ids_payload_provenance_verified": true,
+  "source_writers_frozen": false,
+  "production_writes": 0,
+  "cutover_certified": false,
+  "source_counts": {
+    "index_vectors": 606294,
+    "relational_vectors": 120091,
+    "independently_retained_raw_clay_vectors": 106,
+    "retained_raw_bundle_files": 89
+  },
+  "planned_index_policy": {
+    "explicit_cpu_flat_spaces": 49,
+    "cuvs_aisaq_spaces": 7
+  },
+  "reconciled_manifest_vector_hashes_sha256": "9b96eecb280661b21136db515e405fd13851814e78daba14bf7c133fb4031fc6",
+  "qualification_boundary": "Complete read-only planning export to Parquet byte reconciliation on the production host, including every original ID, FP32 value, payload and provenance. Original bundle JSON files were preserved independently. Source writers were not frozen, and this does not certify searchable production coverage or cutover."
+}

@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+schema_registry: '1.0'
+extensions:
+- namespace: gkb.review/v1
+  version: 1.0.0
+  schema: gkb.review-v1.schema.json
+  sha256: d926d28effd55762151da9cce993562a58bba39a4fbab3ccf7cff956cc945a26

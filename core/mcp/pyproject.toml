@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[project]
+name = "geonemo-mcp"
+version = "0.2.0"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+description = "Lightweight authenticated HTTP and stdio GeoNeMo MCP bridge."
+requires-python = ">=3.12"
+dependencies = ["geonemo-client>=0.3.0,<0.4", "mcp==2.2.0", "httpx>=0.27", "pydantic>=2.7"]
+
+[project.scripts]
+geonemo-mcp = "geonemo.mcp.cli:stdio_main"
+# Old script names, kept for one release; the container still runs geonemo-services-mcp.
+geonemo-tools = "geonemo.mcp.cli:stdio_main"
+geonemo-services-mcp = "geonemo.mcp.cli:http_main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# geonemo_tools is the old import name, kept for one release.
+packages = ["src/geonemo", "src/geonemo_tools"]
+artifacts = ["src/geonemo/mcp/_skills/**"]
+core-metadata-version = "2.4"
+
+[tool.uv.sources]
+geonemo-client = { workspace = true }
+
+# Same lint rules the services workspace applied before the move.
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["geonemo", "geonemo_services", "geonemo_services_client", "geonemo_tools"]

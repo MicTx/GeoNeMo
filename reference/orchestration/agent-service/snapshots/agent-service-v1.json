@@ -1,0 +1,274 @@
+{
+  "cli": [
+    {
+      "group": true,
+      "help": "Operate persistent native agent hosting.",
+      "path": "agents"
+    },
+    {
+      "group": false,
+      "help": "Project desired agent state into the private headless Platform plane.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Process at most one deployment and run.",
+          "kind": "option",
+          "names": [
+            "--once",
+            "--no-once"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "agents controller"
+    },
+    {
+      "group": false,
+      "help": "Host-local cutover preparation; preserve definitions, histories, and volumes.",
+      "params": [
+        {
+          "default": false,
+          "envvar": null,
+          "flag": true,
+          "help": "Confirm stopping legacy deployments.",
+          "kind": "option",
+          "names": [
+            "--confirm-stop-legacy",
+            "--no-confirm-stop-legacy"
+          ],
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "path": "agents cutover-direct-inference"
+    },
+    {
+      "group": false,
+      "help": "Count, or with --confirmation delete, the retired collection workflows' records.\n\nHost-local administration with the agents migration role. Deleting drops the legacy\ntables, so a release from before their removal can no longer attach agent hosting.",
+      "params": [
+        {
+          "default": null,
+          "envvar": null,
+          "flag": false,
+          "help": "Delete the records only when this exactly matches the confirmation phrase.",
+          "kind": "option",
+          "names": [
+            "--confirmation"
+          ],
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "path": "agents purge-legacy-workflows"
+    }
+  ],
+  "mcp": {
+    "resource_templates": {},
+    "resources": {},
+    "tools": {
+      "agent_task_commit": "Commit the outcome of the assigned task in one atomic step. `result` is the checkpoint, ending in continue, wait, complete or needs_attention; takes the task_id, assignment_token and lease_epoch used with agent_task_get.",
+      "agent_task_get": "Read the durable task assigned to this session (task_id, assignment_token, lease_epoch): its context and instructions. Never print or log the token."
+    }
+  },
+  "owner": "agent-service",
+  "schema": "geonemo.docs-snapshot/v1",
+  "settings": [
+    {
+      "class": "AgentSettings",
+      "default": false,
+      "description": "Whether the agent service runs and admits agent runs.",
+      "env": [
+        "GEONEMO_AGENTS_ENABLED"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "bool",
+      "yaml": "agents.enabled"
+    },
+    {
+      "class": "AgentSettings",
+      "default": [
+        "registry.invalid/geonemo/agents"
+      ],
+      "description": "OCI repository prefixes that agent images must come from; no tags, digests or schemes. JSON list.",
+      "env": [
+        "GEONEMO_AGENT_ALLOWED_IMAGE_PREFIXES"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "list[str]",
+      "yaml": "agents.allowed_image_prefixes"
+    },
+    {
+      "class": "AgentSettings",
+      "default": 28800,
+      "description": "Seconds an unpromoted agent candidate is kept (60-86400).",
+      "env": [
+        "GEONEMO_AGENT_CANDIDATE_TTL_SECONDS"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "int",
+      "yaml": "agents.candidate_ttl_seconds"
+    },
+    {
+      "class": "AgentSettings",
+      "default": 1.0,
+      "description": "Seconds between controller polling passes (0.1-60).",
+      "env": [
+        "GEONEMO_AGENT_CONTROLLER_POLL_SECONDS"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "float",
+      "yaml": "agents.controller_poll_seconds"
+    },
+    {
+      "class": "AgentSettings",
+      "default": "main",
+      "description": "Branch that protected CI publications must come from.",
+      "env": [
+        "GEONEMO_AGENT_DEFAULT_BRANCH"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "AgentSettings",
+      "default": false,
+      "description": "Whether toolkit events wake waiting agent tasks.",
+      "env": [
+        "GEONEMO_AGENT_EVENT_WAKES_ENABLED"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "bool",
+      "yaml": "agents.event_wakes_enabled"
+    },
+    {
+      "class": "AgentSettings",
+      "default": 4,
+      "description": "Most agent runs the controller drives at once (1-64).",
+      "env": [
+        "GEONEMO_AGENT_MAX_CONCURRENT_RUNS"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "int",
+      "yaml": "agents.max_concurrent_runs"
+    },
+    {
+      "class": "AgentSettings",
+      "default": 3600,
+      "description": "Longest wait in seconds for a long-running operation before the task is released (60-86400).",
+      "env": [
+        "GEONEMO_AGENT_OPERATION_WAIT_SECONDS"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "int",
+      "yaml": "agents.operation_wait_seconds"
+    },
+    {
+      "class": "AgentSettings",
+      "default": "/app/configs/nemo-platform-job-capabilities.json",
+      "description": "JSON file listing the job capabilities the NeMo Platform offers.",
+      "env": [
+        "GEONEMO_AGENT_PLATFORM_JOB_CAPABILITIES_FILE"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "Path",
+      "yaml": null
+    },
+    {
+      "class": "AgentSettings",
+      "default": "a8b4f52ec31a993c8f4bdc0f0ce2f562a798da72",
+      "description": "Source revision (40-hex commit) of NeMo Platform the service requires.",
+      "env": [
+        "GEONEMO_AGENT_PLATFORM_REVISION"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "AgentSettings",
+      "default": 600.0,
+      "description": "Seconds to wait for a NeMo Platform call (1-3600).",
+      "env": [
+        "GEONEMO_AGENT_PLATFORM_TIMEOUT_SECONDS"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "float",
+      "yaml": null
+    },
+    {
+      "class": "AgentSettings",
+      "default": "0.5.0",
+      "description": "NeMo Platform version the service requires; the service refuses to start against another.",
+      "env": [
+        "GEONEMO_AGENT_PLATFORM_VERSION"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "str",
+      "yaml": null
+    },
+    {
+      "class": "AgentSettings",
+      "default": null,
+      "description": "Token protected CI pipelines present to publish agent candidates. Secret.",
+      "env": [
+        "GEONEMO_AGENT_PROTECTED_CI_TOKEN"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    },
+    {
+      "class": "AgentSettings",
+      "default": [],
+      "description": "Use-case folders, each with a tool-requirements.yaml, whose tools the agent service admits. Empty admits only the toolkit's tools.",
+      "env": [
+        "GEONEMO_AGENT_USE_CASE_ROOTS"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "list[Path]",
+      "yaml": "agents.use_case_roots"
+    },
+    {
+      "class": "AgentSettings",
+      "default": false,
+      "description": "Has no effect; accepted so existing deployments that set it still start.",
+      "env": [
+        "GEONEMO_COLLECTION_WORKFLOWS_ENABLED"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "bool",
+      "yaml": "collection_workflows.enabled"
+    },
+    {
+      "class": "AgentSettings",
+      "default": null,
+      "description": "Read-only service credential for the toolkit's event feeds. Secret; unset, a controller sharing the access store issues itself one.",
+      "env": [
+        "GEONEMO_EVENT_FEED_TOKEN"
+      ],
+      "owner": "agent-service",
+      "required": false,
+      "type": "SecretStr | None",
+      "yaml": null
+    }
+  ]
+}

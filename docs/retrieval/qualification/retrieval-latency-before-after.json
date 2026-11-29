@@ -1,0 +1,348 @@
+{
+  "baseline": {
+    "source_manifest_sha256": "a485454a932e50b12489531fdc98f891793dbb1cbfb724ccf679a1cd526c498c",
+    "coverage": 52403033,
+    "query_fragment_ordinals": [
+      0,
+      94113,
+      188227,
+      282340
+    ],
+    "query_count": 4,
+    "dimension": 1024,
+    "k": 10,
+    "metric": "squared_l2",
+    "search_list_size": 128,
+    "beamwidth": 8,
+    "warmup_per_query_and_kind": 2,
+    "cases": {
+      "artifact_concurrency_1": {
+        "samples": 100,
+        "p50_ms": 108.73256693594158,
+        "p95_ms": 155.33030591905117,
+        "min_ms": 83.47911504097283,
+        "max_ms": 349.18396011926234,
+        "wall_seconds": 11.692440445069224,
+        "requests_per_second": 8.552534474714442,
+        "mean_operations": {
+          "ann": 1,
+          "db_connect": 12.5,
+          "db_query": 25,
+          "parquet_read": 10.5,
+          "vector_column_reads": 10.5
+        },
+        "mean_operation_ms": {
+          "ann": 11.478504044935107,
+          "db_connect": 47.26397240534425,
+          "db_query": 8.777422627899796,
+          "parquet_read": 24.14527357555926,
+          "vector_column_reads": 0.0
+        },
+        "stage_ms": {}
+      },
+      "artifact_concurrency_4": {
+        "samples": 100,
+        "p50_ms": 180.96307443920523,
+        "p95_ms": 306.323551107198,
+        "min_ms": 103.94986299797893,
+        "max_ms": 596.6039639897645,
+        "wall_seconds": 5.0642352579161525,
+        "requests_per_second": 19.746318033642915,
+        "mean_operations": {
+          "ann": 1,
+          "db_connect": 12.5,
+          "db_query": 25,
+          "parquet_read": 10.5,
+          "vector_column_reads": 10.5
+        },
+        "mean_operation_ms": {
+          "ann": 11.88506361329928,
+          "db_connect": 67.5697196368128,
+          "db_query": 13.954047062434256,
+          "parquet_read": 49.692695930134505,
+          "vector_column_reads": 0.0
+        },
+        "stage_ms": {}
+      },
+      "vector_concurrency_1": {
+        "samples": 100,
+        "p50_ms": 94.28041940554976,
+        "p95_ms": 110.14000186696649,
+        "min_ms": 70.73126290924847,
+        "max_ms": 124.73979708738625,
+        "wall_seconds": 9.3651910899207,
+        "requests_per_second": 10.677838715712394,
+        "mean_operations": {
+          "ann": 1,
+          "db_connect": 10.5,
+          "db_query": 21,
+          "parquet_read": 9.5,
+          "vector_column_reads": 9.5
+        },
+        "mean_operation_ms": {
+          "ann": 11.763917475473136,
+          "db_connect": 38.9875680860132,
+          "db_query": 7.128745368681848,
+          "parquet_read": 12.942252540960908,
+          "vector_column_reads": 0.0
+        },
+        "stage_ms": {}
+      },
+      "vector_concurrency_4": {
+        "samples": 100,
+        "p50_ms": 153.4042750718072,
+        "p95_ms": 192.49802990816534,
+        "min_ms": 98.86142984032631,
+        "max_ms": 247.55715020000935,
+        "wall_seconds": 3.8491613750811666,
+        "requests_per_second": 25.97968498992623,
+        "mean_operations": {
+          "ann": 1,
+          "db_connect": 10.5,
+          "db_query": 21,
+          "parquet_read": 9.5,
+          "vector_column_reads": 9.5
+        },
+        "mean_operation_ms": {
+          "ann": 11.937172096222639,
+          "db_connect": 56.83271186193451,
+          "db_query": 12.806642856448889,
+          "parquet_read": 14.339408059604466,
+          "vector_column_reads": 0.0
+        },
+        "stage_ms": {}
+      }
+    },
+    "result_signatures": [
+      "f605010c7e4d1df1b6f3804ed98dd902769458b017183577bcb793635e099a2c",
+      "f9ceb8dc24c90772473913a8b6bf681e8ceb9fea925d067b8e0bab8715214c61",
+      "9ba7fdb7ece4ab45bce7dd572f9416442e0fdf9bd06c57428bfe8ed10a05deb1",
+      "4f7d8c41547340d3e3555b8528db80099f26f1d64ebe8d187cf4663c58d69404"
+    ],
+    "same_results_across_all_cases": true
+  },
+  "optimized": {
+    "source_manifest_sha256": "a485454a932e50b12489531fdc98f891793dbb1cbfb724ccf679a1cd526c498c",
+    "coverage": 52403033,
+    "query_fragment_ordinals": [
+      0,
+      94113,
+      188227,
+      282340
+    ],
+    "query_count": 4,
+    "dimension": 1024,
+    "k": 10,
+    "metric": "squared_l2",
+    "search_list_size": 128,
+    "beamwidth": 8,
+    "warmup_per_query_and_kind": 2,
+    "cases": {
+      "artifact_concurrency_1": {
+        "samples": 100,
+        "p50_ms": 46.750433975830674,
+        "p95_ms": 77.40931888110936,
+        "min_ms": 38.47586899064481,
+        "max_ms": 306.5832071006298,
+        "wall_seconds": 5.671981576830149,
+        "requests_per_second": 17.630522709822717,
+        "mean_operations": {
+          "ann": 1,
+          "db_connect": 3,
+          "db_query": 3,
+          "parquet_read": 10.5,
+          "vector_column_reads": 1
+        },
+        "mean_operation_ms": {
+          "ann": 10.96213769633323,
+          "db_connect": 11.28272938542068,
+          "db_query": 2.219200467225164,
+          "parquet_read": 15.83390363259241,
+          "vector_column_reads": 0.0
+        },
+        "stage_ms": {
+          "ann": {
+            "samples": 100,
+            "p50_ms": 10.943519533611834,
+            "p95_ms": 14.07734607346356,
+            "min_ms": 7.961689028888941,
+            "max_ms": 14.935123967006803
+          },
+          "metadata": {
+            "samples": 100,
+            "p50_ms": 22.012526053003967,
+            "p95_ms": 39.73845089785755,
+            "min_ms": 16.227592015638947,
+            "max_ms": 166.1562619265169
+          },
+          "query_vector": {
+            "samples": 100,
+            "p50_ms": 7.368625025264919,
+            "p95_ms": 19.523726077750325,
+            "min_ms": 5.787628004327416,
+            "max_ms": 257.0951518137008
+          },
+          "registry": {
+            "samples": 100,
+            "p50_ms": 13.292657095007598,
+            "p95_ms": 17.67165376804769,
+            "min_ms": 12.00177101418376,
+            "max_ms": 21.887968759983778
+          }
+        }
+      },
+      "artifact_concurrency_4": {
+        "samples": 100,
+        "p50_ms": 96.39698208775371,
+        "p95_ms": 233.95456606522202,
+        "min_ms": 56.05655908584595,
+        "max_ms": 447.0490519888699,
+        "wall_seconds": 2.976016998058185,
+        "requests_per_second": 33.60195861288722,
+        "mean_operations": {
+          "ann": 1,
+          "db_connect": 3,
+          "db_query": 3,
+          "parquet_read": 10.5,
+          "vector_column_reads": 1
+        },
+        "mean_operation_ms": {
+          "ann": 11.616552614141256,
+          "db_connect": 15.397346245590597,
+          "db_query": 4.4627138413488865,
+          "parquet_read": 39.19428157387301,
+          "vector_column_reads": 0.0
+        },
+        "stage_ms": {
+          "ann": {
+            "samples": 100,
+            "p50_ms": 11.70467387419194,
+            "p95_ms": 15.11695608496666,
+            "min_ms": 7.995629915967584,
+            "max_ms": 16.503372928127646
+          },
+          "metadata": {
+            "samples": 100,
+            "p50_ms": 60.04149909131229,
+            "p95_ms": 173.43518417328596,
+            "min_ms": 28.04328710772097,
+            "max_ms": 397.79133000411093
+          },
+          "query_vector": {
+            "samples": 100,
+            "p50_ms": 12.538521899841726,
+            "p95_ms": 59.250338934361935,
+            "min_ms": 7.075859000906348,
+            "max_ms": 139.78558010421693
+          },
+          "registry": {
+            "samples": 100,
+            "p50_ms": 17.105845734477043,
+            "p95_ms": 40.227740770205855,
+            "min_ms": 13.703049859032035,
+            "max_ms": 102.48374193906784
+          }
+        }
+      },
+      "vector_concurrency_1": {
+        "samples": 100,
+        "p50_ms": 36.93810245022178,
+        "p95_ms": 62.84939497709274,
+        "min_ms": 33.005423843860626,
+        "max_ms": 294.56150997430086,
+        "wall_seconds": 4.4309071188326925,
+        "requests_per_second": 22.56874209232909,
+        "mean_operations": {
+          "ann": 1,
+          "db_connect": 2,
+          "db_query": 2,
+          "parquet_read": 9.5
+        },
+        "mean_operation_ms": {
+          "ann": 10.904042515903711,
+          "db_connect": 7.352005860302597,
+          "db_query": 1.5535032283514738,
+          "parquet_read": 10.411344710737467
+        },
+        "stage_ms": {
+          "ann": {
+            "samples": 100,
+            "p50_ms": 10.51454956177622,
+            "p95_ms": 14.129514107480645,
+            "min_ms": 8.18586302921176,
+            "max_ms": 16.935256076976657
+          },
+          "metadata": {
+            "samples": 100,
+            "p50_ms": 21.345661487430334,
+            "p95_ms": 46.77765490487218,
+            "min_ms": 16.63684193044901,
+            "max_ms": 281.0155050829053
+          },
+          "registry": {
+            "samples": 100,
+            "p50_ms": 8.817455032840371,
+            "p95_ms": 10.84894291125238,
+            "min_ms": 7.74779892526567,
+            "max_ms": 15.709909843280911
+          }
+        }
+      },
+      "vector_concurrency_4": {
+        "samples": 100,
+        "p50_ms": 61.69200991280377,
+        "p95_ms": 101.52513300999999,
+        "min_ms": 40.18785199150443,
+        "max_ms": 131.43850793130696,
+        "wall_seconds": 1.702029513893649,
+        "requests_per_second": 58.75338775485446,
+        "mean_operations": {
+          "ann": 1,
+          "db_connect": 2,
+          "db_query": 2,
+          "parquet_read": 9.5
+        },
+        "mean_operation_ms": {
+          "ann": 11.34672962827608,
+          "db_connect": 9.295347586739808,
+          "db_query": 1.8399440357461572,
+          "parquet_read": 4.355685145128518
+        },
+        "stage_ms": {
+          "ann": {
+            "samples": 100,
+            "p50_ms": 11.729356017895043,
+            "p95_ms": 15.045028878375888,
+            "min_ms": 8.265422191470861,
+            "max_ms": 17.332038143649697
+          },
+          "metadata": {
+            "samples": 100,
+            "p50_ms": 43.915037997066975,
+            "p95_ms": 82.79260713607073,
+            "min_ms": 23.261167109012604,
+            "max_ms": 101.1418818961829
+          },
+          "registry": {
+            "samples": 100,
+            "p50_ms": 10.733691975474358,
+            "p95_ms": 18.19345192052424,
+            "min_ms": 8.8494629599154,
+            "max_ms": 23.736154660582542
+          }
+        }
+      }
+    },
+    "result_signatures": [
+      "f605010c7e4d1df1b6f3804ed98dd902769458b017183577bcb793635e099a2c",
+      "f9ceb8dc24c90772473913a8b6bf681e8ceb9fea925d067b8e0bab8715214c61",
+      "9ba7fdb7ece4ab45bce7dd572f9416442e0fdf9bd06c57428bfe8ed10a05deb1",
+      "4f7d8c41547340d3e3555b8528db80099f26f1d64ebe8d187cf4663c58d69404"
+    ],
+    "same_results_across_all_cases": true
+  },
+  "baseline_commit": "8224e12fae2f0f805e0e3469d5b4588c9345e63c",
+  "optimized_commit": "6852390da820d090313984ff6d9acf755f4eed53",
+  "scope": "Host-local in-process retrieval service; CPU-only read-only access to existing full L2A index. No HTTP auth, browser, proxy, or transfer latency measured. No model calls, new tokens, migrations, index changes or service deployment. One process per revision, explicit warmup; concurrency cases sequential; not a capacity SLA.",
+  "identical_public_responses": true
+}

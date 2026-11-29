@@ -1,0 +1,3 @@
+# Marsh raster validity: zero remains valid when the mask says so
+
+The synthetic Marsh raster contains legitimate zero-valued samples and separate invalid cells. Its published validity mask is authoritative: a cell marked valid stays valid even when its numeric value is zero. The ingestion rule preserves that distinction and never infers missingness solely from the sample value. Downstream summaries use the mask to count observed cells. This note is about source validity, not whether a cloud classifier is confident. Replacing every zero with nodata would delete genuine observations and change the reported coverage.

@@ -1,0 +1,271 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1251" width="1600" height="1251" role="img" aria-labelledby="title desc">
+  <title id="title">GeoNeMo Toolkit target architecture</title>
+  <desc id="desc">Applications sit on top: the optional reference application (Agent Console and monitoring), which any application can replace. Below it, the toolkit and agent orchestration sit side by side. Each offers its own API to applications: the toolkit APIs and the agent service API. Between them, the agent APIs (MCP tools, skill resources and REST) let any orchestration use the toolkit. The required toolkit provides geospatial knowledge, tools and skills, served by core; packs sit below it and plug in through the extension registry. Agent orchestration is the optional reference agent service, templates and NeMo runtime, which any agent harness can replace. Shading shows what exists in code today: built, partial or missing.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/>
+    </marker>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="9" height="9" fill="#1a1a1a"/>
+      <rect width="4" height="9" fill="#29400f"/>
+    </pattern>
+    <style>
+      text { font-family: "NVIDIA", "Helvetica Neue", Arial, sans-serif; fill: #e6e6e6; }
+      .h1 { font-size: 34px; font-weight: 800; }
+      .h2 { font-size: 18px; fill: #cccccc; }
+      .lh { font-size: 17px; font-weight: 800; letter-spacing: 0.6px; }
+      .colh { font-size: 21px; font-weight: 800; letter-spacing: 0.3px; }
+      .cap { font-size: 15px; font-weight: 800; fill: #000000; letter-spacing: 0.4px; }
+      .capd { font-size: 12.5px; fill: #cccccc; }
+      .bt { font-size: 14px; font-weight: 700; }
+      .bs { font-size: 12px; fill: #cccccc; }
+      .bg { font-size: 12px; fill: #cccccc; font-weight: 700; }
+      .ht { font-size: 15.5px; font-weight: 700; }
+      .hs { font-size: 13px; fill: #cccccc; }
+      .hm { font-size: 12px; fill: #d6a8f0; }
+      .hn { font-size: 13px; fill: #a6a6a6; font-style: italic; }
+      .gl { font-size: 12px; font-weight: 800; letter-spacing: 0.5px; }
+      .mono { font-family: "RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+      .pill { font-size: 13px; font-weight: 700; }
+      .tsub { font-size: 11.5px; fill: #a6a6a6; }
+      .chip { font-size: 12px; font-weight: 700; fill: #8fd14f; }
+      .pc { font-size: 12.5px; fill: #e6e6e6; }
+      .ab { font-size: 12.5px; fill: #cccccc; }
+      .legend { font-size: 13px; fill: #cccccc; }
+      .flow { stroke: #b3b3b3; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="1599" height="1250" rx="8" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+  <text x="30" y="52" class="h1">GeoNeMo Toolkit target architecture</text>
+  <text x="30" y="82" class="h2">Applications on top · toolkit and agent orchestration side by side, each with its own API to applications · agent APIs between them</text>
+  <rect x="30" y="100" width="1540" height="174" rx="14" fill="#242424" stroke="#8c8c8c" stroke-width="2.4"/>
+  <text x="46" y="125" class="lh" style="fill:#cccccc">APPLICATIONS</text>
+  <text x="214.654" y="125" style="font-size:12.5px;fill:#b3b3b3">the surfaces that do a job</text>
+  <rect x="42" y="138" width="1516" height="124" rx="10" fill="#2a1d33" stroke="#b26be0" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="54" y="156" class="gl" style="fill:#d6a8f0">REFERENCE APPLICATION</text>
+  <text x="262.442" y="156" class="tsub">reference/ · optional</text>
+  <text x="1546" y="156" class="tsub" text-anchor="end" style="font-style:italic">replaceable by any application that uses the same two APIs</text>
+  <rect x="1076.36" y="144" width="114.571" height="17" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.3"/>
+  <text x="1133.64" y="156.5" text-anchor="middle" style="font-size:10.5px;font-weight:800;letter-spacing:0.6px;fill:#d6a8f0">CUSTOMIZE</text>
+  <rect x="54" y="164" width="740" height="88" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.6"/>
+  <text x="67" y="186" class="ht">Agent Console</text>
+  <text x="67" y="205" class="hs">Next.js operator UI and BFF allowlist</text>
+  <text x="67" y="222" class="hs">launch and observe agents; browse knowledge</text>
+  <text x="67" y="239" class="hs">view plugins: maritime vessel reports</text>
+  <rect x="806" y="164" width="740" height="88" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.6"/>
+  <text x="819" y="186" class="ht">Monitoring</text>
+  <text x="819" y="205" class="hs">telemetry, errors, traces, fleet monitoring, run reporting</text>
+  <text x="819" y="222" class="hm mono">/v1/telemetry · /v1/agent-traces · /v1/agent-monitoring</text>
+  <text x="819" y="239" class="hs">reads toolkit OpenTelemetry spans and open APIs</text>
+  <line class="flow" x1="530" y1="276" x2="530" y2="306" marker-end="url(#arrow)"/>
+  <line class="flow" x1="1379" y1="276" x2="1379" y2="306" marker-end="url(#arrow)"/>
+  <rect x="30" y="308" width="1000" height="62" rx="12" fill="#1a1a1a" stroke="#d9d9d9" stroke-width="2.6"/>
+  <text x="530" y="335" text-anchor="middle" style="font-size:19px;font-weight:800"><tspan class="mono" style="font-size:17px">contracts/</tspan>  ·  TOOLKIT APIs</text>
+  <text x="530" y="357" text-anchor="middle" style="font-size:13.5px;fill:#cccccc">REST /v1: catalog, layers, media, retrieval, GKB, tool runs · event feeds · OpenTelemetry spans</text>
+  <rect x="1188" y="308" width="382" height="62" rx="12" fill="#1a1a1a" stroke="#d9d9d9" stroke-width="2.6"/>
+  <text x="1379" y="335" text-anchor="middle" style="font-size:16px;font-weight:800"><tspan class="mono" style="font-size:14px">contracts/</tspan>  ·  AGENT SERVICE API</text>
+  <text x="1379" y="357" text-anchor="middle" style="font-size:13.5px;fill:#cccccc">launch, observe and converse with agents</text>
+  <line class="flow" x1="530" y1="402" x2="530" y2="372" marker-end="url(#arrow)"/>
+  <line class="flow" x1="1379" y1="402" x2="1379" y2="372" marker-end="url(#arrow)"/>
+  <rect x="30" y="404" width="1000" height="539" rx="14" fill="#1f2b12" stroke="#76b900" stroke-width="2.8"/>
+  <text x="46" y="433" class="colh" style="fill:#8fd14f">GEONEMO TOOLKIT</text>
+  <text x="46" y="454" style="font-size:13px;font-weight:700;fill:#8fd14f">REQUIRED · names no sensor, domain or model</text>
+  <rect x="40" y="468" width="320" height="387" rx="10" fill="#1a1a1a" stroke="#76b900" stroke-width="1.5"/>
+  <path d="M40,496 V478 a10,10 0 0 1 10,-10 H350 a10,10 0 0 1 10,10 V496 Z" fill="#76b900"/>
+  <text x="52" y="488" class="cap">1  GEOSPATIAL KNOWLEDGE</text>
+  <text x="52" y="514" class="capd">Multispectral, multi-domain data at scale:</text>
+  <text x="52" y="530" class="capd">layers, ontology and embeddings in one API.</text>
+  <rect x="48" y="548" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="58" y="565" class="bt">Catalog + spatial search</text>
+  <text x="58" y="581" class="bs">items and collections by place and time</text>
+  <rect x="48" y="596" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="58" y="613" class="bt">Data layers + ontology</text>
+  <text x="58" y="629" class="bs">any layer, descriptors, derived outputs</text>
+  <rect x="48" y="644" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="58" y="661" class="bt">Media + georeferencing</text>
+  <text x="58" y="677" class="bs">imagery and files placed on the map</text>
+  <rect x="48" y="692" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="58" y="709" class="bt">Embeddings</text>
+  <text x="58" y="725" class="bs">any encoder: profiles, gateways, adapters</text>
+  <rect x="48" y="740" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="58" y="757" class="bt">Retrieval</text>
+  <text x="58" y="773" class="bs">semantic and spatial search over layers</text>
+  <rect x="48" y="788" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="58" y="805" class="bt">Knowledge base (GKB)</text>
+  <text x="58" y="821" class="bs">canonical reports and findings</text>
+  <rect x="370" y="468" width="320" height="387" rx="10" fill="#1a1a1a" stroke="#76b900" stroke-width="1.5"/>
+  <path d="M370,496 V478 a10,10 0 0 1 10,-10 H680 a10,10 0 0 1 10,10 V496 Z" fill="#76b900"/>
+  <text x="382" y="488" class="cap">2  GEOSPATIAL TOOLS</text>
+  <text x="382" y="514" class="capd">GPU tool services for any harness, with GPU</text>
+  <text x="382" y="530" class="capd">time sharing and hardware coordination.</text>
+  <rect x="378" y="548" width="304" height="58" rx="7" fill="url(#hatch)" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="388" y="565" class="bt">Async tool runs</text>
+  <text x="388" y="581" class="bs">durable, idempotent GPU runs</text>
+  <text x="388" y="597" class="bg">today: vessel detection only</text>
+  <rect x="378" y="612" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="388" y="629" class="bt">GPU time sharing</text>
+  <text x="388" y="645" class="bs">durable GPU admission across controllers</text>
+  <rect x="378" y="660" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="388" y="677" class="bt">Hardware coordination</text>
+  <text x="388" y="693" class="bs">per-GPU status; enable or disable a GPU</text>
+  <rect x="378" y="708" width="304" height="58" rx="7" fill="url(#hatch)" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="388" y="725" class="bt">Tool worker contract</text>
+  <text x="388" y="741" class="bs">how GPU worker images plug in</text>
+  <text x="388" y="757" class="bg">today: vessel detector images only</text>
+  <rect x="378" y="772" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="388" y="789" class="bt">Tool families</text>
+  <text x="388" y="805" class="bs">a tool's schemas, preflight and MCP tools</text>
+  <rect x="700" y="468" width="320" height="387" rx="10" fill="#1a1a1a" stroke="#76b900" stroke-width="1.5"/>
+  <path d="M700,496 V478 a10,10 0 0 1 10,-10 H1010 a10,10 0 0 1 10,10 V496 Z" fill="#76b900"/>
+  <text x="712" y="488" class="cap">3  GEOSPATIAL SKILLS</text>
+  <text x="712" y="514" class="capd">Skills for working with geospatial data and the</text>
+  <text x="712" y="530" class="capd">GeoNeMo APIs, for any harness.</text>
+  <rect x="708" y="548" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="718" y="565" class="bt">Data skills</text>
+  <text x="718" y="581" class="bs">imagery discovery · change analysis</text>
+  <rect x="708" y="596" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="718" y="613" class="bt">Knowledge skills</text>
+  <text x="718" y="629" class="bs">GKB research · GKB publish · reports</text>
+  <rect x="708" y="644" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="718" y="661" class="bt">Access skills</text>
+  <text x="718" y="677" class="bs">API and MCP credentials</text>
+  <rect x="708" y="692" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="718" y="709" class="bt">Skills catalog</text>
+  <text x="718" y="725" class="bs">versioned OCI catalog, validated in CI</text>
+  <rect x="708" y="740" width="304" height="42" rx="7" fill="#29400f" stroke="#a6a6a6" stroke-width="1.3"/>
+  <text x="718" y="757" class="bt">Delivery to harnesses</text>
+  <text x="718" y="773" class="bs">MCP skill resources for any MCP client</text>
+  <rect x="40" y="865" width="980" height="68" rx="10" fill="#1a1a1a" stroke="#76b900" stroke-width="1.8"/>
+  <text x="54" y="892" style="font-size:13.5px;font-weight:800;fill:#8fd14f;letter-spacing:0.4px">CORE</text>
+  <text x="54" y="910" class="tsub">serving code</text>
+  <line x1="190" y1="875" x2="190" y2="923" stroke="#76b900" stroke-width="1.3"/>
+  <rect x="204" y="874" width="102.25" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="255.125" y="890" class="pc" text-anchor="middle">/v1 REST API</text>
+  <rect x="312.25" y="874" width="89.875" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="357.188" y="890" class="pc" text-anchor="middle">MCP server</text>
+  <rect x="408.125" y="874" width="121.5" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="468.875" y="890" class="pc" text-anchor="middle">access + scopes</text>
+  <rect x="535.625" y="874" width="131" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="601.125" y="890" class="pc" text-anchor="middle">idempotent writes</text>
+  <rect x="672.625" y="874" width="153.5" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="749.375" y="890" class="pc" text-anchor="middle">OpenTelemetry spans</text>
+  <rect x="832.125" y="874" width="130.25" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="897.25" y="890" class="pc" text-anchor="middle">extension registry</text>
+  <text x="204" y="918" style="font-size:12.5px;font-weight:700;fill:#8fd14f">State:</text>
+  <rect x="256.799" y="902" width="92.25" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="302.924" y="918" class="pc" text-anchor="middle">PostgreSQL</text>
+  <rect x="355.049" y="902" width="57.375" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="383.736" y="918" class="pc" text-anchor="middle">Milvus</text>
+  <rect x="418.424" y="902" width="136" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="486.424" y="918" class="pc" text-anchor="middle">canonical GKB root</text>
+  <rect x="560.424" y="902" width="142.25" height="23" rx="6" fill="#29400f" stroke="#a6a6a6" stroke-width="1.2"/>
+  <text x="631.549" y="918" class="pc" text-anchor="middle">host-only admin CLI</text>
+  <line class="flow" x1="530" y1="973" x2="530" y2="945" marker-end="url(#arrow)"/>
+  <rect x="30" y="975" width="1000" height="252" rx="14" fill="#14261f" stroke="#3aa680" stroke-width="2.4" stroke-dasharray="10 6"/>
+  <text x="46" y="1000" class="lh" style="fill:#8fd14f">PACKS</text>
+  <text x="130.156" y="1000" class="mono" style="font-size:13px;fill:#8fd14f">packs/</text>
+  <text x="189.19" y="1000" style="font-size:12.5px;font-weight:700;fill:#8fd14f">optional · built</text>
+  <rect x="42" y="1011" width="482" height="96" rx="8" fill="#1a1a1a" stroke="#3aa680" stroke-width="1.6"/>
+  <text x="54" y="1031" class="bt" style="fill:#8fd14f">Sentinel pack</text>
+  <text x="170.051" y="1031" class="tsub">sensor</text>
+  <text x="54" y="1049" style="font-size:12px;fill:#cccccc">CDSE acquisition, SAFE product and media adapters, sentinel2 encoder</text>
+  <text x="54" y="1064" style="font-size:12px;fill:#cccccc">input and batch ingest.</text>
+  <text x="54" y="1094" class="tsub">plugs into:</text>
+  <rect x="121.8" y="1080" width="91.1224" height="19" rx="9" fill="#1f2b12" stroke="#76b900" stroke-width="1.2"/>
+  <text x="167.361" y="1094" class="chip" text-anchor="middle">Knowledge</text>
+  <rect x="536" y="1011" width="482" height="96" rx="8" fill="#1a1a1a" stroke="#3aa680" stroke-width="1.6"/>
+  <text x="548" y="1031" class="bt" style="fill:#8fd14f">Maritime pack</text>
+  <text x="669.588" y="1031" class="tsub">domain · requires sentinel</text>
+  <text x="548" y="1049" style="font-size:12px;fill:#cccccc">Vessel detection tool family, S1/S2 detectors, Ship reports and maritime</text>
+  <text x="548" y="1064" style="font-size:12px;fill:#cccccc">skills.</text>
+  <text x="548" y="1094" class="tsub">plugs into:</text>
+  <rect x="615.8" y="1080" width="54.1036" height="19" rx="9" fill="#1f2b12" stroke="#76b900" stroke-width="1.2"/>
+  <text x="642.852" y="1094" class="chip" text-anchor="middle">Tools</text>
+  <rect x="675.904" y="1080" width="91.1224" height="19" rx="9" fill="#1f2b12" stroke="#76b900" stroke-width="1.2"/>
+  <text x="721.465" y="1094" class="chip" text-anchor="middle">Knowledge</text>
+  <rect x="773.026" y="1080" width="53.8324" height="19" rx="9" fill="#1f2b12" stroke="#76b900" stroke-width="1.2"/>
+  <text x="799.942" y="1094" class="chip" text-anchor="middle">Skills</text>
+  <rect x="42" y="1119" width="482" height="96" rx="8" fill="#1a1a1a" stroke="#3aa680" stroke-width="1.6"/>
+  <text x="54" y="1139" class="bt" style="fill:#8fd14f">Clay pack</text>
+  <text x="139.993" y="1139" class="tsub">model</text>
+  <text x="54" y="1157" style="font-size:12px;fill:#cccccc">The Clay encoder, configured today for toolkit embeddings; swappable by</text>
+  <text x="54" y="1172" style="font-size:12px;fill:#cccccc">configuration.</text>
+  <text x="54" y="1202" class="tsub">plugs into:</text>
+  <rect x="121.8" y="1188" width="91.1224" height="19" rx="9" fill="#1f2b12" stroke="#76b900" stroke-width="1.2"/>
+  <text x="167.361" y="1202" class="chip" text-anchor="middle">Knowledge</text>
+  <rect x="536" y="1119" width="482" height="96" rx="8" fill="#1a1a1a" stroke="#3aa680" stroke-width="1.6"/>
+  <text x="548" y="1139" class="bt" style="fill:#8fd14f">Nemotron pack</text>
+  <text x="676.074" y="1139" class="tsub">model</text>
+  <text x="548" y="1157" style="font-size:12px;fill:#cccccc">Nemotron VL text and image embeddings, an alternative encoder for toolkit</text>
+  <text x="548" y="1172" style="font-size:12px;fill:#cccccc">retrieval.</text>
+  <text x="548" y="1202" class="tsub">plugs into:</text>
+  <rect x="615.8" y="1188" width="91.1224" height="19" rx="9" fill="#1f2b12" stroke="#76b900" stroke-width="1.2"/>
+  <text x="661.361" y="1202" class="chip" text-anchor="middle">Knowledge</text>
+  <rect x="1188" y="404" width="382" height="539" rx="14" fill="#242424" stroke="#8c8c8c" stroke-width="2.4"/>
+  <text x="1202" y="432" style="font-size:18px;font-weight:800;letter-spacing:0.4px;fill:#cccccc">AGENT ORCHESTRATION</text>
+  <text x="1202" y="451" style="font-size:12.5px;fill:#b3b3b3">where agents run · chosen by configuration</text>
+  <rect x="1200" y="462" width="358" height="469" rx="10" fill="#2a1d33" stroke="#b26be0" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="1212" y="480" class="gl" style="fill:#d6a8f0">REFERENCE ORCHESTRATION</text>
+  <text x="1212" y="495" class="tsub">reference/ · optional</text>
+  <rect x="1431.43" y="483" width="114.571" height="17" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.3"/>
+  <text x="1488.71" y="495.5" text-anchor="middle" style="font-size:10.5px;font-weight:800;letter-spacing:0.6px;fill:#d6a8f0">CUSTOMIZE</text>
+  <rect x="1212" y="509" width="334" height="105" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.6"/>
+  <text x="1225" y="531" class="ht">Agent service</text>
+  <text x="1225" y="550" class="hs">define, release and deploy agents</text>
+  <text x="1225" y="567" class="hs">conversations, runs, tasks and wakes</text>
+  <text x="1225" y="584" class="hm mono">/v1/agents · /v1/agent-*</text>
+  <text x="1225" y="601" class="hm mono">/v1/conversations · /v1/runs</text>
+  <rect x="1212" y="624" width="334" height="105" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.6"/>
+  <text x="1225" y="646" class="ht">Agent templates</text>
+  <text x="1225" y="665" class="hs">single-agent specs today</text>
+  <text x="1225" y="682" class="hs">model connections · /v1/inference-*</text>
+  <text x="1225" y="699" class="hs">agent-execution skill</text>
+  <text x="1225" y="716" class="hs">maritime agents, sweeps and missions</text>
+  <rect x="1212" y="739" width="334" height="122" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.6"/>
+  <text x="1225" y="761" class="ht">NeMo agent runtime</text>
+  <text x="1225" y="780" class="hs">NeMo Platform controller</text>
+  <text x="1225" y="797" class="hs">collection and regional schedulers</text>
+  <text x="1225" y="814" class="hs">Fabric, DeepAgents and Relay runtime</text>
+  <text x="1225" y="831" class="hs">agent SDK and stdio MCP bridge</text>
+  <text x="1225" y="848" class="hn">Helix: not yet in this repo</text>
+  <text x="1212" y="877" style="font-size:12.5px;font-style:italic;fill:#d6a8f0">Replaceable: any agent harness or runtime that</text>
+  <text x="1212" y="893" style="font-size:12.5px;font-style:italic;fill:#d6a8f0">serves the agent service API and calls the agent</text>
+  <text x="1212" y="909" style="font-size:12.5px;font-style:italic;fill:#d6a8f0">APIs can take its place.</text>
+  <rect x="1188" y="975" width="382" height="252" rx="12" fill="#1a1a1a" stroke="#5c5c5c" stroke-width="1.4"/>
+  <text x="1202" y="997" class="gl" style="fill:#b3b3b3">LEGEND</text>
+  <rect x="1202" y="1009" width="18" height="15" rx="3" fill="#1f2b12" stroke="#76b900" stroke-width="1.8"/>
+  <text x="1228" y="1021.5" class="legend">Toolkit (required)</text>
+  <rect x="1202" y="1030" width="18" height="15" rx="3" fill="#14261f" stroke="#3aa680" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="1228" y="1042.5" class="legend">Pack (optional)</text>
+  <rect x="1202" y="1051" width="18" height="15" rx="3" fill="#2a1d33" stroke="#b26be0" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="1228" y="1063.5" class="legend">Reference (customize)</text>
+  <rect x="1202" y="1072" width="18" height="15" rx="3" fill="#1a1a1a" stroke="#d9d9d9" stroke-width="1.8"/>
+  <text x="1228" y="1084.5" class="legend">Open APIs</text>
+  <line class="flow" x1="1202" y1="1101" x2="1236" y2="1101" marker-end="url(#arrow)"/>
+  <text x="1244" y="1105.5" class="legend">Depends on</text>
+  <text x="1398" y="1021" class="legend" style="font-weight:700">Code today:</text>
+  <rect x="1398" y="1030" width="18" height="15" rx="3" fill="#29400f" stroke="#a6a6a6" stroke-width="1.8"/>
+  <text x="1424" y="1042.5" class="legend">built 24</text>
+  <rect x="1398" y="1051" width="18" height="15" rx="3" fill="url(#hatch)" stroke="#a6a6a6" stroke-width="1.8"/>
+  <text x="1424" y="1063.5" class="legend">partial 2</text>
+  <rect x="1398" y="1072" width="18" height="15" rx="3" fill="#1a1a1a" stroke="#a6a6a6" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text x="1424" y="1084.5" class="legend">missing 0</text>
+  <rect x="1044" y="404" width="130" height="823" rx="12" fill="#1a1a1a" stroke="#d9d9d9" stroke-width="2.6"/>
+  <text x="1109" y="428" class="mono" text-anchor="middle" style="font-size:12.5px">contracts/</text>
+  <text x="1109" y="448" text-anchor="middle" style="font-size:15px;font-weight:800">AGENT APIs</text>
+  <text x="1109" y="598.5" class="ab" text-anchor="middle">MCP tools</text>
+  <text x="1109" y="616.5" class="ab" text-anchor="middle">HTTP + stdio</text>
+  <text x="1109" y="652.5" class="ab" text-anchor="middle">MCP skill</text>
+  <text x="1109" y="670.5" class="ab" text-anchor="middle">resources</text>
+  <text x="1109" y="706.5" class="ab" text-anchor="middle">OCI skills</text>
+  <text x="1109" y="742.5" class="ab" text-anchor="middle">REST /v1</text>
+  <text x="1109" y="778.5" class="ab" text-anchor="middle">scoped</text>
+  <text x="1109" y="796.5" class="ab" text-anchor="middle">credentials</text>
+  <text x="1109" y="1078" class="ab" text-anchor="middle">packs add</text>
+  <text x="1109" y="1096" class="ab" text-anchor="middle">tools and skills</text>
+  <text x="1109" y="1114" class="ab" text-anchor="middle">through the</text>
+  <text x="1109" y="1132" class="ab" text-anchor="middle">same APIs</text>
+  <line class="flow" x1="1032" y1="613.5" x2="1042" y2="613.5" marker-end="url(#arrow)"/>
+  <line class="flow" x1="1186" y1="613.5" x2="1176" y2="613.5" marker-end="url(#arrow)"/>
+  <line class="flow" x1="1032" y1="1101" x2="1042" y2="1101" marker-end="url(#arrow)"/>
+</svg>

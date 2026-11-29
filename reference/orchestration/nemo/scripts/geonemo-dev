@@ -1,0 +1,584 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ENV_FILE=${GEONEMO_DEV_ENV_FILE:-"$ROOT/.env.development"}
+
+fail() {
+  echo "geonemo-dev: $*" >&2
+  exit 1
+}
+
+load_env_defaults() {
+  [ -f "$ENV_FILE" ] || return 0
+  while IFS= read -r assignment || [ -n "$assignment" ]; do
+    case "$assignment" in
+      ""|'#'*) continue ;;
+    esac
+    key=${assignment%%=*}
+    case "$key" in
+      ""|[0-9]*|*[!A-Za-z0-9_]*) fail "invalid assignment in $ENV_FILE: $key" ;;
+    esac
+    eval "already_set=\${$key+x}"
+    if [ "$already_set" != x ]; then
+      # This file is developer-owned configuration. Evaluate only validated
+      # assignment names and use it as defaults beneath the caller environment.
+      eval "export $assignment"
+    fi
+  done < "$ENV_FILE"
+}
+
+load_env_defaults
+
+required() {
+  eval "value=\${$1:-}"
+  [ -n "$value" ] || fail "$1 is required in $ENV_FILE or the environment"
+}
+
+agent_source() {
+  candidate=$1
+  if [ -d "$candidate" ]; then
+    realpath "$candidate"
+    return
+  fi
+  # The reference agent roots, as in ci/validate_agent_catalog.py.
+  for agent_root in "$ROOT/../templates/agents" "$ROOT/../maritime/agents"; do
+    for directory in "$agent_root/$candidate" "$agent_root/$candidate-spec"; do
+      if [ -d "$directory" ]; then
+        realpath "$directory"
+        return
+      fi
+    done
+  done
+  fail "agent directory was not found: $candidate"
+}
+
+agent_bundle() {
+  source=$(agent_source "$1")
+  if [ -f "$source/pyproject.toml" ] && [ -f "$source/geonemo-scope.json" ]; then
+    printf '%s\n' "$source"
+    return
+  fi
+  bundle="$ROOT/.build/agents/$(basename "$source")"
+  [ -f "$bundle/agent.yaml" ] && [ -f "$bundle/pyproject.toml" ] \
+    || fail "materialize this agent first: $source"
+  printf '%s\n' "$bundle"
+}
+
+agent_name() {
+  native_tree inspect "$1" \
+    | python3 -c 'import json,sys; print(json.load(sys.stdin)["name"])'
+}
+
+release_revision() {
+  revision=${1:-${GEONEMO_AGENT_REVISION:-}}
+  if [ -z "$revision" ]; then
+    command -v git >/dev/null 2>&1 || fail "git is required to derive the release revision"
+    revision=$(git -C "$ROOT" rev-parse HEAD)
+  fi
+  case "$revision" in
+    *[!A-Za-z0-9_.-]*|"") fail "release revision is not a valid image tag component" ;;
+  esac
+  [ "${#revision}" -le 128 ] || fail "release revision is longer than 128 characters"
+  printf '%s\n' "$revision"
+}
+
+release_image_tag() {
+  source=$1
+  registry=${2%/}
+  revision=$3
+  case "$registry" in
+    ""|*[!A-Za-z0-9._:/-]*|*@*) fail "--registry is not a valid registry path" ;;
+  esac
+  printf '%s/%s:%s\n' "$registry" "$(agent_name "$source")" "$revision"
+}
+
+materialize_release() {
+  source=$1
+  require_platform
+  command -v git >/dev/null 2>&1 || fail "git is required to verify the pinned Skills checkout"
+  command -v python3 >/dev/null 2>&1 || fail "Python 3 is required to materialize a release"
+  required GEONEMO_SKILLS_ROOT
+  required GEONEMO_SERVICES_CLIENT_WHEEL
+  skills_root=$(realpath "$GEONEMO_SKILLS_ROOT")
+  client_wheel=$(realpath "$GEONEMO_SERVICES_CLIENT_WHEEL")
+  [ -d "$skills_root" ] || fail "GEONEMO_SKILLS_ROOT is not a directory"
+  [ -f "$client_wheel" ] || fail "GEONEMO_SERVICES_CLIENT_WHEEL is not a file"
+  basename=$(basename "$source")
+  mkdir -p "$ROOT/.build/releases" "$ROOT/.build/package"
+  # Source provenance belongs to the developer environment: the locked Platform
+  # image intentionally has no Git client. Materialize and verify the pinned
+  # Skills checkout on the host, then use the exact locked image for NeMo's
+  # validation and package-context rendering below.
+  PYTHONPATH="$ROOT/src:$ROOT/ci${PYTHONPATH:+:$PYTHONPATH}" \
+    python3 "$ROOT/ci/materialize_release_bundle.py" \
+      --repository-root "$ROOT" \
+      --agent-dir "$source" \
+      --skills-root "$skills_root" \
+      --services-client-wheel "$client_wheel" \
+      --output-root "$ROOT/.build/releases/$basename"
+  docker run --rm \
+    --user "$(id -u):$(id -g)" \
+    --env PYTHONPATH=/repo/src \
+    --volume "$ROOT:/repo:ro" \
+    --volume "$ROOT/.build:/output" \
+    --workdir /repo \
+    "$GEONEMO_PLATFORM_IMAGE" \
+    python ci/render_package_context.py \
+      --release-root "/output/releases/$basename" \
+      --output-root "/output/package/$basename"
+  printf '%s\n' "$ROOT/.build/package/$basename"
+}
+
+resolve_image_digest() {
+  image_tag=$1
+  repository=${image_tag%:*}
+  refs=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image_tag") \
+    || fail "could not inspect published image $image_tag"
+  for ref in $refs; do
+    case "$ref" in
+      "$repository"@sha256:????????????????????????????????????????????????????????????????)
+        printf '%s\n' "$ref"
+        return
+        ;;
+    esac
+  done
+  fail "published image did not resolve to an immutable repository@sha256 reference"
+}
+
+load_provider_key() {
+  if [ -n "${GEONEMO_PROVIDER_API_KEY_FILE:-}" ]; then
+    [ -z "${NVIDIA_API_KEY:-}" ] \
+      || fail "set only one of GEONEMO_PROVIDER_API_KEY_FILE or NVIDIA_API_KEY"
+    [ ! -L "$GEONEMO_PROVIDER_API_KEY_FILE" ] \
+      || fail "GEONEMO_PROVIDER_API_KEY_FILE must not be a symlink"
+    provider_key_file=$(realpath "$GEONEMO_PROVIDER_API_KEY_FILE")
+    [ -f "$provider_key_file" ] \
+      || fail "GEONEMO_PROVIDER_API_KEY_FILE is not a regular file"
+    [ "$(stat -c '%u' "$provider_key_file")" = "$(id -u)" ] \
+      || fail "GEONEMO_PROVIDER_API_KEY_FILE must be owned by the current user"
+    [ "$(stat -c '%a' "$provider_key_file")" = 600 ] \
+      || fail "GEONEMO_PROVIDER_API_KEY_FILE must have mode 0600"
+    NVIDIA_API_KEY=$(cat "$provider_key_file")
+    case "$NVIDIA_API_KEY" in
+      ""|*'
+'*) fail "GEONEMO_PROVIDER_API_KEY_FILE must contain one non-empty line" ;;
+    esac
+    [ "${#NVIDIA_API_KEY}" -le 8192 ] \
+      || fail "GEONEMO_PROVIDER_API_KEY_FILE is unexpectedly large"
+    export NVIDIA_API_KEY
+  fi
+  required NVIDIA_API_KEY
+}
+
+require_platform() {
+  command -v docker >/dev/null 2>&1 || fail "Docker is required"
+  required GEONEMO_PLATFORM_IMAGE
+}
+
+native_tree() {
+  command -v python3 >/dev/null 2>&1 || fail "Python 3 is required"
+  PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}" \
+    python3 -m geonemo_agents.native "$@"
+}
+
+services_curl() {
+  if [ -n "${GEONEMO_SERVICES_TOKEN:-}" ]; then
+    curl -H "Authorization: Bearer $GEONEMO_SERVICES_TOKEN" "$@"
+  else
+    curl "$@"
+  fi
+}
+
+export_agent_tree() {
+  source=$1
+  output=$2
+  overwrite=${3:-false}
+  if [ -d "$source/workspace/skills" ]; then
+    if [ "$overwrite" = true ]; then
+      native_tree export "$source" "$output" --overwrite
+    else
+      native_tree export "$source" "$output"
+    fi
+  else
+    required GEONEMO_SKILLS_ROOT
+    if [ "$overwrite" = true ]; then
+      native_tree export "$source" "$output" --skills-root "$GEONEMO_SKILLS_ROOT" --overwrite
+    else
+      native_tree export "$source" "$output" --skills-root "$GEONEMO_SKILLS_ROOT"
+    fi
+  fi
+}
+
+import_agent_tree() {
+  source=$1
+  image_ref=$2
+  archive=$3
+  response=$4
+  overwrite=${5:-false}
+  required GEONEMO_SERVICES_URL
+  export_agent_tree "$source" "$archive" "$overwrite" >/dev/null
+  set -- services_curl --fail-with-body --silent --show-error \
+    --output "$response" \
+    --form "agent_root=@$archive;type=application/gzip" \
+    --form-string "image_ref=$image_ref"
+  if [ -n "${GEONEMO_AGENT_SOURCE_REPOSITORY:-}" ]; then
+    set -- "$@" --form-string "source_repository=$GEONEMO_AGENT_SOURCE_REPOSITORY"
+  fi
+  if [ -n "${GEONEMO_AGENT_SOURCE_REVISION:-}" ]; then
+    set -- "$@" --form-string "source_revision=$GEONEMO_AGENT_SOURCE_REVISION"
+  fi
+  if [ -n "${GEONEMO_AGENT_CI_PROVENANCE:-}" ]; then
+    set -- "$@" --form-string "ci_provenance=$GEONEMO_AGENT_CI_PROVENANCE"
+  fi
+  set -- "$@" "${GEONEMO_SERVICES_URL%/}/v1/agent-imports"
+  "$@"
+}
+
+commit_agent_import() {
+  import_response=$1
+  release_response=$2
+  import_id=$(jq -er '.id // .import.id' "$import_response") \
+    || fail "Services import response has no import id"
+  services_curl --fail-with-body --silent --show-error \
+    --output "$release_response" \
+    --request POST \
+    "${GEONEMO_SERVICES_URL%/}/v1/agent-imports/$import_id/commit"
+}
+
+command_name=${1:-}
+case "$command_name" in
+  agent-new)
+    shift
+    [ "$#" -ge 1 ] || fail "usage: geonemo-dev agent-new DIRECTORY [--name NAME]"
+    native_tree new "$@"
+    ;;
+  agent-validate|validate)
+    [ "$#" -eq 2 ] || fail "usage: geonemo-dev agent-validate AGENT_DIRECTORY"
+    require_platform
+    source=$(agent_source "$2")
+    docker run --rm \
+      --user "$(id -u):$(id -g)" \
+      --volume "$source:/agent:ro" \
+      --volume "$ROOT:/repo:ro" \
+      --env PYTHONPATH=/repo/src \
+      "$GEONEMO_PLATFORM_IMAGE" \
+      python /repo/ci/validate_native_agent.py --agent-dir /agent
+    ;;
+  agent-package)
+    [ "$#" -ge 2 ] \
+      || fail "usage: geonemo-dev agent-package AGENT_DIRECTORY --registry REGISTRY [--revision REVISION]"
+    source_arg=$2
+    shift 2
+    registry=""
+    revision=""
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --registry) [ "$#" -ge 2 ] || fail "--registry requires a value"; registry=$2; shift 2 ;;
+        --revision) [ "$#" -ge 2 ] || fail "--revision requires a value"; revision=$2; shift 2 ;;
+        *) fail "unknown agent-package option: $1" ;;
+      esac
+    done
+    [ -n "$registry" ] || fail "--registry is required"
+    require_platform
+    source=$(agent_source "$source_arg")
+    revision=$(release_revision "$revision")
+    image=$(release_image_tag "$source" "$registry" "$revision")
+    required GEONEMO_AGENT_RUNTIME_IMAGE
+    materialize_release "$source" >/dev/null
+    bundle="$ROOT/.build/package/$(basename "$source")"
+    platform_wheel=$(realpath "${GEONEMO_PLATFORM_WHEEL:-$ROOT/.build/platform-wheel/nemo_platform-0.5.0-py3-none-any.whl}")
+    [ -f "$platform_wheel" ] || fail "GEONEMO_PLATFORM_WHEEL is not a file"
+    docker_config=${DOCKER_CONFIG:-${HOME:?HOME is required}/.docker}
+    docker_auth_stage=""
+    cleanup_package_auth() {
+      if [ -n "$docker_auth_stage" ]; then
+        rm -f -- "$docker_auth_stage/config.json"
+        rmdir -- "$docker_auth_stage"
+      fi
+    }
+    trap cleanup_package_auth EXIT HUP INT TERM
+    set -- docker run --rm \
+      --user 0:0 \
+      --env NEMO_AGENTS_WHEEL=/workspace/nemo_platform-0.5.0-py3-none-any.whl \
+      --env GEONEMO_AGENT_RUNTIME_IMAGE="$GEONEMO_AGENT_RUNTIME_IMAGE" \
+      --volume /var/run/docker.sock:/var/run/docker.sock \
+      --volume "$bundle:/workspace/agent-spec" \
+      --volume "$platform_wheel:/workspace/nemo_platform-0.5.0-py3-none-any.whl:ro" \
+      --volume /bin/docker:/usr/local/bin/docker:ro \
+      --volume /usr/libexec/docker:/usr/local/libexec/docker:ro \
+      --workdir /workspace
+    if [ -f "$docker_config/config.json" ] && [ ! -L "$docker_config/config.json" ]; then
+      docker_auth_stage=$(mktemp -d "$ROOT/.build/docker-auth.XXXXXX")
+      install -m 0600 "$docker_config/config.json" "$docker_auth_stage/config.json"
+      set -- "$@" \
+        --env DOCKER_CONFIG=/tmp/geonemo-docker-config \
+        --volume "$docker_auth_stage/config.json:/tmp/geonemo-docker-config/config.json:ro"
+    fi
+    set -- "$@" \
+      "$GEONEMO_PLATFORM_IMAGE" \
+      nemo agents package \
+        --agent /workspace/agent-spec/agent.yaml \
+        --pyproject /workspace/agent-spec/pyproject.toml \
+        --tag "$image" \
+        --publish \
+        --registry "$registry" \
+        --push-tag "$image"
+    "$@"
+    cleanup_package_auth
+    docker_auth_stage=""
+    trap - EXIT HUP INT TERM
+    printf 'IMAGE_TAG=%s\n' "$image"
+    ;;
+  agent-export|export)
+    [ "$#" -ge 2 ] \
+      || fail "usage: geonemo-dev agent-export AGENT_DIRECTORY [--output OUTPUT.tar.gz] [--overwrite]"
+    source_arg=$2
+    shift 2
+    output=""
+    overwrite=false
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --output) [ "$#" -ge 2 ] || fail "--output requires a value"; output=$2; shift 2 ;;
+        --overwrite) overwrite=true; shift ;;
+        *) fail "unknown agent-export option: $1" ;;
+      esac
+    done
+    agent_directory=$(agent_source "$source_arg")
+    if [ -z "$output" ]; then
+      mkdir -p "$ROOT/.build/exports"
+      output="$ROOT/.build/exports/$(agent_name "$agent_directory").tar.gz"
+    fi
+    export_agent_tree "$agent_directory" "$output" "$overwrite"
+    ;;
+  agent-publish)
+    [ "$#" -eq 3 ] \
+      || fail "usage: geonemo-dev agent-publish AGENT_DIRECTORY IMAGE_DIGEST_REF"
+    command -v curl >/dev/null 2>&1 || fail "curl is required"
+    command -v jq >/dev/null 2>&1 || fail "jq is required"
+    source=$(agent_source "$2")
+    image_ref=$3
+    case "$image_ref" in
+      *@sha256:????????????????????????????????????????????????????????????????) ;;
+      *) fail "IMAGE_DIGEST_REF must be an immutable repository@sha256 reference" ;;
+    esac
+    temporary=$(mktemp -d /tmp/geonemo-agent-publish.XXXXXX)
+    case "$temporary" in /tmp/geonemo-agent-publish.*) ;; *) fail "unsafe temp path" ;; esac
+    trap 'rm -rf -- "$temporary"' EXIT HUP INT TERM
+    import_agent_tree "$source" "$image_ref" "$temporary/agent.tar.gz" "$temporary/import.json"
+    commit_agent_import "$temporary/import.json" "$temporary/release.json"
+    jq . "$temporary/release.json"
+    ;;
+  agent-release)
+    [ "$#" -ge 2 ] \
+      || fail "usage: geonemo-dev agent-release AGENT_DIRECTORY --registry REGISTRY [--revision REVISION] [--deploy] [--wait]"
+    source_arg=$2
+    shift 2
+    registry=""
+    revision=""
+    deploy=false
+    wait_for_deployment=false
+    deploy_project=${GEONEMO_GKB_PROJECT_ID:-}
+    deploy_collections=${GEONEMO_OBSERVER_COLLECTIONS:-[]}
+    deploy_ttl=${GEONEMO_AGENT_DEPLOYMENT_TTL_SECONDS:-28800}
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --registry) [ "$#" -ge 2 ] || fail "--registry requires a value"; registry=$2; shift 2 ;;
+        --revision) [ "$#" -ge 2 ] || fail "--revision requires a value"; revision=$2; shift 2 ;;
+        --deploy) deploy=true; shift ;;
+        --wait) deploy=true; wait_for_deployment=true; shift ;;
+        --project) [ "$#" -ge 2 ] || fail "--project requires a value"; deploy_project=$2; shift 2 ;;
+        --collections) [ "$#" -ge 2 ] || fail "--collections requires JSON"; deploy_collections=$2; shift 2 ;;
+        --ttl) [ "$#" -ge 2 ] || fail "--ttl requires seconds"; deploy_ttl=$2; shift 2 ;;
+        *) fail "unknown agent-release option: $1" ;;
+      esac
+    done
+    command -v curl >/dev/null 2>&1 || fail "curl is required"
+    command -v jq >/dev/null 2>&1 || fail "jq is required"
+    [ -n "$registry" ] || fail "--registry is required"
+    require_platform
+    source=$(agent_source "$source_arg")
+    revision=$(release_revision "$revision")
+    image_tag=$(release_image_tag "$source" "$registry" "$revision")
+    "$0" agent-package "$source" --registry "$registry" --revision "$revision"
+    image_ref=$(resolve_image_digest "$image_tag")
+    temporary=$(mktemp -d /tmp/geonemo-agent-release.XXXXXX)
+    case "$temporary" in /tmp/geonemo-agent-release.*) ;; *) fail "unsafe temp path" ;; esac
+    trap 'rm -rf -- "$temporary"' EXIT HUP INT TERM
+    mkdir -p "$ROOT/.build/exports"
+    archive="$ROOT/.build/exports/$(agent_name "$source")-$revision.tar.gz"
+    import_agent_tree "$source" "$image_ref" "$archive" "$temporary/import.json" true
+    commit_agent_import "$temporary/import.json" "$temporary/release.json"
+    printf 'ARCHIVE=%s\nIMAGE_REF=%s\n' "$archive" "$image_ref"
+    jq . "$temporary/release.json"
+    if [ "$deploy" = true ]; then
+      [ -n "$deploy_project" ] || fail "--project or GEONEMO_GKB_PROJECT_ID is required"
+      release_id=$(jq -er '.id // .release_id' "$temporary/release.json") \
+        || fail "Services release response has no release id"
+      agent_id=$(jq -er '.agent_id // .agent.id' "$temporary/release.json") \
+        || fail "Services release response has no agent id"
+      jq -n \
+        --arg release_id "$release_id" \
+        --arg channel candidate \
+        --arg project_id "$deploy_project" \
+        --argjson collections "$deploy_collections" \
+        --argjson ttl_seconds "$deploy_ttl" \
+        '{release_id:$release_id,channel:$channel,project_id:$project_id,collections:$collections,ttl_seconds:$ttl_seconds}' \
+        > "$temporary/deployment-request.json"
+      services_curl --fail-with-body --silent --show-error \
+        --output "$temporary/deployment.json" \
+        --request POST \
+        --header 'Content-Type: application/json' \
+        --data-binary "@$temporary/deployment-request.json" \
+        "${GEONEMO_SERVICES_URL%/}/v1/agents/$agent_id/deployments"
+      jq . "$temporary/deployment.json"
+      if [ "$wait_for_deployment" = true ]; then
+        deployment_id=$(jq -er '.id' "$temporary/deployment.json") \
+          || fail "Services deployment response has no id"
+        wait_seconds=${GEONEMO_AGENT_DEPLOY_WAIT_SECONDS:-300}
+        deadline=$(( $(date +%s) + wait_seconds ))
+        while [ "$(date +%s)" -lt "$deadline" ]; do
+          services_curl --fail-with-body --silent --show-error \
+            --output "$temporary/deployment-status.json" \
+            "${GEONEMO_SERVICES_URL%/}/v1/deployments/$deployment_id"
+          status=$(jq -r '.status // "unknown"' "$temporary/deployment-status.json")
+          case "$status" in
+            running|healthy|ready) jq . "$temporary/deployment-status.json"; exit 0 ;;
+            failed|error|expired) jq . "$temporary/deployment-status.json"; fail "deployment entered $status" ;;
+          esac
+          sleep 2
+        done
+        fail "deployment did not become ready within $wait_seconds seconds"
+      fi
+    fi
+    ;;
+  fetch-client)
+    [ "$#" -eq 1 ] || fail "usage: geonemo-dev fetch-client"
+    require_platform
+    required GEONEMO_SERVICES_CLIENT_INDEX_URL
+    export PIP_INDEX_URL=$GEONEMO_SERVICES_CLIENT_INDEX_URL
+    mkdir -p "$ROOT/.build/vendor"
+    docker run --rm \
+      --user "$(id -u):$(id -g)" \
+      --env PIP_INDEX_URL \
+      --volume "$ROOT/.build/vendor:/output" \
+      "$GEONEMO_PLATFORM_IMAGE" \
+      python -m pip download --no-deps \
+        --dest /output geonemo-services-client==0.3.0
+    python3 "$ROOT/ci/verify_services_wheel.py" \
+      --wheel "$ROOT/.build/vendor/geonemo_services_client-0.3.0-py3-none-any.whl"
+    ;;
+  materialize)
+    [ "$#" -ge 1 ] && [ "$#" -le 2 ] \
+      || fail "usage: geonemo-dev materialize [AGENT_DIRECTORY]"
+    selected_arg=${2:-}
+    require_platform
+    required GEONEMO_SKILLS_ROOT
+    required GEONEMO_SERVICES_CLIENT_WHEEL
+    required GEONEMO_SERVICES_URL
+    required GEONEMO_GKB_PROJECT_ID
+    required GEONEMO_OBSERVER_COLLECTIONS
+    required GEONEMO_PHOENIX_OTLP_ENDPOINT
+    required GEONEMO_AGENT_MODEL
+    required GEONEMO_AGENT_BASE_URL
+    skills_root=$(realpath "$GEONEMO_SKILLS_ROOT")
+    client_wheel=$(realpath "$GEONEMO_SERVICES_CLIENT_WHEEL")
+    [ -d "$skills_root" ] || fail "GEONEMO_SKILLS_ROOT is not a directory"
+    [ -f "$client_wheel" ] || fail "GEONEMO_SERVICES_CLIENT_WHEEL is not a file"
+    pinned_revision=$(tr -d '\r\n' < "$ROOT/skills.commit")
+    if [ -f "$skills_root/REVISION" ]; then
+      actual_revision=$(tr -d '\r\n' < "$skills_root/REVISION")
+    else
+      command -v git >/dev/null 2>&1 \
+        || fail "git is required to verify a geonemo-skills checkout"
+      actual_revision=$(git -C "$skills_root" rev-parse HEAD)
+    fi
+    [ "$actual_revision" = "$pinned_revision" ] \
+      || fail "GEONEMO_SKILLS_ROOT is $actual_revision; expected $pinned_revision"
+    mkdir -p "$ROOT/.build/local-inputs"
+    revision_marker="$ROOT/.build/local-inputs/skills.REVISION"
+    printf '%s\n' "$pinned_revision" > "$revision_marker"
+    mkdir -p "$ROOT/.build/agents"
+    set -- docker run --rm \
+      --user "$(id -u):$(id -g)" \
+      --env PYTHONPATH=/workspace/src \
+      --volume "$ROOT:/workspace" \
+      --volume "$skills_root/skills:/inputs/skills/skills:ro" \
+      --volume "$revision_marker:/inputs/skills/REVISION:ro" \
+      --volume "$client_wheel:/inputs/geonemo_services_client-0.3.0-py3-none-any.whl:ro" \
+      --workdir /workspace \
+      "$GEONEMO_PLATFORM_IMAGE" \
+      python ci/materialize_agent_bundles.py \
+        --skills-root /inputs/skills \
+        --services-client-wheel /inputs/geonemo_services_client-0.3.0-py3-none-any.whl \
+        --output-root /workspace/.build/agents \
+        --services-url "$GEONEMO_SERVICES_URL" \
+        --project-id "$GEONEMO_GKB_PROJECT_ID" \
+        --observer-collections-json "$GEONEMO_OBSERVER_COLLECTIONS" \
+        --phoenix-otlp-endpoint "$GEONEMO_PHOENIX_OTLP_ENDPOINT" \
+        --agent-model "$GEONEMO_AGENT_MODEL" \
+        --agent-base-url "$GEONEMO_AGENT_BASE_URL" \
+      --vision-model "${GEONEMO_VISION_MODEL:-}" \
+      --vision-base-url "${GEONEMO_VISION_BASE_URL:-}"
+    if [ -n "$selected_arg" ]; then
+      selected=$(agent_source "$selected_arg")
+      case "$selected" in
+        "$ROOT"/*) relative=${selected#"$ROOT"/} ;;
+        *) fail "agent directory must be inside $ROOT for Docker materialization" ;;
+      esac
+      set -- "$@" --agent-dir "/workspace/$relative"
+    fi
+    "$@"
+    ;;
+  invoke-local)
+    [ "$#" -eq 3 ] || fail "usage: geonemo-dev invoke-local AGENT_DIRECTORY INPUT"
+    require_platform
+    load_provider_key
+    input=$3
+    bundle=$(agent_bundle "$2")
+    set -- docker run --rm -i
+    if [ -n "${GEONEMO_DOCKER_NETWORK:-}" ]; then
+      set -- "$@" --network "$GEONEMO_DOCKER_NETWORK"
+    fi
+    if [ -n "${GEONEMO_SERVICES_TOKEN:-}" ]; then
+      set -- "$@" --env GEONEMO_SERVICES_TOKEN
+    fi
+    set -- "$@" \
+      --user "$(id -u):$(id -g)" \
+      --env NVIDIA_API_KEY \
+      --env HOME=/tmp \
+      --tmpfs /tmp:rw,noexec,nosuid,size=1g \
+      --tmpfs "/workspace:rw,nosuid,size=2g,uid=$(id -u),gid=$(id -g),mode=0700" \
+      --volume "$bundle:/input:ro" \
+      --volume "$ROOT/ci/invoke_local_agent.py:/invoke_local_agent.py:ro" \
+      --workdir /workspace \
+      "$GEONEMO_PLATFORM_IMAGE" \
+      python /invoke_local_agent.py \
+        --source-root /input --output-root /workspace --input="$input"
+    "$@"
+    ;;
+  invoke-remote)
+    [ "$#" -eq 3 ] || fail "usage: geonemo-dev invoke-remote AGENT_NAME INPUT"
+    required GEONEMO_SERVICES_URL
+    required GEONEMO_GKB_PROJECT_ID
+    set -- python3 "$ROOT/ci/invoke_remote_agent.py" \
+      --services-url "$GEONEMO_SERVICES_URL" \
+      --agent "$2" \
+      --message "$3" \
+      --project-id "$GEONEMO_GKB_PROJECT_ID" \
+      --timeout-seconds "${GEONEMO_AGENT_RUN_TIMEOUT_SECONDS:-300}"
+    if [ -n "${GEONEMO_CONVERSATION_ID:-}" ]; then
+      set -- "$@" --conversation-id "$GEONEMO_CONVERSATION_ID"
+    fi
+    if [ -n "${GEONEMO_SERVICES_TOKEN:-}" ]; then
+      set -- "$@" --token "$GEONEMO_SERVICES_TOKEN"
+    fi
+    PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}" "$@"
+    ;;
+  *)
+    fail "usage: geonemo-dev {agent-new|agent-validate|agent-package|agent-export|agent-publish|agent-release|fetch-client|materialize|invoke-local|invoke-remote} ..."
+    ;;
+esac

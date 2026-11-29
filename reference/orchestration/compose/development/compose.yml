@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The reference orchestration's development settings. deploy/compose_files.py adds this
+# file after deploy/development/compose.yml.
+services:
+  agent-service-api:
+    extends: {file: development/templates.yml, service: api}

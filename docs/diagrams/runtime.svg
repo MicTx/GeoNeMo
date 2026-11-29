@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1605" width="960" height="1605" role="img" aria-labelledby="title desc">
+<title id="title">GeoNeMo runtime by tier</title>
+<desc id="desc">Containers and state by tier.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4d4d4d"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4d4d4d"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#004831"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#952fc6"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="1604" rx="8" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#1a1a1a" font-weight="700">Runtime</text>
+<text x="16.0" y="57.0" font-size="13" fill="#666666" xml:space="preserve">The containers of the production stack by the tier that owns them, and the state each tier keeps. A toolkit-only deployment is the toolkit</text>
+<text x="16.0" y="75.2" font-size="13" fill="#666666" xml:space="preserve">column plus shared infrastructure.</text>
+<rect x="16.0" y="90.4" width="928.0" height="332.5" rx="10" fill="#f1f8e4" stroke="#76b900" stroke-width="2"/>
+<text x="30.0" y="110.4" font-size="12" fill="#004831" font-weight="700" letter-spacing="0.6">TOOLKIT</text>
+<text x="110.1" y="110.4" font-size="11.5" fill="#666666">the server image unless noted</text>
+<g transform="translate(28.0,124.4)">
+<rect x="0" y="0" width="294.7" height="79.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">services-api</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Toolkit API role: /v1 routers; forwards</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">other roles&#x27; paths</text>
+</g>
+<g transform="translate(332.7,124.4)">
+<rect x="0" y="0" width="294.7" height="79.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">services-mcp</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">MCP server over streamable HTTP, one</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">scope per caller</text>
+</g>
+<g transform="translate(637.3,124.4)">
+<rect x="0" y="0" width="294.7" height="79.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">gkb-worker</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Projects GKB artifacts into PostgreSQL;</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">the writer set of the canonical root</text>
+</g>
+<g transform="translate(28.0,213.4)">
+<rect x="0" y="0" width="294.7" height="99.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">retrieval-worker</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Runs retrieval jobs: prepare, encode,</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">persist, index</text>
+<text x="12.0" y="85.0" font-size="10.5" fill="#666666" font-weight="700">Profile</text>
+<text x="66.0" y="85.5" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">retrieval</tspan></text>
+</g>
+<g transform="translate(332.7,213.4)">
+<rect x="0" y="0" width="294.7" height="99.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">gkb-maintenance</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Compaction, event feeds and recovery</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">jobs for the GKB</text>
+</g>
+<g transform="translate(637.3,213.4)">
+<rect x="0" y="0" width="294.7" height="99.5" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">health-monitor</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Probes the services and records status</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">history</text>
+</g>
+<g transform="translate(28.0,322.9)">
+<rect x="0" y="0" width="294.7" height="82.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">database-admin</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Host-local database administration shell</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Profile</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">administration</tspan></text>
+</g>
+<g transform="translate(332.7,322.9)">
+<rect x="0" y="0" width="294.7" height="82.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">gkb-backup</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">GKB backup cycle</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Profile</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">gkb-backup</tspan></text>
+</g>
+<rect x="16.0" y="434.9" width="928.0" height="113.5" rx="10" fill="#e8f0ed" stroke="#004831" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="30.0" y="454.9" font-size="12" fill="#004831" font-weight="700" letter-spacing="0.6">PACKS</text>
+<text x="94.8" y="454.9" font-size="11.5" fill="#666666">from each pack&#x27;s compose overlay</text>
+<g transform="translate(28.0,468.9)">
+<rect x="0" y="0" width="447.0" height="61.5" rx="8" fill="#ffffff" stroke="#004831" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">vessel-storage-init</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Prepares the tool-run staging storage</text>
+</g>
+<g transform="translate(485.0,468.9)">
+<rect x="0" y="0" width="447.0" height="61.5" rx="8" fill="#ffffff" stroke="#004831" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">vessel-controller</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Run controller for the vessel-detection tool family</text>
+</g>
+<rect x="16.0" y="560.4" width="928.0" height="277.0" rx="10" fill="#f7effc" stroke="#952fc6" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="30.0" y="580.4" font-size="12" fill="#5d1682" font-weight="700" letter-spacing="0.6">APPLICATIONS</text>
+<rect x="157.1" y="568.4" width="91.9" height="16.0" rx="8" fill="#7d2aa8" stroke="none" stroke-width="0"/>
+<text x="164.1" y="580.0" font-size="10" fill="#ffffff" font-weight="700" letter-spacing="0.8">CUSTOMIZE</text>
+<text x="259.0" y="580.4" font-size="11.5" fill="#666666">reference: customize or replace</text>
+<g transform="translate(28.0,594.4)">
+<rect x="0" y="0" width="447.0" height="61.5" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">console</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Agent Console web UI</text>
+</g>
+<g transform="translate(485.0,594.4)">
+<rect x="0" y="0" width="447.0" height="61.5" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">monitoring-api</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Monitoring API role: telemetry, traces, fleet monitoring</text>
+</g>
+<g transform="translate(28.0,665.9)">
+<rect x="0" y="0" width="447.0" height="61.5" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">phoenix</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Trace UI and OTLP endpoint</text>
+</g>
+<g transform="translate(485.0,665.9)">
+<rect x="0" y="0" width="447.0" height="61.5" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">telemetry-retention</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Retention for the telemetry store</text>
+</g>
+<g transform="translate(28.0,737.4)">
+<rect x="0" y="0" width="447.0" height="82.0" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">agent-monitor</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Agent fleet monitoring</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Profile</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">agent-monitoring</tspan></text>
+</g>
+<g transform="translate(485.0,737.4)">
+<rect x="0" y="0" width="447.0" height="82.0" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">dcgm-exporter</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">GPU metrics</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Profile</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#1a1a1a" xml:space="preserve"><tspan class="m" fill="#1a1a1a">agent-monitoring</tspan></text>
+</g>
+<rect x="16.0" y="849.4" width="928.0" height="113.5" rx="10" fill="#f7effc" stroke="#952fc6" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="30.0" y="869.4" font-size="12" fill="#5d1682" font-weight="700" letter-spacing="0.6">ORCHESTRATION</text>
+<rect x="173.5" y="857.4" width="91.9" height="16.0" rx="8" fill="#7d2aa8" stroke="none" stroke-width="0"/>
+<text x="180.5" y="869.0" font-size="10" fill="#ffffff" font-weight="700" letter-spacing="0.8">CUSTOMIZE</text>
+<text x="275.4" y="869.4" font-size="11.5" fill="#666666">reference: customize or replace</text>
+<g transform="translate(28.0,883.4)">
+<rect x="0" y="0" width="447.0" height="61.5" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">agent-service-api</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Agent service API role</text>
+</g>
+<g transform="translate(485.0,883.4)">
+<rect x="0" y="0" width="447.0" height="61.5" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">agent-controller</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Deploys agents, runs conversations, routes event wakes</text>
+</g>
+<rect x="16.0" y="974.9" width="928.0" height="131.0" rx="10" fill="#eeeeee" stroke="#999999" stroke-width="2"/>
+<text x="30.0" y="994.9" font-size="12" fill="#333333" font-weight="700" letter-spacing="0.6">SHARED INFRASTRUCTURE</text>
+<text x="252.6" y="994.9" font-size="11.5" fill="#666666">third-party images</text>
+<g transform="translate(28.0,1008.9)">
+<rect x="0" y="0" width="294.7" height="79.0" rx="8" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#333333" font-weight="700">postgres</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">PostgreSQL with PostGIS; schemas</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">owned per tier</text>
+</g>
+<g transform="translate(332.7,1008.9)">
+<rect x="0" y="0" width="294.7" height="79.0" rx="8" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#333333" font-weight="700">nemo-platform</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">NeMo Platform: agent deployments,</text>
+<text x="12.0" y="62.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">models, GPU jobs. Private</text>
+</g>
+<g transform="translate(637.3,1008.9)">
+<rect x="0" y="0" width="294.7" height="79.0" rx="8" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#333333" font-weight="700">web-ingress</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">TLS ingress</text>
+</g>
+<text x="16.0" y="1129.9" font-size="12" fill="#1a1a1a" font-weight="700" letter-spacing="0.8">STATE AND WHO OWNS IT</text>
+<g transform="translate(16.0,1141.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">catalog</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Catalog records and footprints, layers and the ontology, event feeds.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">PostgreSQL schema</text>
+</g>
+<g transform="translate(485.0,1141.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">geonemo_gkb</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">GKB projections. Rebuildable from the canonical root.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">PostgreSQL schema</text>
+</g>
+<g transform="translate(16.0,1233.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">geonemo_retrieval</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Embedding jobs, corpora and the artifact registry.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">PostgreSQL schema</text>
+</g>
+<g transform="translate(485.0,1233.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">geonemo_tools</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Tool-run records.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">PostgreSQL schema</text>
+</g>
+<g transform="translate(16.0,1325.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">geonemo_telemetry</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Traces and reports for monitoring.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">PostgreSQL schema</text>
+</g>
+<g transform="translate(485.0,1325.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#952fc6" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#5d1682" font-weight="700">geonemo_agents</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Releases, deployments, instances, conversations, runs and wakes.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">PostgreSQL schema</text>
+</g>
+<g transform="translate(16.0,1417.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Canonical GKB root</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Authoritative knowledge. One writer set per root.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Markdown on disk</text>
+</g>
+<g transform="translate(485.0,1417.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Vector indexes</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Retrieval indexes, provisioned by the operator.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Milvus, optional</text>
+</g>
+<g transform="translate(16.0,1509.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#004831" font-weight="700">Media and staging</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Products, chips and tool-run staging.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">files on disk</text>
+</g>
+<g transform="translate(485.0,1509.9)">
+<rect x="0" y="0" width="459.0" height="82.0" rx="8" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#333333" font-weight="700">NeMo Platform</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#1a1a1a" xml:space="preserve">Agent deployments, files and GPU jobs.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#666666" font-weight="700">Kind</text>
+<text x="66.0" y="69.0" font-size="12.5" fill="#1a1a1a" xml:space="preserve">private</text>
+</g>
+</svg>

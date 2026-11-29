@@ -1,0 +1,3 @@
+# Harbor setback planning: construct the buffer in metre units
+
+The synthetic Harbor planning request asks for a fixed-distance exclusion belt around a pier. Its input geometry is longitude and latitude in degrees. The casebook requires transformation into the approved local projected coordinate system before constructing the metre-distance buffer. The returned boundary may then be transformed back to the requested map coordinates. Applying the requested number directly as degrees is rejected. This is a distance-construction rule; checking the order of longitude and latitude in an API bounding box is a separate validation.

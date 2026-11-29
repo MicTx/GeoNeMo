@@ -1,0 +1,21 @@
+{
+  "source_commit": "95ec6785266f284d4bfe9c0d7a56f5390243a6b1",
+  "base_image": "milvusdb/milvus@sha256:b9a5b6383c841d4b835ec348893f0d576df90066d7383b49939a50582ffa4aee",
+  "native_libraries_rebuilt": false,
+  "upstream": [
+    "https://github.com/milvus-io/milvus/pull/53367",
+    "https://github.com/milvus-io/milvus/pull/53290"
+  ],
+  "inputs": {
+    "source.tar.gz": "e2d14007b8851b3d310eb149eb25c97252d71d0c307533a3d46d6a0c1d03b900",
+    "53367.diff": "835a6a94b66aa653b9eb761605d2fa52de7b6832aa33801cd566ac9057909832",
+    "53290.diff": "1e756bf26d24b802829e097c19fd72ed1682337c729e80b084ec4f9b16f5b39b",
+    "geonemo-etcd-startup-backport.patch": "d525d9d8bd52bdd8db28e3c1320bfd844ee78d9db79230020270aedde3d4bebd",
+    "Dockerfile.builder": "d4977046079caf4aabf42286be06643ab1ed75a0400a74c3c0460f7d52daad13",
+    "Dockerfile.final": "0dac370b96b3937f35ef86e4bb7e6cfa7f7fa36bd73d613aa0d711ac19c6ad6a",
+    "build-go.sh": "d699fd0f0e1d1446bbba4523b0dd85d7cf5cef92a85121ddf6d75b7544ff6974",
+    "geonemo-etcd-startup-tests.patch": "724db5c7f8c703c9622b2246b92a186c06f60d4116e00c4b18d7baeea49c85b5",
+    "downloads-manifest.json": "02ccad0a7c1db44cee945ef5533e365797ea578e1ca3936094f4e78693c7be2c",
+    "qualify-cpu-fixture.py": "275ef99cfc4141fa23a6f0ba0756a515683cf295f3270fafe4afc46736b2d1d8"
+  }
+}

@@ -1,0 +1,3 @@
+# Atlas chip export: retain the pixel-corner affine convention
+
+The fictional Atlas chip export records a native raster window and its affine transform. Its metadata convention locates the upper-left pixel corner, not the centre of that pixel. To obtain a pixel centre, the reader applies half a column and half a row through the affine transform. The export already follows the corner convention, so the importer must not silently shift every chip by half a pixel. Reviewers check a known grid intersection to diagnose alignment. Height units and vertical datums are unrelated to this horizontal registration check.

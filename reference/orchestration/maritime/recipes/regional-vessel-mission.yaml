@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The maritime regional mission, as the regional-eo-observer role runs it today (design
+# section 6.5). Validated against
+# contracts/schemas/recipe/recipe-v1.schema.json, and its role must match the agent
+# definition (python3 ci/check_recipes.py).
+schema: geonemo.recipe/v1
+name: regional-vessel-mission
+description: >-
+  Discover the supported optical imagery whose footprint overlaps the owner's region,
+  process each product and publish its ship finding, then publish regional assessments
+  over the committed findings, in groups of at most 200. A wake starts a new sweep of the
+  same region. The role keeps the confirmed region and its progress in its checkpoint; the
+  agent service does not interpret mission stages.
+roles:
+  - name: regional-eo-observer
+    tools:
+      - agent_task_get
+      - agent_task_commit
+      - catalog_scan
+      - catalog_record
+      - gkb_read
+      - gkb_search
+      - sentinel_2_vessel_detection_start
+      - vessel_detection_get_status
+      - vessel_detection_get_result
+      - vessel_detection_render_report
+      - ship_finding_publish
+      - gkb_publish
+      - regional_assessment_publish
+    skills:
+      - geonemo-imagery-discovery
+      - geonemo-sentinel-2-vessel-detection
+      - geonemo-ship-knowledge
+      - geonemo-gkb-research
+      - geonemo-gkb-publish
+      - geonemo-agent-execution
+inputs:
+  - name: region
+    description: >-
+      A GeoJSON Polygon or MultiPolygon in WGS84. The role never infers a missing region;
+      it asks the owner.
+    required: true
+  - name: collections
+    description: The collections to search, among the deployment's granted collections.
+    required: true
+triggers:
+  - kind: manual
+  - kind: event
+    source: catalog
+    selector:
+      filters: [sensor, platform, product, modality, instrument]
+      region: true
+  - kind: schedule
+    forms: [at, interval]
+produces:
+  - kind: observation
+    document_type: finding
+    extension: geonemo.ship-detection/v4
+    tool: ship_finding_publish
+  - kind: inference
+    document_type: summary
+    extension: geonemo.regional-ship-assessment/v1
+    tool: regional_assessment_publish

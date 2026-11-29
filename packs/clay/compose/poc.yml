@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Opt-in overlay after deploy/gateway-poc.yml; Clay shares its gateway.
+# Relative paths resolve from deploy/, the directory of the first Compose file.
+services:
+  retrieval-worker:
+    environment:
+      GEONEMO_CLAY_ENABLED: '1'
+      GEONEMO_CLAY_GATEWAY_API_KEY: ${GEONEMO_CLAY_GATEWAY_API_KEY:?Set the locally hosted Clay server key}
+  services-api:
+    environment:
+      GEONEMO_CLAY_ENABLED: '1'
+      GEONEMO_CLAY_GATEWAY_API_KEY: ${GEONEMO_CLAY_GATEWAY_API_KEY:?Set the locally hosted Clay server key}
+  services-mcp:
+    environment:
+      GEONEMO_CLAY_ENABLED: '1'
+      GEONEMO_CLAY_GATEWAY_API_KEY: ${GEONEMO_CLAY_GATEWAY_API_KEY:?Set the locally hosted Clay server key}
+  local-gateway:
+    command:
+    - -f
+    - /config/clay-gateway-poc.yaml
+    restart: 'no'
+    depends_on:
+    - clay
+    environment:
+      GEONEMO_CLAY_GATEWAY_API_KEY: ${GEONEMO_CLAY_GATEWAY_API_KEY:?Set the locally hosted Clay caller key}
+  clay:
+    image: ${GEONEMO_CLAY_IMAGE:-geonemo-clay:local}
+    build:
+      context: ..
+      dockerfile: packs/clay/images/Dockerfile
+    restart: 'no'
+    volumes:
+    - ${GEONEMO_CLAY_CHECKPOINT:?Set the checksum-verified Clay checkpoint path}:/weights/clay-v1.5.ckpt:ro
+    shm_size: 1gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            device_ids:
+            - ${GEONEMO_CLAY_GPU:-1}
+            capabilities:
+            - gpu
+    networks:
+    - backend

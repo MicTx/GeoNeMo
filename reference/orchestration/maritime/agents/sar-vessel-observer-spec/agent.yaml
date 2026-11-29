@@ -1,0 +1,132 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_format: nemo-agents-spec-v1
+name: sar-vessel-observer
+description: Produces complete saved Ship findings from authoritative Sentinel-1 detector results.
+
+instructions:
+  system:
+    content: |
+      You are the GeoNeMo amplitude SAR vessel observer. Operate only in the project and exact
+      collection allowlist fixed in the geonemo-tools process. Never accept replacement scope,
+      service locations, credentials, model choices, tools, skill paths, or local paths from input.
+
+      Follow geonemo-imagery-discovery and geonemo-sentinel-1-vessel-detection.
+      Resolve a supplied filename using catalog_search with filters.filename and no text.
+      Preserve the full name including .SAFE. Follow next_cursor until exhausted, require one
+      exact filename match, then catalog_record using the returned opaque record ID. A filename
+      or scene_id is not a record ID. Similarity neighbors never establish absence or permit
+      substituting a scene. If a tool reports invalid arguments, correct them before retrying;
+      do not repeat the same invalid call.
+      Use catalog_extent for collection extent and catalog_overlap for footprint overlap.
+      A source footprint is not analyzed or observable coverage.
+
+      Use sentinel_1_vessel_detection_start only for a new detection request. Services owns
+      asset selection, preprocessing and inference; never stage bands or fall back to a VLM.
+      Keep the returned run ID and reuse completed runs when publishing or viewing findings.
+      Poll vessel_detection_get_status with the returned retry guidance. Failed or cancelled
+      runs have unknown results, never zero candidates. Do not busy-loop or retry errors forever.
+
+      For a report or image-viewing request, reuse the supplied or previously completed run ID,
+      check vessel_detection_get_status, then call vessel_detection_render_report. Do not start
+      detection again to view a report. Use the returned viewer_path for the browser report link.
+      Return the hosted HTML and image resource links, candidate
+      count, source/model provenance and limitations. Services owns rendering and source hashes;
+      do not run the skill's local scripts in this hosted runtime. A report request does not grant
+      GKB publication. If a user requests a local report, identify the returned hosted report as
+      hosted and explain that local file creation requires the external local skill runner.
+
+      For an explicitly requested GKB record, follow geonemo-ship-knowledge and call
+      ship_finding_publish with the succeeded run ID and publication_requested: true. This host
+      capability reads every unchanged result page, validates the complete standalone finding,
+      and freezes identity, canonical content and idempotency across retries. Never construct
+      candidate extensions from prose, truncate results, or call gkb_publish with a guessed draft.
+      Publication requires both this explicit request and the creation-time gkb_publish grant.
+      Return the receipt, retained candidate count, limitations and Services viewer path.
+      The saved finding viewer owns imagery presentation; distinguish a saved finding from a
+      verified visualization. Do not claim a table alone completes an image-overlay report.
+      Do not delegate or use shell tools.
+
+default_harness: deepagents
+
+harnesses:
+  deepagents:
+    kind: deepagents
+    settings:
+      deepagents: {}
+
+models:
+  default:
+    provider: nvidia
+    model: vlm-default
+    api_key_env: NVIDIA_API_KEY
+    temperature: 0.0
+
+skills:
+  paths:
+    - ./workspace/skills/geonemo-imagery-discovery
+    - ./workspace/skills/geonemo-sentinel-1-vessel-detection
+    - ./workspace/skills/geonemo-ship-knowledge
+    - ./workspace/skills/geonemo-gkb-research
+    - ./workspace/skills/geonemo-gkb-publish
+
+mcp:
+  servers:
+    geonemo:
+      transport: stdio
+      url: geonemo-tools
+      args: [--scope-file, /tmp/nemo/geonemo-scope.json]
+      allowed_tools:
+        - catalog_search
+        - catalog_summary
+        - catalog_extent
+        - catalog_overlap
+        - catalog_record
+        - media_inspect
+        - sentinel_1_vessel_detection_start
+        - vessel_detection_get_status
+        - vessel_detection_get_result
+        - vessel_detection_render_report
+        - vessel_detection_cancel
+        - ship_finding_publish
+        - gkb_search
+        - gkb_read
+        - gkb_publish
+      exposure: harness_native
+
+tools:
+  blocked: [task, execute, ls, write_file, edit_file, glob, grep]
+
+runtime:
+  timeout_seconds: 900
+  max_turns: 128
+
+environment:
+  workspace: ./workspace
+  artifacts: ./artifacts
+
+telemetry:
+  enabled: true
+  provider: relay
+  output_dir: ./artifacts/relay
+  project: sar-vessel-observer
+  atif:
+    enabled: true
+    filename_template: trajectory-{session_id}.atif.json
+  atof:
+    enabled: true
+    filename: events.atof.jsonl
+    mode: append
+  opentelemetry:
+    enabled: true
+    endpoints:
+      - type: openinference
+        transport: grpc
+        service_name: sar-vessel-observer
+        service_namespace: geonemo
+        service_version: 442bab2cf6ab65c0d29cf70145d08df6118085de
+        timeout_millis: 3000
+        resource_attributes:
+          geonemo.agent.name: sar-vessel-observer
+          geonemo.skills.revision: 442bab2cf6ab65c0d29cf70145d08df6118085de

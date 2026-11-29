@@ -1,0 +1,88 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The maritime use case's tools, and what an agent definition needs before the agent
+# service admits them (design sections 2.4 and 6.5). The agent service loads this file
+# from each use-case root it is configured with (agents.use_case_roots; see
+# reference/orchestration/agent-service/tool_requirements.py). Without this root it admits
+# none of these tools, and every other role as before. The file's contract is
+# contracts/schemas/tool-requirements/tool-requirements-v1.schema.json, which
+# ci/check_tool_requirements.py checks in CI.
+schema: geonemo.tool-requirements/v1
+tools:
+  - sentinel_1_vessel_detection_start
+  - sentinel_2_vessel_detection_start
+  - vessel_detection_get_status
+  - vessel_detection_get_result
+  - vessel_detection_render_report
+  - vessel_detection_cancel
+  - ship_finding_publish
+  - collection_work_get
+  - regional_discover
+  - regional_report_publish
+  - regional_assessment_publish
+  - stage_raster
+  - ship_analyze
+  - ship_finalize
+  - ship_publish
+# Tools that read imagery: a deployment or instance that grants one names a collection.
+collection_tools:
+  - stage_raster
+  - regional_discover
+  - regional_report_publish
+  - sentinel_1_vessel_detection_start
+  - sentinel_2_vessel_detection_start
+  - vessel_detection_render_report
+# Tools that send images to the deployment's model themselves: the model must accept
+# images, and the tool gets the model's endpoint, model ID and key.
+vision_tools:
+  - ship_analyze
+# Tools that only retired roles use (#91). The agent service still admits them, so it can
+# name them, but launches no agent instance from a release that grants one.
+retired_tools:
+  - collection_work_get
+  - regional_discover
+  - regional_report_publish
+# Checked in this order, before the agent service's own. The first one that a definition
+# granting one of `tools` misses refuses it, with `message` or a message naming the tool
+# and what it needs.
+requirements:
+  - tools: [stage_raster, ship_analyze, ship_finalize, ship_publish]
+    skill: geonemo-ship-analysis
+    message: ship tools require the geonemo-ship-analysis skill
+  - tools: [collection_work_get]
+    skill: geonemo-imagery-discovery
+  - tools: [regional_discover]
+    skill: geonemo-imagery-discovery
+  - tools: [regional_report_publish]
+    skill: geonemo-ship-knowledge
+  - tools: [regional_assessment_publish]
+    skill: geonemo-ship-knowledge
+  - tools: [sentinel_1_vessel_detection_start]
+    skill: geonemo-sentinel-1-vessel-detection
+  - tools: [sentinel_2_vessel_detection_start]
+    skill: geonemo-sentinel-2-vessel-detection
+  - tools: [ship_finding_publish]
+    skill: geonemo-ship-knowledge
+  - tools: [ship_finding_publish]
+    tool: gkb_publish
+  - tools: [vessel_detection_render_report]
+    any_skill: [geonemo-sentinel-1-vessel-detection, geonemo-sentinel-2-vessel-detection]
+    message: vessel_detection_render_report requires a vessel detection skill
+# The toolkit routes the tools call. A workload credential that grants one of `tools` may
+# call the routes the agent service grants to its own tool `routes_of` (decision P30). The
+# maritime pack names the tools for its own routes (vessel detection, Ship visualizations).
+route_grants:
+  - tools: [stage_raster, ship_analyze]
+    routes_of: media_inspect
+  - tools: [ship_finding_publish]
+    routes_of: catalog_record
+  - tools: [ship_publish]
+    routes_of: gkb_publish
+  - tools: [regional_report_publish, regional_assessment_publish]
+    routes_of: gkb_read
+# GKB extensions whose evidence the maritime pack checks before a durable task's
+# publication is frozen (decision P213). Without the pack, publishing one is refused.
+evidence_extensions:
+  - geonemo.ship-detection/
+  - geonemo.regional-ship-assessment/

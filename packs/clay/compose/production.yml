@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Production-only overlay. No public endpoints or development auth overrides.
+services:
+  services-api:
+    environment:
+      GEONEMO_CLAY_ENABLED: '1'
+      GEONEMO_CLAY_GATEWAY_API_KEY: ${GEONEMO_CLAY_GATEWAY_API_KEY:?set private Clay gateway key}
+  services-mcp:
+    environment:
+      GEONEMO_CLAY_ENABLED: '1'
+      GEONEMO_CLAY_GATEWAY_API_KEY: ${GEONEMO_CLAY_GATEWAY_API_KEY:?set private Clay gateway key}
+  retrieval-worker:
+    environment:
+      GEONEMO_CLAY_ENABLED: '1'
+      GEONEMO_CLAY_GATEWAY_API_KEY: ${GEONEMO_CLAY_GATEWAY_API_KEY:?set private Clay gateway key}
+  nemo-platform:
+    environment:
+      GEONEMO_NEMO_GPU_RESERVED_UUIDS: '["${GEONEMO_CLAY_GPU_UUID:?set reserved physical GPU UUID}"]'
+  local-gateway:
+    image: ${GEONEMO_CLAY_GATEWAY_IMAGE:?set immutable packaged gateway digest}
+    command: ['-f', /app/clay-gateway-production.yaml]
+    user: '65532:65532'
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    environment:
+      GEONEMO_CLAY_GATEWAY_API_KEY: ${GEONEMO_CLAY_GATEWAY_API_KEY:?set private Clay gateway key}
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+    networks: [backend]
+  clay:
+    image: ${GEONEMO_CLAY_IMAGE:?set immutable Clay image digest}
+    runtime: nvidia
+    restart: unless-stopped
+    shm_size: 1gb
+    volumes:
+    - type: bind
+      source: ${GEONEMO_CLAY_CHECKPOINT:?set verified checkpoint path}
+      target: /weights/clay-v1.5.ckpt
+      read_only: true
+      bind: {create_host_path: false}
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            device_ids: ['${GEONEMO_CLAY_GPU_UUID:?set reserved physical GPU UUID}']
+            capabilities: [gpu]
+    healthcheck:
+      test: [CMD, python3, '-c', "import subprocess, urllib.request; subprocess.run(['nvidia-smi', '--query-gpu=uuid', '--format=csv,noheader'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3); urllib.request.urlopen('http://127.0.0.1:8000/v2/models/clay_s2/ready', timeout=3).read()"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 120s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+    networks: [backend]

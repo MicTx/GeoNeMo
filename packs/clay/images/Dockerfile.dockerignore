@@ -1,0 +1,14 @@
+# Build context for the Clay Dockerfile: the repository root, limited to what it copies.
+*
+!LICENSE
+!NOTICE
+!packs/clay/
+!packs/clay/images/model_repository/
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+packs/clay/compose
+packs/clay/configs
+packs/clay/pyproject.toml
+packs/clay/ci
+**/docs

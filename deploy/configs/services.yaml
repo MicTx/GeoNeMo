@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Non-secret service defaults. Environment variables in .env.example override
+# deployment-specific endpoints, credentials, roots, and retention settings.
+api:
+  prefix: /v1
+  trusted_network: true
+
+gkb:
+  enabled: true
+  compaction_target_mib: 256
+  compaction_max_artifacts: 50000
+  compaction_grace_minutes: 15
+  loose_retention_days: 7
+  backup_interval_minutes: 5
+
+catalog:
+  h3_resolutions: [5, 7]
+  h3_max_cells_per_record: 256
+  future_date_warning_days: 30
+  backfill_chunk_size: 100
+
+telemetry:
+  error_max_records: 10000
+  error_retention_days: 30
+  event_max_records: 50000
+  event_retention_days: 30
+  retention_interval_seconds: 3600
+
+status:
+  poll_interval_seconds: 60
+  stale_after_seconds: 180
+  observation_retention_days: 30
+  incident_retention_days: 365
+
+vessel_reports:
+  retained_max_bytes: 53687091200
+  retained_min_free_bytes: 1073741824
+  # Native 10 m Sentinel-2 RGB tiles can approach 345 MiB before PNG compression.
+  max_artifact_bytes: 402653184
+  max_total_bytes: 536870912
+  max_source_bytes: 1610612736
+  max_source_pixels: 200000000
+  max_candidates: 50000
+  timeout_seconds: 300
+  retention_days: 7
+
+agents:
+  operation_wait_seconds: 3600
+  # The use cases whose tools the agent service admits: the maritime use case's
+  # tool-requirements.yaml, which the server image copies from
+  # reference/orchestration/maritime/ (design section 2.4).
+  use_case_roots:
+    - /app/orchestration/maritime
+
+# Has no effect: the retired collection sweeps are removed (#91).
+collection_workflows:
+  enabled: false

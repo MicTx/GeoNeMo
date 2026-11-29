@@ -1,0 +1,3 @@
+# Plateau vertical-reference comparison: verify the datum transform
+
+The fictional Plateau cross-product comparison uses two elevation releases with the same metre unit but different vertical reference surfaces. The comparison requires a verified datum transformation before interpreting their height offset as terrain change. Fixing a unit label does not align these reference surfaces, and a constant unexplained offset is not accepted as erosion or uplift. The processing receipt retains both source reference definitions. This is a cross-product datum task, distinct from the single-release import whose numeric samples were already metres but whose interface displayed the wrong unit.

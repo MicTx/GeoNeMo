@@ -1,0 +1,3 @@
+# Plateau elevation import: repair the unit label without rescaling
+
+The fictional Plateau elevation release stores all height samples in metres. A user-interface import mistakenly labels those same numbers as feet. The release note directs operators to correct the metadata unit label and leave the stored sample values unchanged. Multiplying or dividing those values would create a second error because the source numbers already use the intended unit. The check is a unit-label repair for this particular release. It does not reconcile different vertical reference surfaces or establish an absolute sea-level datum.

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geonemo.nvidia.com/schemas/gkb.review-v1.schema.json",
+  "title": "GeoNemo GKB review decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reviewer", "state", "target_artifact_id"],
+  "properties": {
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "state": {
+      "type": "string",
+      "enum": ["promoted", "rejected", "reviewed"]
+    },
+    "target_artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+}

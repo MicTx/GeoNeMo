@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+services:
+  console:
+    image: ${GEONEMO_CONSOLE_IMAGE:-geonemo-services-console:local}
+    build:
+      context: ..
+      dockerfile: console.Dockerfile
+    restart: unless-stopped
+    environment:
+      GEONEMO_SERVICES_API_URL: ${GEONEMO_CONSOLE_API_URL:?set GEONEMO_CONSOLE_API_URL}
+      GEONEMO_CONSOLE_ENVIRONMENT: production-backed-development
+      GEONEMO_SERVICES_GIT_SHA: ${GEONEMO_SERVICES_GIT_SHA:-unknown}
+      PORT: ${GEONEMO_CONSOLE_PORT:-3101}
+    # Linux host networking lets the server-side BFF reach an API or SSH
+    # tunnel that remains safely bound to host loopback.
+    network_mode: host

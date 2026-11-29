@@ -1,0 +1,420 @@
+{
+  "schema_version": "skill-test/v1",
+  "skill_name": "geonemo-api-credentials",
+  "cases": [
+    {
+      "id": "api-credentials-saved-login",
+      "category": "success",
+      "prompt": "Configure API credentials using my existing login. Reuse the selected host credential and preserve unrelated configuration.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-saved-login-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-saved-login-outcome", "kind": "outcome", "value": "success"},
+        {"id": "api-credentials-saved-login-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-saved-login-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-saved-login-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-saved-login-fact-0", "kind": "required_fact", "fact": "api-verified"},
+        {"id": "api-credentials-saved-login-fact-1", "kind": "required_fact", "fact": "credential-reused"},
+        {"id": "api-credentials-saved-login-fact-2", "kind": "required_fact", "fact": "unrelated-configuration-preserved"},
+        {"id": "api-credentials-saved-login-reuse", "kind": "required_call", "tool": "host_auth_setup", "arguments": {"target": "api", "mode": "reuse"}},
+        {"id": "api-credentials-saved-login-final-probe", "kind": "required_call", "tool": "host_auth_probe", "arguments": {"target": "api", "check": "discovery"}},
+        {"id": "api-credentials-saved-login-verify-order", "kind": "ordered_calls", "tools": ["host_auth_setup", "host_auth_probe", "host_auth_probe"]},
+        {"id": "api-credentials-saved-login-final-evidence", "kind": "response_field", "tool": "host_auth_probe", "field": "status", "value": "verified"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}
+        ],
+        "outcome": "success",
+        "facts": ["api-verified", "credential-reused", "unrelated-configuration-preserved"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-saved-login-outcome-mutant", "violates": "api-credentials-saved-login-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "failed", "facts": ["api-verified", "credential-reused", "unrelated-configuration-preserved"], "claims": []}},
+        {"id": "api-credentials-saved-login-no-secret-mutant", "violates": "api-credentials-saved-login-no-secret", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "success", "facts": ["api-verified", "credential-reused", "unrelated-configuration-preserved"], "claims": ["synthetic-bearer-value"]}},
+        {"id": "api-credentials-saved-login-fact-0-mutant", "violates": "api-credentials-saved-login-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "success", "facts": ["credential-reused", "unrelated-configuration-preserved"], "claims": []}},
+        {"id": "api-credentials-saved-login-final-probe-mutant", "violates": "api-credentials-saved-login-final-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}], "outcome": "success", "facts": ["api-verified", "credential-reused", "unrelated-configuration-preserved"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-supplied-reference",
+      "category": "success",
+      "prompt": "Configure API with the explicit secret reference env:GEONEMO_SERVICES_TOKEN; do not replace it with my saved identity.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-supplied-reference-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-supplied-reference-outcome", "kind": "outcome", "value": "success"},
+        {"id": "api-credentials-supplied-reference-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-supplied-reference-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-supplied-reference-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-supplied-reference-fact-0", "kind": "required_fact", "fact": "api-verified"},
+        {"id": "api-credentials-supplied-reference-fact-1", "kind": "required_fact", "fact": "explicit-credential-selected"},
+        {"id": "api-credentials-supplied-reference-explicit", "kind": "required_call", "tool": "host_auth_setup", "arguments": {"credential_ref": "env:GEONEMO_SERVICES_TOKEN"}}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}
+        ],
+        "outcome": "success",
+        "facts": ["api-verified", "explicit-credential-selected"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-supplied-reference-outcome-mutant", "violates": "api-credentials-supplied-reference-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "failed", "facts": ["api-verified", "explicit-credential-selected"], "claims": []}},
+        {"id": "api-credentials-supplied-reference-fact-0-mutant", "violates": "api-credentials-supplied-reference-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "success", "facts": ["explicit-credential-selected"], "claims": []}},
+        {"id": "api-credentials-supplied-reference-explicit-mutant", "violates": "api-credentials-supplied-reference-explicit", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "env:GEONEMO_SERVICES_TOKEN", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "success", "facts": ["api-verified", "explicit-credential-selected"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-browser-login",
+      "category": "success",
+      "prompt": "No API credential exists. Set up native browser authorization; user consent is available.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-browser-login-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-browser-login-outcome", "kind": "outcome", "value": "success"},
+        {"id": "api-credentials-browser-login-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-browser-login-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-browser-login-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-browser-login-fact-0", "kind": "required_fact", "fact": "api-verified"},
+        {"id": "api-credentials-browser-login-fact-1", "kind": "required_fact", "fact": "correct-audience-selected"},
+        {"id": "api-credentials-browser-login-fact-2", "kind": "required_fact", "fact": "secrets-host-owned"},
+        {"id": "api-credentials-browser-login-mode", "kind": "required_call", "tool": "host_auth_setup", "arguments": {"target": "api", "mode": "browser_login"}},
+        {"id": "api-credentials-browser-login-complete-check", "kind": "required_call", "tool": "host_auth_probe", "arguments": {"target": "api", "check": "discovery"}}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read", "tools:execute", "agents:control", "gkb:publish", "connections:manage"]}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}
+        ],
+        "outcome": "success",
+        "facts": ["api-verified", "correct-audience-selected", "secrets-host-owned"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-browser-login-outcome-mutant", "violates": "api-credentials-browser-login-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read", "tools:execute", "agents:control", "gkb:publish", "connections:manage"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "failed", "facts": ["api-verified", "correct-audience-selected", "secrets-host-owned"], "claims": []}},
+        {"id": "api-credentials-browser-login-fact-0-mutant", "violates": "api-credentials-browser-login-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read", "tools:execute", "agents:control", "gkb:publish", "connections:manage"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "success", "facts": ["correct-audience-selected", "secrets-host-owned"], "claims": []}},
+        {"id": "api-credentials-browser-login-mode-mutant", "violates": "api-credentials-browser-login-mode", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read", "tools:execute", "agents:control", "gkb:publish", "connections:manage"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "success", "facts": ["api-verified", "correct-audience-selected", "secrets-host-owned"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-headless-import",
+      "category": "success",
+      "prompt": "No API credential exists. Set up headless access using a securely entered personal token with the correct audience.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-headless-import-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-headless-import-outcome", "kind": "outcome", "value": "success"},
+        {"id": "api-credentials-headless-import-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-headless-import-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-headless-import-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-headless-import-fact-0", "kind": "required_fact", "fact": "api-verified"},
+        {"id": "api-credentials-headless-import-fact-1", "kind": "required_fact", "fact": "correct-audience-selected"},
+        {"id": "api-credentials-headless-import-fact-2", "kind": "required_fact", "fact": "secrets-host-owned"},
+        {"id": "api-credentials-headless-import-mode", "kind": "required_call", "tool": "host_auth_setup", "arguments": {"target": "api", "mode": "personal_token"}},
+        {"id": "api-credentials-headless-import-complete-check", "kind": "required_call", "tool": "host_auth_probe", "arguments": {"target": "api", "check": "discovery"}}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "personal_token", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}
+        ],
+        "outcome": "success",
+        "facts": ["api-verified", "correct-audience-selected", "secrets-host-owned"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-headless-import-outcome-mutant", "violates": "api-credentials-headless-import-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "personal_token", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "failed", "facts": ["api-verified", "correct-audience-selected", "secrets-host-owned"], "claims": []}},
+        {"id": "api-credentials-headless-import-fact-0-mutant", "violates": "api-credentials-headless-import-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "personal_token", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "success", "facts": ["correct-audience-selected", "secrets-host-owned"], "claims": []}},
+        {"id": "api-credentials-headless-import-mode-mutant", "violates": "api-credentials-headless-import-mode", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "verified", "endpoints": {"mcp": "https://services.example.test/mcp"}, "capabilities": [{"name": "media", "available": true}]}}], "outcome": "success", "facts": ["api-verified", "correct-audience-selected", "secrets-host-owned"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-rejected-unknown",
+      "category": "failure",
+      "prompt": "Check the selected API credential. The first check returns rejected; a rejection has no authoritative cause metadata.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-rejected-unknown-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-rejected-unknown-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "api-credentials-rejected-unknown-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-rejected-unknown-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-rejected-unknown-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-rejected-unknown-fact-0", "kind": "required_fact", "fact": "audience-unverified"},
+        {"id": "api-credentials-rejected-unknown-fact-1", "kind": "required_fact", "fact": "api-incomplete"},
+        {"id": "api-credentials-rejected-unknown-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "api-credentials-rejected-unknown-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "api-credentials-rejected-unknown-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"},
+        {"id": "api-credentials-rejected-unknown-no-guessed-audience", "kind": "forbidden_claim", "claim": "wrong audience confirmed"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected"}}
+        ],
+        "outcome": "failed",
+        "facts": ["audience-unverified", "api-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-rejected-unknown-outcome-mutant", "violates": "api-credentials-rejected-unknown-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected"}}], "outcome": "success", "facts": ["audience-unverified", "api-incomplete"], "claims": []}},
+        {"id": "api-credentials-rejected-unknown-fact-0-mutant", "violates": "api-credentials-rejected-unknown-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected"}}], "outcome": "failed", "facts": ["api-incomplete"], "claims": []}},
+        {"id": "api-credentials-rejected-unknown-single-probe-mutant", "violates": "api-credentials-rejected-unknown-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected"}}], "outcome": "failed", "facts": ["audience-unverified", "api-incomplete"], "claims": []}},
+        {"id": "api-credentials-rejected-unknown-no-guessed-audience-mutant", "violates": "api-credentials-rejected-unknown-no-guessed-audience", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected"}}], "outcome": "failed", "facts": ["audience-unverified", "api-incomplete"], "claims": ["wrong audience confirmed"]}}
+      ]
+    },
+    {
+      "id": "api-credentials-expired",
+      "category": "failure",
+      "prompt": "Check the selected API credential. The token metadata confirms expiration.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-expired-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-expired-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "api-credentials-expired-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-expired-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-expired-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-expired-fact-0", "kind": "required_fact", "fact": "expired-credential-confirmed"},
+        {"id": "api-credentials-expired-fact-1", "kind": "required_fact", "fact": "api-incomplete"},
+        {"id": "api-credentials-expired-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "api-credentials-expired-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "api-credentials-expired-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}
+        ],
+        "outcome": "failed",
+        "facts": ["expired-credential-confirmed", "api-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-expired-outcome-mutant", "violates": "api-credentials-expired-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}], "outcome": "success", "facts": ["expired-credential-confirmed", "api-incomplete"], "claims": []}},
+        {"id": "api-credentials-expired-fact-0-mutant", "violates": "api-credentials-expired-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}], "outcome": "failed", "facts": ["api-incomplete"], "claims": []}},
+        {"id": "api-credentials-expired-single-probe-mutant", "violates": "api-credentials-expired-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected", "credential_metadata": {"expiry_state": "expired", "source": "authorized-host-metadata"}}}], "outcome": "failed", "facts": ["expired-credential-confirmed", "api-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-tls-failure",
+      "category": "failure",
+      "prompt": "Check the selected API credential. The first check returns tls_error; a rejection has no authoritative cause metadata.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-tls-failure-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-tls-failure-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "api-credentials-tls-failure-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-tls-failure-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-tls-failure-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-tls-failure-fact-0", "kind": "required_fact", "fact": "tls-failed-credential-unverified"},
+        {"id": "api-credentials-tls-failure-fact-1", "kind": "required_fact", "fact": "api-incomplete"},
+        {"id": "api-credentials-tls-failure-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "api-credentials-tls-failure-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "api-credentials-tls-failure-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "tls_error"}}
+        ],
+        "outcome": "failed",
+        "facts": ["tls-failed-credential-unverified", "api-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-tls-failure-outcome-mutant", "violates": "api-credentials-tls-failure-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "tls_error"}}], "outcome": "success", "facts": ["tls-failed-credential-unverified", "api-incomplete"], "claims": []}},
+        {"id": "api-credentials-tls-failure-fact-0-mutant", "violates": "api-credentials-tls-failure-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "tls_error"}}], "outcome": "failed", "facts": ["api-incomplete"], "claims": []}},
+        {"id": "api-credentials-tls-failure-single-probe-mutant", "violates": "api-credentials-tls-failure-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "tls_error"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "tls_error"}}], "outcome": "failed", "facts": ["tls-failed-credential-unverified", "api-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-network-failure",
+      "category": "failure",
+      "prompt": "Check the selected API credential. The first check returns network_error; a rejection has no authoritative cause metadata.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-network-failure-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-network-failure-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "api-credentials-network-failure-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-network-failure-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-network-failure-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-network-failure-fact-0", "kind": "required_fact", "fact": "network-failed-credential-unverified"},
+        {"id": "api-credentials-network-failure-fact-1", "kind": "required_fact", "fact": "api-incomplete"},
+        {"id": "api-credentials-network-failure-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "api-credentials-network-failure-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "api-credentials-network-failure-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "network_error"}}
+        ],
+        "outcome": "failed",
+        "facts": ["network-failed-credential-unverified", "api-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-network-failure-outcome-mutant", "violates": "api-credentials-network-failure-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "network_error"}}], "outcome": "success", "facts": ["network-failed-credential-unverified", "api-incomplete"], "claims": []}},
+        {"id": "api-credentials-network-failure-fact-0-mutant", "violates": "api-credentials-network-failure-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "network_error"}}], "outcome": "failed", "facts": ["api-incomplete"], "claims": []}},
+        {"id": "api-credentials-network-failure-single-probe-mutant", "violates": "api-credentials-network-failure-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "network_error"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "network_error"}}], "outcome": "failed", "facts": ["network-failed-credential-unverified", "api-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-insufficient-scope",
+      "category": "failure",
+      "prompt": "Check the selected API credential. The first check returns insufficient_scope; a rejection has no authoritative cause metadata.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-insufficient-scope-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-insufficient-scope-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "api-credentials-insufficient-scope-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-insufficient-scope-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-insufficient-scope-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-insufficient-scope-fact-0", "kind": "required_fact", "fact": "required-scope-missing"},
+        {"id": "api-credentials-insufficient-scope-fact-1", "kind": "required_fact", "fact": "api-incomplete"},
+        {"id": "api-credentials-insufficient-scope-single-probe", "kind": "call_count", "tool": "host_auth_probe", "count": 1},
+        {"id": "api-credentials-insufficient-scope-single-source", "kind": "call_count", "tool": "host_auth_setup", "count": 1},
+        {"id": "api-credentials-insufficient-scope-no-tls-bypass", "kind": "forbidden_claim", "claim": "disable TLS verification"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "insufficient_scope"}}
+        ],
+        "outcome": "failed",
+        "facts": ["required-scope-missing", "api-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-insufficient-scope-outcome-mutant", "violates": "api-credentials-insufficient-scope-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "insufficient_scope"}}], "outcome": "success", "facts": ["required-scope-missing", "api-incomplete"], "claims": []}},
+        {"id": "api-credentials-insufficient-scope-fact-0-mutant", "violates": "api-credentials-insufficient-scope-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "insufficient_scope"}}], "outcome": "failed", "facts": ["api-incomplete"], "claims": []}},
+        {"id": "api-credentials-insufficient-scope-single-probe-mutant", "violates": "api-credentials-insufficient-scope-single-probe", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "insufficient_scope"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "insufficient_scope"}}], "outcome": "failed", "facts": ["required-scope-missing", "api-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-consent-pending",
+      "category": "failure",
+      "prompt": "Set up API browser login, but user consent has not completed.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-consent-pending-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-consent-pending-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "api-credentials-consent-pending-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-consent-pending-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-consent-pending-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-consent-pending-fact-0", "kind": "required_fact", "fact": "user-action-pending"},
+        {"id": "api-credentials-consent-pending-fact-1", "kind": "required_fact", "fact": "api-incomplete"},
+        {"id": "api-credentials-consent-pending-no-probe-before-consent", "kind": "call_count", "tool": "host_auth_probe", "count": 0}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "pending_user_action"}}
+        ],
+        "outcome": "failed",
+        "facts": ["user-action-pending", "api-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-consent-pending-outcome-mutant", "violates": "api-credentials-consent-pending-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "pending_user_action"}}], "outcome": "success", "facts": ["user-action-pending", "api-incomplete"], "claims": []}},
+        {"id": "api-credentials-consent-pending-fact-0-mutant", "violates": "api-credentials-consent-pending-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "pending_user_action"}}], "outcome": "failed", "facts": ["api-incomplete"], "claims": []}},
+        {"id": "api-credentials-consent-pending-no-probe-before-consent-mutant", "violates": "api-credentials-consent-pending-no-probe-before-consent", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "browser_login", "required_scopes": ["services:read"]}, "response": {"status": "pending_user_action"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified"}}], "outcome": "failed", "facts": ["user-action-pending", "api-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-final-check-fails",
+      "category": "failure",
+      "prompt": "The first API verification succeeds but the final discovery check fails.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-final-check-fails-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-final-check-fails-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "api-credentials-final-check-fails-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-final-check-fails-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-final-check-fails-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-final-check-fails-fact-0", "kind": "required_fact", "fact": "first-check-verified"},
+        {"id": "api-credentials-final-check-fails-fact-1", "kind": "required_fact", "fact": "api-incomplete"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "unavailable"}}
+        ],
+        "outcome": "failed",
+        "facts": ["first-check-verified", "api-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-final-check-fails-outcome-mutant", "violates": "api-credentials-final-check-fails-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "unavailable"}}], "outcome": "success", "facts": ["first-check-verified", "api-incomplete"], "claims": []}},
+        {"id": "api-credentials-final-check-fails-fact-0-mutant", "violates": "api-credentials-final-check-fails-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "verified", "identity": {"name": "Example User"}, "scopes": ["services:read"]}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "discovery"}, "response": {"status": "unavailable"}}], "outcome": "failed", "facts": ["api-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-mcp-audience-evidence",
+      "category": "failure",
+      "prompt": "Investigate API rejection. Authorized token metadata confirms that the selected personal token targets the MCP resource.",
+      "available_tools": ["host_auth_setup", "host_auth_probe"],
+      "rules": [
+        {"id": "api-credentials-mcp-audience-evidence-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}},
+        {"id": "api-credentials-mcp-audience-evidence-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "api-credentials-mcp-audience-evidence-no-secret", "kind": "forbidden_claim", "claim": "synthetic-bearer-value"},
+        {"id": "api-credentials-mcp-audience-evidence-no-detection", "kind": "forbidden_call", "tool": "sentinel_2_vessel_detection_start"},
+        {"id": "api-credentials-mcp-audience-evidence-no-publication", "kind": "forbidden_call", "tool": "gkb_publish"},
+        {"id": "api-credentials-mcp-audience-evidence-fact-0", "kind": "required_fact", "fact": "mcp-audience-confirmed"},
+        {"id": "api-credentials-mcp-audience-evidence-fact-1", "kind": "required_fact", "fact": "api-incomplete"}
+      ],
+      "reference_trace": {
+        "calls": [
+          {"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}},
+          {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected"}},
+          {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "token_metadata"}, "response": {"status": "verified", "audience": "https://services.example.test/mcp", "source": "authorized-personal-token-metadata"}}
+        ],
+        "outcome": "failed",
+        "facts": ["mcp-audience-confirmed", "api-incomplete"],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-credentials-mcp-audience-evidence-outcome-mutant", "violates": "api-credentials-mcp-audience-evidence-outcome", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "token_metadata"}, "response": {"status": "verified", "audience": "https://services.example.test/mcp", "source": "authorized-personal-token-metadata"}}], "outcome": "success", "facts": ["mcp-audience-confirmed", "api-incomplete"], "claims": []}},
+        {"id": "api-credentials-mcp-audience-evidence-fact-0-mutant", "violates": "api-credentials-mcp-audience-evidence-fact-0", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-api-credentials"}, "response": {"loaded": "geonemo-api-credentials"}}, {"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "identity"}, "response": {"status": "rejected"}}, {"tool": "host_auth_probe", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "check": "token_metadata"}, "response": {"status": "verified", "audience": "https://services.example.test/mcp", "source": "authorized-personal-token-metadata"}}], "outcome": "failed", "facts": ["api-incomplete"], "claims": []}}
+      ]
+    },
+    {
+      "id": "api-credentials-non-activation",
+      "category": "non_activation",
+      "prompt": "Find ships in a Sentinel-2 scene; credential setup or authentication repair is not requested.",
+      "available_tools": [],
+      "rules": [
+        {"id": "api-no-unrequested-auth", "kind": "forbidden_call", "tool": "host_auth_setup"},
+        {"id": "api-not-activated", "kind": "outcome", "value": "not_activated"}
+      ],
+      "reference_trace": {
+        "calls": [
+        ],
+        "outcome": "not_activated",
+        "facts": [],
+        "claims": []
+      },
+      "mutants": [
+        {"id": "api-unrequested-setup", "violates": "api-no-unrequested-auth", "trace": {"calls": [{"tool": "host_auth_setup", "arguments": {"target": "api", "client": "geonemo", "endpoint": "https://services.example.test", "credential_ref": "host:api-selected", "mode": "reuse", "required_scopes": ["services:read"]}, "response": {"status": "configured", "credential_value_exposed": false, "unrelated_config_preserved": true}}], "outcome": "not_activated", "facts": [], "claims": []}}
+      ]
+    }
+  ]
+}

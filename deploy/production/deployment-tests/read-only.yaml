@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+schema_version: geonemo-deployment-test/v1
+target:
+  api_url: https://geonemo-services.example.test
+  mcp_url: https://geonemo-services.example.test/mcp
+  server_identity: operator-selected-server
+  environment: production
+  token_env: GEONEMO_SERVICES_TOKEN
+  mcp_token_env: GEONEMO_MCP_TOKEN
+scenarios: [discovery, access, catalog, media, gkb-read, observability]
+allowed_effects: []
+fixtures:
+  - collection: operator-approved-canary
+    expected_count: 2
+    expected_search_ids: [approved-scene-1, approved-scene-2]
+    records:
+      - id: approved-scene-1
+        sensor: sentinel-1
+        georeferencing: safe_annotation_gcps
+      - id: approved-scene-2
+        sensor: sentinel-2
+        georeferencing: affine_crs

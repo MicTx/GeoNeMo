@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The S1 vessel worker image's Python packages, separately locked from S2. The CUDA and
+# PyTorch base image and the checkpoint are digest-pinned. s1.Dockerfile exports uv.lock
+# with `uv export` and installs it with pip's hash checking: the build group first, then the
+# rest without build isolation, since pytorch-toolbelt builds against the installed torch.
+#
+# To change a version, edit it here, then run, from the repository root:
+#   uv lock --project packs/maritime/images/s1-worker
+
+[project]
+name = "geonemo-s1-worker-image"
+version = "0"
+requires-python = "==3.11.*"
+dependencies = [
+    "pydantic==2.11.7",
+    "numpy==1.26.4",
+    "rasterio==1.4.3",
+    "pyproj==3.7.1",
+    "safetensors==0.5.3",
+    "hydra-core==1.3.2",
+    "omegaconf==2.3.0",
+    "albumentations==1.3.1",
+    "opencv-python==4.10.0.84",
+    "timm==0.4.12",
+    "torch==2.6.0",
+    "torchvision==0.21.0",
+    "tqdm==4.67.1",
+    "pytorch-toolbelt @ https://github.com/BloodAxe/pytorch-toolbelt/archive/e52fbed6cca16151423c4ae396256308696dfc8f.tar.gz#sha256=4bc8d9a831d009e080eb35e3fe131e621fef94bbe06d0dbcfc0f2c3e9a1123e5",
+    "pydantic-settings==2.10.1",
+    "httpx==0.28.1",
+    "PyYAML==6.0.3",
+    "setuptools==80.9.0",
+    "wheel==0.45.1",
+]
+
+[dependency-groups]
+build = [
+    "setuptools==80.9.0",
+    "wheel==0.45.1",
+]
+
+[tool.uv]
+package = false
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+# Its own workspace: not part of the server's or the agents' project.
+[tool.uv.workspace]
+members = []

@@ -1,0 +1,3 @@
+# Habitat map overview: keep categorical class codes intact
+
+The synthetic Habitat map encodes distinct classes as integer category codes. For its overview product, the agreed resampling policy selects the nearest source category and never averages category numbers. An average code could denote a class that was absent from all contributing cells. The output retains the class dictionary and validity information. This rule applies to nominal habitat labels, not continuously varying reflectance. The separate optical reflectance overview represents a different type of measurement and has its own processing policy, which this category-code rule does not define.

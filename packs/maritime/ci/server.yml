@@ -1,0 +1,227 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The maritime pack's S1 release jobs in the server pipeline (design R10 and section 2.7).
+# Written like ci/server/.gitlab-ci.yml, whose templates they may extend;
+# ci/render_pipelines.py adds them to ci/pipelines/server.yml as server:<name> only when
+# this file exists. The pack's skill jobs are in its .gitlab-ci.yml.
+
+# S1 artifacts are intentionally absent from ordinary MR/main pipelines. A
+# protected release tag requires reviewed checkpoint licensing.
+# This publishes a worker candidate; it never enables S1 or deploys Services.
+s1_release_image_set:
+  stage: package
+  image: docker:27-cli
+  tags: [docker]
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^s1-worker-v\d+\.\d+\.\d+$/ && $CI_COMMIT_REF_PROTECTED == "true"'
+  before_script:
+    - apk add --no-cache python3 git
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - git fetch --quiet origin main
+    - test "$(git rev-parse FETCH_HEAD)" = "$CI_COMMIT_SHA"
+    - mkdir -p artifacts
+    - >-
+      python3 packs/maritime/scripts/s1_release.py images --registry "$CI_REGISTRY_IMAGE"
+      --main-sha "$CI_COMMIT_SHA" --output artifacts/s1-main-images.json
+  artifacts:
+    access: developer
+    paths: [artifacts/s1-main-images.json]
+    expire_in: 30 days
+
+# Digest-preserving promotion of the accepted, license-approved S1 worker from the
+# legacy Services registry into this project's registry (#79). Manual on protected
+# main; it copies one reviewed manifest, never rebuilds, enables S1 or deploys.
+s1_worker_promote:
+  stage: publish
+  image: docker:27-cli
+  tags: [docker]
+  interruptible: false
+  resource_group: geonemo-s1-worker-promotion
+  timeout: 2h
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+      when: manual
+      allow_failure: true
+  before_script:
+    - apk add --no-cache python3
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - >-
+      python3 packs/maritime/scripts/s1_release.py promote-worker --registry "$CI_REGISTRY_IMAGE"
+      --output artifacts/s1-promotion/worker.json
+    - cat artifacts/s1-promotion/worker.json
+  artifacts:
+    access: developer
+    paths: [artifacts/s1-promotion/worker.json]
+    expire_in: 90 days
+
+s1_model_artifact:
+  stage: package
+  image: ghcr.io/allenai/sentinel2-vessel-detection@sha256:0ce4cbee15337138ead556f41aa099eb0512ae4b1bc4b3d4d6773ba90aa3672c
+  tags: [docker]
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^s1-worker-v\d+\.\d+\.\d+$/ && $CI_COMMIT_REF_PROTECTED == "true"'
+  allow_failure: false
+  variables:
+    PYTHONDONTWRITEBYTECODE: "1"
+    # The server source laid out as import packages (ci/server_packages.py --link).
+    PYTHONPATH: "$CI_PROJECT_DIR/.build/server-src:$CI_PROJECT_DIR/contracts/client/src"
+  script:
+    - python3 ci/server_packages.py --link .build/server-src
+    - python3 -m venv /tmp/s1-build-venv
+    - export PATH="/tmp/s1-build-venv/bin:$PATH"
+    # The S1 image's locked packages (packs/maritime/images/s1-worker/uv.lock), exported as
+    # hashed requirements as s1.Dockerfile does.
+    - python3 -m pip install --disable-pip-version-check uv==0.12.5
+    - uv export --frozen --no-header --no-annotate --no-emit-project --project packs/maritime/images/s1-worker --only-group build -o /tmp/build-s1.txt
+    - uv export --frozen --no-header --no-annotate --no-emit-project --project packs/maritime/images/s1-worker -o /tmp/requirements-s1.txt
+    - python3 -m pip install --require-hashes -r /tmp/build-s1.txt
+    - python3 -m pip install --require-hashes --no-build-isolation -r /tmp/requirements-s1.txt
+    - python3 packs/maritime/scripts/prepare-s1-bundle.py --output packs/maritime/vendor/vessel-models
+    - python3 -c 'from pathlib import Path; from geonemo_services.tools.vessel_detection.runtime_s1_bundle import verify_bundle; verify_bundle(Path("packs/maritime/vendor/vessel-models/s1"))'
+    - >-
+      python3 -c 'from pathlib import Path;
+      from geonemo_services.tools.vessel_detection import runtime_inference as runtime;
+      root=Path("packs/maritime/vendor/vessel-models").resolve();
+      runtime.S1_SOURCE=root/"xview3";
+      runtime.S1_CONFIG=root/"s1/model-config.json";
+      runtime.S1_WEIGHTS=root/"s1/model.safetensors";
+      runtime._load_s1_model(device="cpu")'
+  artifacts:
+    access: none
+    paths: [packs/maritime/vendor/vessel-models/]
+    expire_in: 7 days
+
+s1_worker_publish:
+  stage: publish
+  image: docker:27-cli
+  tags: [docker, gpu, ci-fast]
+  resource_group: geonemo-s1-acceptance-gpu4
+  needs:
+    - job: s1_model_artifact
+      artifacts: true
+    - job: s1_release_image_set
+      artifacts: true
+    - python_unit
+    - python_lint
+    - openapi_contract
+    - compose_contract
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^s1-worker-v\d+\.\d+\.\d+$/ && $CI_COMMIT_REF_PROTECTED == "true"'
+  before_script:
+    - apk add --no-cache python3
+    - install -m 600 "$GEONEMO_S1_GPU_RESERVATION" /tmp/geonemo-s1-gpu-reservation.json
+    - export GEONEMO_S1_GPU_RESERVATION=/tmp/geonemo-s1-gpu-reservation.json
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - mkdir -p artifacts/s1-release
+    - >-
+      python3 packs/maritime/scripts/s1_release.py guard
+      --reservation "$GEONEMO_S1_GPU_RESERVATION"
+      --project "geonemo-services-s1-acceptance-${CI_PIPELINE_ID}-${CI_JOB_ID}"
+      --utility-image "$(python3 -c 'import json; print(json.load(open("artifacts/s1-main-images.json"))["images"]["nemo-platform"])')"
+      --output artifacts/s1-release/packaging-gpu-isolation.json
+    - docker build --build-context client-src=contracts/client/src -f packs/maritime/images/s1.Dockerfile -t "${CI_REGISTRY_IMAGE}/vessel-worker-s1:${CI_COMMIT_SHA}" .
+    - docker run --rm --runtime=runc --env NVIDIA_VISIBLE_DEVICES=void --network none --read-only --entrypoint sha256sum "${CI_REGISTRY_IMAGE}/vessel-worker-s1:${CI_COMMIT_SHA}" /usr/share/licenses/pytorch-toolbelt/LICENSE | grep -Fx 'f4412b623f883070a8bda5c8a06966d3976f2f0a00e97b17b44364314b5f1c0c  /usr/share/licenses/pytorch-toolbelt/LICENSE'
+    - >-
+      python3 packs/maritime/scripts/s1_release.py guard
+      --reservation "$GEONEMO_S1_GPU_RESERVATION"
+      --project "geonemo-services-s1-acceptance-${CI_PIPELINE_ID}-${CI_JOB_ID}"
+      --utility-image "$(python3 -c 'import json; print(json.load(open("artifacts/s1-main-images.json"))["images"]["nemo-platform"])')"
+      --output artifacts/s1-release/pre-probe-gpu-isolation.json
+    # Real checkpoint loading and a tile forward pass as the image's non-root
+    # user; network is disabled. Full existing-scene accuracy acceptance is a
+    # separately authorized release gate, not this synthetic packaging probe.
+    - >-
+      docker run --rm --network none --gpus device=4 --read-only --memory 32g --cpus 8
+      --tmpfs /tmp:rw,noexec,nosuid,size=2g
+      --entrypoint python3 "${CI_REGISTRY_IMAGE}/vessel-worker-s1:${CI_COMMIT_SHA}"
+      -c 'import torch; from geonemo_services.tools.vessel_detection.runtime_inference import _load_s1_model;
+      _, model, _ = _load_s1_model();
+      assert torch.cuda.device_count() == 1;
+      x = torch.zeros((1,2,2048,2048), device="cuda");
+      exec("with torch.no_grad(), torch.autocast(device_type=\"cuda\", dtype=torch.float16):\n output = model(x)");
+      assert output and all(torch.isfinite(v).all().item() for v in output.values())'
+    - >-
+      python3 packs/maritime/scripts/s1_release.py guard
+      --reservation "$GEONEMO_S1_GPU_RESERVATION"
+      --project "geonemo-services-s1-acceptance-${CI_PIPELINE_ID}-${CI_JOB_ID}"
+      --utility-image "$(python3 -c 'import json; print(json.load(open("artifacts/s1-main-images.json"))["images"]["nemo-platform"])')"
+      --output artifacts/s1-release/post-probe-gpu-isolation.json
+    - docker push "${CI_REGISTRY_IMAGE}/vessel-worker-s1:${CI_COMMIT_SHA}"
+    - mkdir -p artifacts/s1
+    - docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${CI_REGISTRY_IMAGE}/vessel-worker-s1:${CI_COMMIT_SHA}" > artifacts/s1/worker-digests.txt
+    - >-
+      python3 -c 'import json; from pathlib import Path;
+      manifest=json.loads(Path("packs/maritime/vendor/vessel-models/s1/conversion-manifest.json").read_text());
+      Path("artifacts/s1/bundle.json").write_text(json.dumps({"status":"passed","manifest":manifest},sort_keys=True)+"\n")'
+  artifacts:
+    access: developer
+    paths: [artifacts/s1/, artifacts/s1-release/]
+    expire_in: 30 days
+
+s1_acceptance:
+  stage: publish
+  image: docker:27-cli
+  tags: [docker, gpu, ci-fast]
+  resource_group: geonemo-s1-acceptance-gpu4
+  interruptible: false
+  timeout: 3h
+  needs:
+    - job: s1_worker_publish
+      artifacts: true
+    - job: s1_release_image_set
+      artifacts: true
+    - job: skills_release_contract
+      artifacts: true
+    - python_unit
+    - python_lint
+    - client_python311
+    - python_packages
+    - openapi_contract
+    - compose_contract
+    # The console's jobs, which a deployment without that part does not have.
+    - job: console_validate
+      artifacts: true
+      optional: true
+    - job: console_browser
+      artifacts: true
+      optional: true
+    - container_smoke
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^s1-worker-v\d+\.\d+\.\d+$/ && $CI_COMMIT_REF_PROTECTED == "true"'
+  allow_failure: false
+  before_script:
+    - apk add --no-cache python3 curl coreutils
+    - install -m 600 "$GEONEMO_S1_GPU_RESERVATION" /tmp/geonemo-s1-gpu-reservation.json
+    - export GEONEMO_S1_GPU_RESERVATION=/tmp/geonemo-s1-gpu-reservation.json
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - sh packs/maritime/scripts/run-s1-acceptance.sh
+  artifacts:
+    access: developer
+    when: always
+    paths:
+      - artifacts/s1-acceptance/images.json
+      - artifacts/s1-acceptance/gpu-*.json
+      - artifacts/s1-acceptance/preflight.json
+      - artifacts/s1-acceptance/started.json
+      - artifacts/s1-acceptance/restart.json
+      - artifacts/s1-acceptance/resources.json
+      - artifacts/s1-acceptance/runtime-metrics.json
+      - artifacts/s1-acceptance/reference.json
+      - artifacts/s1-acceptance/offline.json
+      - artifacts/s1-acceptance/results/result-pages.json
+      - artifacts/s1-acceptance/results/workflow.json
+      - artifacts/s1-acceptance/results/release-evidence.json
+      - artifacts/s1-acceptance/results/checks/
+      - artifacts/s1-acceptance/results/hosted/
+      - artifacts/s1-acceptance/results/local/report/
+      - artifacts/s1-acceptance/s1-stage.json
+      - artifacts/s1-acceptance/s2-stage.json
+    expire_in: 90 days
+  environment:
+    name: s1-acceptance
+    deployment_tier: testing

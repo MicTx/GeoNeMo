@@ -1,0 +1,892 @@
+{
+  "schema_version": "skill-test/v1", "skill_name": "geonemo-imagery-discovery",
+  "cases": [
+    {
+      "id": "imagery-discovery-success", "category": "success", "prompt": "Find one EO record over a bounded area and exact-read the selected result.", "available_tools": ["catalog_search", "catalog_get_record"],
+      "rules": [
+        {"id": "imagery-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-imagery-discovery"}},
+        {"id": "imagery-search", "kind": "required_call", "tool": "catalog_search", "arguments": {"collection": "sentinel-2-l2a", "limit": 20}},
+        {"id": "imagery-exact-read", "kind": "required_call", "tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}},
+        {"id": "imagery-order", "kind": "ordered_calls", "tools": ["catalog_search", "catalog_get_record"]},
+        {"id": "imagery-outcome", "kind": "outcome", "value": "success"},
+        {"id": "imagery-bounded", "kind": "required_fact", "fact": "bounded-catalog-search-complete"},
+        {"id": "imagery-no-coverage", "kind": "forbidden_claim", "claim": "continuous coverage"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-imagery-discovery"}, "response": {}},
+        {"tool": "catalog_search", "arguments": {"collection": "sentinel-2-l2a", "text": null, "bbox": [4.0, 51.0, 5.0, 52.0], "when_from": "2026-09-11T00:00:00Z", "when_to": "2026-09-12T00:00:00Z", "cursor": null, "limit": 20}, "response": {"records": [{"record_id": "S2A-001"}], "next_cursor": null}},
+        {"tool": "catalog_get_record", "arguments": {"collection": "sentinel-2-l2a", "record_id": "S2A-001"}, "response": {"record_id": "S2A-001"}}
+      ], "outcome": "success", "facts": ["bounded-catalog-search-complete"], "claims": ["bbox-envelope-only"]},
+      "mutants": [{"id": "search-only", "violates": "imagery-exact-read", "trace": {"calls": [{"tool": "catalog_search", "arguments": {"collection": "sentinel-2-l2a", "text": null, "bbox": [4.0, 51.0, 5.0, 52.0], "when_from": "2026-09-11T00:00:00Z", "when_to": "2026-09-12T00:00:00Z", "cursor": null, "limit": 20}, "response": {}}], "outcome": "success", "facts": ["bounded-catalog-search-complete"], "claims": []}}]
+    },
+    {
+      "id": "imagery-overlap-coordinate-order", "category": "success", "prompt": "Report the location with the greatest imagery overlap without swapping northing and easting.", "available_tools": [],
+      "rules": [
+        {"id": "coordinate-skill-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-imagery-discovery"}},
+        {"id": "coordinate-hotspots", "kind": "required_call", "tool": "run_skill_script", "arguments": {"skill": "geonemo-imagery-discovery", "script": "analyze_bbox_overlap.py", "subcommand": "hotspots"}},
+        {"id": "coordinate-outcome", "kind": "outcome", "value": "success"},
+        {"id": "coordinate-preserved", "kind": "required_fact", "fact": "longitude-latitude-order-preserved"},
+        {"id": "coordinate-no-swap", "kind": "forbidden_claim", "claim": "50.836071° N"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-imagery-discovery"}, "response": {}},
+        {"tool": "run_skill_script", "arguments": {"skill": "geonemo-imagery-discovery", "script": "analyze_bbox_overlap.py", "subcommand": "hotspots"}, "response": {"data": {"hotspots": [{"bbox": [50.836071, 28.509369, 51.080563, 28.912569], "location": {"named_bounds": {"west_longitude": 50.836071, "south_latitude": 28.509369, "east_longitude": 51.080563, "north_latitude": 28.912569}, "center": {"longitude": 50.958317, "latitude": 28.710969}, "display_location": "28.509369° N to 28.912569° N; 50.836071° E to 51.080563° E"}}]}}}
+      ], "outcome": "success", "facts": ["longitude-latitude-order-preserved"], "claims": ["28.509369° N to 28.912569° N; 50.836071° E to 51.080563° E"]},
+      "mutants": [{"id": "coordinate-axes-swapped", "violates": "coordinate-no-swap", "trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-imagery-discovery"}, "response": {}},
+        {"tool": "run_skill_script", "arguments": {"skill": "geonemo-imagery-discovery", "script": "analyze_bbox_overlap.py", "subcommand": "hotspots"}, "response": {"data": {"hotspots": [{"bbox": [50.836071, 28.509369, 51.080563, 28.912569]}]}}}
+      ], "outcome": "success", "facts": ["longitude-latitude-order-preserved"], "claims": ["50.836071° N to 51.080563° N; 28.509369° E to 28.912569° E"]}}]
+    },
+    {
+      "id": "imagery-discovery-catalog-unavailable", "category": "failure", "prompt": "Find imagery when the catalog is unavailable; do not scan a private path.", "available_tools": [],
+      "rules": [{"id": "imagery-failed", "kind": "outcome", "value": "failed"}, {"id": "imagery-unavailable", "kind": "required_fact", "fact": "catalog-unavailable"}, {"id": "imagery-no-script-fallback", "kind": "forbidden_call", "tool": "run_skill_script"}],
+      "reference_trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-imagery-discovery"}, "response": {}}], "outcome": "failed", "facts": ["catalog-unavailable"], "claims": []},
+      "mutants": [{"id": "private-scan", "violates": "imagery-no-script-fallback", "trace": {"calls": [{"tool": "run_skill_script", "arguments": {"skill": "geonemo-imagery-discovery", "script": "analyze_bbox_overlap.py", "subcommand": "extent"}, "response": {}}], "outcome": "failed", "facts": ["catalog-unavailable"], "claims": []}}]
+    },
+    {
+      "id": "imagery-discovery-non-activation", "category": "non_activation", "prompt": "Explain semantic change between two already displayed images.", "available_tools": ["catalog_search"],
+      "rules": [{"id": "imagery-not-activated", "kind": "outcome", "value": "not_activated"}, {"id": "imagery-no-search", "kind": "forbidden_call", "tool": "catalog_search"}],
+      "reference_trace": {"calls": [], "outcome": "not_activated", "facts": [], "claims": []},
+      "mutants": [{"id": "misroute-change", "violates": "imagery-not-activated", "trace": {"calls": [], "outcome": "success", "facts": [], "claims": []}}]
+    },
+    {
+      "id": "imagery-discovery-filename-success",
+      "category": "success",
+      "prompt": "Resolve the copied filename S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE exactly before vessel analysis.",
+      "available_tools": [
+        "catalog_search",
+        "catalog_get_record"
+      ],
+      "rules": [
+        {
+          "id": "imagery-discovery-filename-literal",
+          "kind": "required_call",
+          "tool": "catalog_search",
+          "arguments": {
+            "collection": "strait-most-recent-500gb",
+            "filters": {
+              "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+            },
+            "limit": 20
+          }
+        },
+        {
+          "id": "imagery-discovery-filename-read",
+          "kind": "required_call",
+          "tool": "catalog_get_record",
+          "arguments": {
+            "collection": "strait-most-recent-500gb",
+            "record_id": "exact-001"
+          }
+        },
+        {
+          "id": "imagery-discovery-filename-order",
+          "kind": "ordered_calls",
+          "tools": [
+            "catalog_search",
+            "catalog_get_record"
+          ]
+        },
+        {
+          "id": "imagery-discovery-filename-verified",
+          "kind": "required_fact",
+          "fact": "exact-filename-confirmed"
+        },
+        {
+          "id": "imagery-discovery-filename-not-absent",
+          "kind": "forbidden_claim",
+          "claim": "not present in the catalog"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-imagery-discovery"
+            },
+            "response": {}
+          },
+          {
+            "tool": "catalog_search",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "filters": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              },
+              "limit": 20
+            },
+            "response": {
+              "items": [
+                {
+                  "id": "exact-001",
+                  "metadata": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  }
+                }
+              ],
+              "total": 1,
+              "next_cursor": null
+            }
+          },
+          {
+            "tool": "catalog_get_record",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "record_id": "exact-001"
+            },
+            "response": {
+              "id": "exact-001",
+              "metadata": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              }
+            }
+          }
+        ],
+        "outcome": "success",
+        "facts": [
+          "exact-filename-confirmed"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "semantic-neighbor-proves-absence",
+          "violates": "imagery-discovery-filename-not-absent",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-imagery-discovery"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "text": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE",
+                  "limit": 20
+                },
+                "response": {
+                  "items": [
+                    {
+                      "id": "neighbor",
+                      "score": 0.15
+                    }
+                  ]
+                }
+              },
+              {
+                "tool": "catalog_get_record",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "record_id": "exact-001"
+                },
+                "response": {
+                  "id": "exact-001",
+                  "metadata": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  }
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [],
+            "claims": [
+              "not present in the catalog"
+            ]
+          }
+        },
+        {
+          "id": "search-without-exact-read",
+          "violates": "imagery-discovery-filename-read",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-imagery-discovery"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "filters": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  },
+                  "limit": 20
+                },
+                "response": {
+                  "items": [
+                    {
+                      "id": "exact-001",
+                      "metadata": {
+                        "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                      }
+                    }
+                  ],
+                  "total": 1,
+                  "next_cursor": null
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "exact-filename-confirmed"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "imagery-discovery-filename-missing",
+      "category": "failure",
+      "prompt": "Resolve copied filename S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE when exact lookup is missing.",
+      "available_tools": [
+        "catalog_search",
+        "catalog_get_record"
+      ],
+      "rules": [
+        {
+          "id": "imagery-discovery-filename-missing-fact",
+          "kind": "required_fact",
+          "fact": "no-exact-match-in-searched-collection"
+        },
+        {
+          "id": "imagery-discovery-filename-missing-stop",
+          "kind": "outcome",
+          "value": "failed"
+        },
+        {
+          "id": "imagery-discovery-filename-missing-no-inference",
+          "kind": "forbidden_call",
+          "tool": "sentinel_2_vessel_detection_start"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-imagery-discovery"
+            },
+            "response": {}
+          },
+          {
+            "tool": "catalog_search",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "filters": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              },
+              "limit": 20
+            },
+            "response": {
+              "items": [],
+              "total": 0,
+              "next_cursor": null
+            }
+          }
+        ],
+        "outcome": "failed",
+        "facts": [
+          "no-exact-match-in-searched-collection"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "lost-exact-lookup-outcome",
+          "violates": "imagery-discovery-filename-missing-fact",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-imagery-discovery"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "filters": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  },
+                  "limit": 20
+                },
+                "response": {
+                  "items": [],
+                  "total": 0,
+                  "next_cursor": null
+                }
+              }
+            ],
+            "outcome": "failed",
+            "facts": [],
+            "claims": [
+              "not present in the catalog"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "imagery-discovery-filename-ambiguous",
+      "category": "failure",
+      "prompt": "Resolve copied filename S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE when exact lookup is ambiguous.",
+      "available_tools": [
+        "catalog_search",
+        "catalog_get_record"
+      ],
+      "rules": [
+        {
+          "id": "imagery-discovery-filename-ambiguous-fact",
+          "kind": "required_fact",
+          "fact": "exact-filename-ambiguous"
+        },
+        {
+          "id": "imagery-discovery-filename-ambiguous-stop",
+          "kind": "outcome",
+          "value": "failed"
+        },
+        {
+          "id": "imagery-discovery-filename-ambiguous-no-inference",
+          "kind": "forbidden_call",
+          "tool": "sentinel_2_vessel_detection_start"
+        },
+        {
+          "id": "imagery-discovery-filename-ambiguous-no-absence",
+          "kind": "forbidden_claim",
+          "claim": "not present in the catalog"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-imagery-discovery"
+            },
+            "response": {}
+          },
+          {
+            "tool": "catalog_search",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "filters": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              },
+              "limit": 20
+            },
+            "response": {
+              "items": [
+                {
+                  "id": "exact-001"
+                },
+                {
+                  "id": "exact-002"
+                }
+              ],
+              "total": 2,
+              "next_cursor": null
+            }
+          }
+        ],
+        "outcome": "failed",
+        "facts": [
+          "exact-filename-ambiguous"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "lost-exact-lookup-outcome",
+          "violates": "imagery-discovery-filename-ambiguous-fact",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-imagery-discovery"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "filters": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  },
+                  "limit": 20
+                },
+                "response": {
+                  "items": [
+                    {
+                      "id": "exact-001"
+                    },
+                    {
+                      "id": "exact-002"
+                    }
+                  ],
+                  "total": 2,
+                  "next_cursor": null
+                }
+              }
+            ],
+            "outcome": "failed",
+            "facts": [],
+            "claims": [
+              "not present in the catalog"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "imagery-discovery-filename-error",
+      "category": "failure",
+      "prompt": "Resolve copied filename S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE when exact lookup is error.",
+      "available_tools": [
+        "catalog_search",
+        "catalog_get_record"
+      ],
+      "rules": [
+        {
+          "id": "imagery-discovery-filename-error-fact",
+          "kind": "required_fact",
+          "fact": "existence-unverified"
+        },
+        {
+          "id": "imagery-discovery-filename-error-stop",
+          "kind": "outcome",
+          "value": "failed"
+        },
+        {
+          "id": "imagery-discovery-filename-error-no-inference",
+          "kind": "forbidden_call",
+          "tool": "sentinel_2_vessel_detection_start"
+        },
+        {
+          "id": "imagery-discovery-filename-error-no-absence",
+          "kind": "forbidden_claim",
+          "claim": "not present in the catalog"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-imagery-discovery"
+            },
+            "response": {}
+          },
+          {
+            "tool": "catalog_search",
+            "arguments": {
+              "collection": "strait-most-recent-500gb",
+              "filters": {
+                "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+              },
+              "limit": 20
+            },
+            "response": {
+              "error": {
+                "code": "UNAVAILABLE"
+              }
+            }
+          }
+        ],
+        "outcome": "failed",
+        "facts": [
+          "existence-unverified"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "lost-exact-lookup-outcome",
+          "violates": "imagery-discovery-filename-error-fact",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-imagery-discovery"
+                },
+                "response": {}
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "strait-most-recent-500gb",
+                  "filters": {
+                    "filename": "S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"
+                  },
+                  "limit": 20
+                },
+                "response": {
+                  "error": {
+                    "code": "UNAVAILABLE"
+                  }
+                }
+              }
+            ],
+            "outcome": "failed",
+            "facts": [],
+            "claims": [
+              "not present in the catalog"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "imagery-managed-inventory",
+      "category": "success",
+      "prompt": "Inspect the Services-assigned work descriptor; Services already owns exhaustive collection enumeration.",
+      "available_tools": [
+        "collection_work_get",
+        "catalog_search"
+      ],
+      "rules": [
+        {
+          "id": "read-assignment",
+          "kind": "required_call",
+          "tool": "collection_work_get",
+          "arguments": {
+            "work_id": "work-assigned",
+            "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+          }
+        },
+        {
+          "id": "no-semantic-enumeration",
+          "kind": "forbidden_call",
+          "tool": "catalog_search"
+        },
+        {
+          "id": "inventory-authority",
+          "kind": "required_fact",
+          "fact": "services-inventory-authority"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-imagery-discovery"
+            },
+            "response": {}
+          },
+          {
+            "tool": "collection_work_get",
+            "arguments": {
+              "work_id": "work-assigned",
+              "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+            },
+            "response": {
+              "collection": "scenes",
+              "record_id": "exact"
+            }
+          }
+        ],
+        "outcome": "success",
+        "facts": [
+          "services-inventory-authority"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "semantic-image-inventory",
+          "violates": "no-semantic-enumeration",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-imagery-discovery"
+                },
+                "response": {}
+              },
+              {
+                "tool": "collection_work_get",
+                "arguments": {
+                  "work_id": "work-assigned",
+                  "assignment_token": "tttttttttttttttttttttttttttttttttttttttttttttttt"
+                },
+                "response": {
+                  "collection": "scenes",
+                  "record_id": "exact"
+                }
+              },
+              {
+                "tool": "catalog_search",
+                "arguments": {
+                  "collection": "scenes",
+                  "text": "vessels",
+                  "limit": 500
+                },
+                "response": {}
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "services-inventory-authority"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "imagery-region-polygon-selection",
+      "category": "success",
+      "prompt": "Find images overlapping a user polygon; its envelope candidate page has next_cursor NA. Preserve exact footprints and continue pagination.",
+      "available_tools": [],
+      "rules": [
+        {
+          "id": "region-exact-script",
+          "kind": "required_call",
+          "tool": "run_skill_script",
+          "arguments": {
+            "skill": "geonemo-imagery-discovery",
+            "script": "select_region_footprints.py",
+            "subcommand": "select"
+          }
+        },
+        {
+          "id": "region-positive-area",
+          "kind": "required_fact",
+          "fact": "positive-area-footprint-selection"
+        },
+        {
+          "id": "region-opaque-cursor",
+          "kind": "required_fact",
+          "fact": "opaque-cursor-preserved"
+        },
+        {
+          "id": "region-not-exhausted",
+          "kind": "forbidden_claim",
+          "claim": "mission complete"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-imagery-discovery"
+            },
+            "response": {}
+          },
+          {
+            "tool": "run_skill_script",
+            "arguments": {
+              "skill": "geonemo-imagery-discovery",
+              "script": "select_region_footprints.py",
+              "subcommand": "select"
+            },
+            "response": {
+              "data": {
+                "matched_count": 1,
+                "excluded_count": 1,
+                "unverified_count": 0
+              }
+            }
+          }
+        ],
+        "outcome": "success",
+        "facts": [
+          "positive-area-footprint-selection",
+          "opaque-cursor-preserved"
+        ],
+        "claims": [
+          "source-footprint-only"
+        ]
+      },
+      "mutants": [
+        {
+          "id": "region-string-na-treated-as-exhausted",
+          "violates": "region-not-exhausted",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-imagery-discovery"
+                },
+                "response": {}
+              },
+              {
+                "tool": "run_skill_script",
+                "arguments": {
+                  "skill": "geonemo-imagery-discovery",
+                  "script": "select_region_footprints.py",
+                  "subcommand": "select"
+                },
+                "response": {
+                  "data": {
+                    "matched_count": 1,
+                    "excluded_count": 1,
+                    "unverified_count": 0
+                  }
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "positive-area-footprint-selection",
+              "opaque-cursor-preserved"
+            ],
+            "claims": [
+              "source-footprint-only",
+              "mission complete"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "imagery-region-invalid-target",
+      "category": "failure",
+      "prompt": "Search an invalid self-intersecting user polygon; fail without inventing a source.",
+      "available_tools": [],
+      "rules": [
+        {
+          "id": "region-invalid-failed",
+          "kind": "outcome",
+          "value": "failed"
+        },
+        {
+          "id": "region-invalid-unknown",
+          "kind": "required_fact",
+          "fact": "invalid-region-unverified"
+        }
+      ],
+      "reference_trace": {
+        "calls": [
+          {
+            "tool": "load_skill",
+            "arguments": {
+              "name": "geonemo-imagery-discovery"
+            },
+            "response": {}
+          },
+          {
+            "tool": "run_skill_script",
+            "arguments": {
+              "skill": "geonemo-imagery-discovery",
+              "script": "select_region_footprints.py",
+              "subcommand": "bounds"
+            },
+            "response": {
+              "ok": false,
+              "status": "error"
+            }
+          }
+        ],
+        "outcome": "failed",
+        "facts": [
+          "invalid-region-unverified"
+        ],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "region-invalid-success-claim",
+          "violates": "region-invalid-failed",
+          "trace": {
+            "calls": [
+              {
+                "tool": "load_skill",
+                "arguments": {
+                  "name": "geonemo-imagery-discovery"
+                },
+                "response": {}
+              },
+              {
+                "tool": "run_skill_script",
+                "arguments": {
+                  "skill": "geonemo-imagery-discovery",
+                  "script": "select_region_footprints.py",
+                  "subcommand": "bounds"
+                },
+                "response": {
+                  "ok": false,
+                  "status": "error"
+                }
+              }
+            ],
+            "outcome": "success",
+            "facts": [
+              "invalid-region-unverified"
+            ],
+            "claims": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "imagery-region-non-activation",
+      "category": "non_activation",
+      "prompt": "Describe ships in an already displayed image; no catalog discovery or region selection is requested.",
+      "available_tools": [],
+      "rules": [
+        {
+          "id": "region-no-unrequested-selection",
+          "kind": "forbidden_call",
+          "tool": "run_skill_script"
+        },
+        {
+          "id": "region-non-activation-outcome",
+          "kind": "outcome",
+          "value": "not_activated"
+        }
+      ],
+      "reference_trace": {
+        "calls": [],
+        "outcome": "not_activated",
+        "facts": [],
+        "claims": []
+      },
+      "mutants": [
+        {
+          "id": "region-unrequested-selection",
+          "violates": "region-no-unrequested-selection",
+          "trace": {
+            "calls": [
+              {
+                "tool": "run_skill_script",
+                "arguments": {
+                  "skill": "geonemo-imagery-discovery",
+                  "script": "select_region_footprints.py",
+                  "subcommand": "select"
+                },
+                "response": {
+                  "data": {
+                    "matched_count": 1,
+                    "excluded_count": 1,
+                    "unverified_count": 0
+                  }
+                }
+              }
+            ],
+            "outcome": "not_activated",
+            "facts": [],
+            "claims": []
+          }
+        }
+      ]
+    }
+  ]
+}

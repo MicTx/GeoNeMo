@@ -1,0 +1,2249 @@
+{
+  "roles": {
+    "eo-vessel-observer": {
+      "catalog_extent": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection"
+        ],
+        "title": "catalog_extentArguments",
+        "type": "object"
+      },
+      "catalog_overlap": {
+        "properties": {
+          "analysis": {
+            "enum": [
+              "hotspots",
+              "aligned-sets"
+            ],
+            "title": "Analysis",
+            "type": "string"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bbox"
+          },
+          "candidate_limit": {
+            "default": 50,
+            "title": "Candidate Limit",
+            "type": "integer"
+          },
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filters"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Options"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "required": [
+          "collection",
+          "analysis"
+        ],
+        "title": "catalog_overlapArguments",
+        "type": "object"
+      },
+      "catalog_record": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "catalog_recordArguments",
+        "type": "object"
+      },
+      "catalog_search": {
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bbox"
+          },
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filters"
+          },
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Region"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "required": [
+          "collection"
+        ],
+        "title": "catalog_searchArguments",
+        "type": "object"
+      },
+      "catalog_summary": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection"
+        ],
+        "title": "catalog_summaryArguments",
+        "type": "object"
+      },
+      "gkb_publish": {
+        "properties": {
+          "artifact": {
+            "additionalProperties": true,
+            "title": "Artifact",
+            "type": "object"
+          }
+        },
+        "required": [
+          "artifact"
+        ],
+        "title": "gkb_publishArguments",
+        "type": "object"
+      },
+      "gkb_read": {
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id"
+        ],
+        "title": "gkb_readArguments",
+        "type": "object"
+      },
+      "gkb_search": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "title": "gkb_searchArguments",
+        "type": "object"
+      },
+      "media_inspect": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "media_inspectArguments",
+        "type": "object"
+      },
+      "sentinel_2_vessel_detection_start": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "start_sentinel_2Arguments",
+        "type": "object"
+      },
+      "ship_finding_publish": {
+        "properties": {
+          "publication_requested": {
+            "default": false,
+            "title": "Publication Requested",
+            "type": "boolean"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "publish_findingArguments",
+        "type": "object"
+      },
+      "vessel_detection_cancel": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_cancelArguments",
+        "type": "object"
+      },
+      "vessel_detection_get_result": {
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "limit": {
+            "default": 200,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_get_resultArguments",
+        "type": "object"
+      },
+      "vessel_detection_get_status": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_get_statusArguments",
+        "type": "object"
+      }
+    },
+    "regional-eo-observer": {
+      "agent_task_commit": {
+        "properties": {
+          "assignment_token": {
+            "title": "Assignment Token",
+            "type": "string"
+          },
+          "lease_epoch": {
+            "title": "Lease Epoch",
+            "type": "integer"
+          },
+          "result": {
+            "additionalProperties": true,
+            "title": "Result",
+            "type": "object"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "assignment_token",
+          "lease_epoch",
+          "result"
+        ],
+        "title": "agent_task_commitArguments",
+        "type": "object"
+      },
+      "agent_task_get": {
+        "properties": {
+          "assignment_token": {
+            "title": "Assignment Token",
+            "type": "string"
+          },
+          "lease_epoch": {
+            "title": "Lease Epoch",
+            "type": "integer"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "assignment_token",
+          "lease_epoch"
+        ],
+        "title": "agent_task_getArguments",
+        "type": "object"
+      },
+      "catalog_record": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "catalog_recordArguments",
+        "type": "object"
+      },
+      "catalog_scan": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filters"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Region"
+          }
+        },
+        "required": [
+          "collection"
+        ],
+        "title": "catalog_scanArguments",
+        "type": "object"
+      },
+      "gkb_publish": {
+        "properties": {
+          "artifact": {
+            "additionalProperties": true,
+            "title": "Artifact",
+            "type": "object"
+          }
+        },
+        "required": [
+          "artifact"
+        ],
+        "title": "gkb_publishArguments",
+        "type": "object"
+      },
+      "gkb_read": {
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id"
+        ],
+        "title": "gkb_readArguments",
+        "type": "object"
+      },
+      "gkb_search": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "title": "gkb_searchArguments",
+        "type": "object"
+      },
+      "regional_assessment_publish": {
+        "properties": {
+          "artifact_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Artifact Ids",
+            "type": "array"
+          },
+          "checkpoint_epoch": {
+            "default": 1,
+            "title": "Checkpoint Epoch",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "criteria": {
+            "additionalProperties": true,
+            "title": "Criteria",
+            "type": "object"
+          },
+          "idempotency_key": {
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "outcomes": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outcomes"
+          }
+        },
+        "required": [
+          "artifact_ids",
+          "criteria",
+          "idempotency_key",
+          "created_at"
+        ],
+        "title": "regional_assessment_publishArguments",
+        "type": "object"
+      },
+      "sentinel_2_vessel_detection_start": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "start_sentinel_2Arguments",
+        "type": "object"
+      },
+      "ship_finding_publish": {
+        "properties": {
+          "publication_requested": {
+            "default": false,
+            "title": "Publication Requested",
+            "type": "boolean"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "publish_findingArguments",
+        "type": "object"
+      },
+      "vessel_detection_get_result": {
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "limit": {
+            "default": 200,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_get_resultArguments",
+        "type": "object"
+      },
+      "vessel_detection_get_status": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_get_statusArguments",
+        "type": "object"
+      },
+      "vessel_detection_render_report": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_render_reportArguments",
+        "type": "object"
+      }
+    },
+    "report-generator": {
+      "gkb_publish": {
+        "properties": {
+          "artifact": {
+            "additionalProperties": true,
+            "title": "Artifact",
+            "type": "object"
+          }
+        },
+        "required": [
+          "artifact"
+        ],
+        "title": "gkb_publishArguments",
+        "type": "object"
+      },
+      "gkb_read": {
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id"
+        ],
+        "title": "gkb_readArguments",
+        "type": "object"
+      },
+      "gkb_search": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "title": "gkb_searchArguments",
+        "type": "object"
+      },
+      "render_report": {
+        "properties": {
+          "manifest": {
+            "additionalProperties": true,
+            "title": "Manifest",
+            "type": "object"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Title"
+          }
+        },
+        "required": [
+          "manifest"
+        ],
+        "title": "render_reportArguments",
+        "type": "object"
+      }
+    },
+    "retrieval-assistant": {
+      "catalog_record": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "catalog_recordArguments",
+        "type": "object"
+      },
+      "catalog_scan": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filters"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Region"
+          }
+        },
+        "required": [
+          "collection"
+        ],
+        "title": "catalog_scanArguments",
+        "type": "object"
+      },
+      "retrieval_artifact": {
+        "properties": {
+          "artifact_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          },
+          "require_current": {
+            "default": false,
+            "title": "Require Current",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "corpus_id",
+          "artifact_id"
+        ],
+        "title": "artifactArguments",
+        "type": "object"
+      },
+      "retrieval_contracts": {
+        "properties": {},
+        "title": "contractsArguments",
+        "type": "object"
+      },
+      "retrieval_corpus": {
+        "properties": {
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "corpus_id"
+        ],
+        "title": "corpusArguments",
+        "type": "object"
+      },
+      "retrieval_create_corpus": {
+        "properties": {
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "corpus_id",
+          "sources"
+        ],
+        "title": "createArguments",
+        "type": "object"
+      },
+      "retrieval_job": {
+        "properties": {
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          },
+          "job_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Job Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "corpus_id",
+          "job_id"
+        ],
+        "title": "jobArguments",
+        "type": "object"
+      },
+      "retrieval_job_action": {
+        "$defs": {
+          "RetrievalJobAction": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "enum": [
+                  "pause",
+                  "resume",
+                  "cancel"
+                ],
+                "title": "Action",
+                "type": "string"
+              },
+              "retry_ambiguous": {
+                "default": false,
+                "title": "Retry Ambiguous",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "action"
+            ],
+            "title": "RetrievalJobAction",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          },
+          "job_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/$defs/RetrievalJobAction"
+          }
+        },
+        "required": [
+          "corpus_id",
+          "job_id",
+          "request"
+        ],
+        "title": "actionArguments",
+        "type": "object"
+      },
+      "retrieval_list_artifacts": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "After"
+          },
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "source_key": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Key"
+          }
+        },
+        "required": [
+          "corpus_id"
+        ],
+        "title": "list_artifactsArguments",
+        "type": "object"
+      },
+      "retrieval_list_corpora": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "After"
+          },
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "source_key": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Key"
+          }
+        },
+        "title": "list_corporaArguments",
+        "type": "object"
+      },
+      "retrieval_list_jobs": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "After"
+          },
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "corpus_id"
+        ],
+        "title": "list_jobsArguments",
+        "type": "object"
+      },
+      "retrieval_list_sources": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "After"
+          },
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "corpus_id"
+        ],
+        "title": "list_sourcesArguments",
+        "type": "object"
+      },
+      "retrieval_resolve_source": {
+        "$defs": {
+          "SourceResolve": {
+            "additionalProperties": false,
+            "properties": {
+              "authority": {
+                "enum": [
+                  "catalog",
+                  "gkb",
+                  "dataset"
+                ],
+                "title": "Authority",
+                "type": "string"
+              },
+              "collection": {
+                "anyOf": [
+                  {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Collection"
+              },
+              "source_id": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "title": "Source Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "authority",
+              "source_id"
+            ],
+            "title": "SourceResolve",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/SourceResolve"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "resolve_sourceArguments",
+        "type": "object"
+      },
+      "retrieval_search": {
+        "$defs": {
+          "ContentQuery": {
+            "additionalProperties": false,
+            "properties": {
+              "content_base64": {
+                "maxLength": 11184812,
+                "minLength": 4,
+                "title": "Content Base64",
+                "type": "string"
+              },
+              "kind": {
+                "const": "content",
+                "default": "content",
+                "title": "Kind",
+                "type": "string"
+              },
+              "media_type": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Media Type",
+                "type": "string"
+              }
+            },
+            "required": [
+              "media_type",
+              "content_base64"
+            ],
+            "title": "ContentQuery",
+            "type": "object"
+          },
+          "RetainedArtifactQuery": {
+            "additionalProperties": false,
+            "properties": {
+              "artifact_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "title": "Artifact Id",
+                "type": "string"
+              },
+              "kind": {
+                "const": "artifact",
+                "default": "artifact",
+                "title": "Kind",
+                "type": "string"
+              }
+            },
+            "required": [
+              "artifact_id"
+            ],
+            "title": "RetainedArtifactQuery",
+            "type": "object"
+          },
+          "RetrievalFilter": {
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Field",
+                "type": "string"
+              },
+              "op": {
+                "enum": [
+                  "eq",
+                  "ne",
+                  "in",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "exists"
+                ],
+                "title": "Op",
+                "type": "string"
+              },
+              "value": {
+                "title": "Value"
+              }
+            },
+            "required": [
+              "field",
+              "op",
+              "value"
+            ],
+            "title": "RetrievalFilter",
+            "type": "object"
+          },
+          "RetrievalSearch": {
+            "additionalProperties": false,
+            "properties": {
+              "corpus_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "title": "Corpus Id",
+                "type": "string"
+              },
+              "execution_setup_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Execution Setup Id"
+              },
+              "filters": {
+                "items": {
+                  "$ref": "#/$defs/RetrievalFilter"
+                },
+                "maxItems": 32,
+                "title": "Filters",
+                "type": "array"
+              },
+              "limit": {
+                "default": 20,
+                "maximum": 500,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "profile_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "title": "Profile Id",
+                "type": "string"
+              },
+              "queries": {
+                "additionalProperties": {
+                  "discriminator": {
+                    "mapping": {
+                      "artifact": "#/$defs/RetainedArtifactQuery",
+                      "content": "#/$defs/ContentQuery",
+                      "text": "#/$defs/TextQuery",
+                      "vector": "#/$defs/VectorQuery"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/VectorQuery"
+                    },
+                    {
+                      "$ref": "#/$defs/TextQuery"
+                    },
+                    {
+                      "$ref": "#/$defs/ContentQuery"
+                    },
+                    {
+                      "$ref": "#/$defs/RetainedArtifactQuery"
+                    }
+                  ]
+                },
+                "maxProperties": 8,
+                "minProperties": 1,
+                "title": "Queries",
+                "type": "object"
+              },
+              "require_current": {
+                "default": false,
+                "title": "Require Current",
+                "type": "boolean"
+              },
+              "snapshot_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Snapshot Id"
+              }
+            },
+            "required": [
+              "corpus_id",
+              "profile_id",
+              "queries"
+            ],
+            "title": "RetrievalSearch",
+            "type": "object"
+          },
+          "TextQuery": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "text",
+                "default": "text",
+                "title": "Kind",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 65536,
+                "minLength": 1,
+                "title": "Text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "title": "TextQuery",
+            "type": "object"
+          },
+          "VectorQuery": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "vector",
+                "default": "vector",
+                "title": "Kind",
+                "type": "string"
+              },
+              "values": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 65536,
+                "minItems": 1,
+                "title": "Values",
+                "type": "array"
+              }
+            },
+            "required": [
+              "values"
+            ],
+            "title": "VectorQuery",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/RetrievalSearch"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "searchArguments",
+        "type": "object"
+      },
+      "retrieval_snapshot": {
+        "properties": {
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          },
+          "profile_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Profile Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "corpus_id",
+          "profile_id"
+        ],
+        "title": "snapshotArguments",
+        "type": "object"
+      },
+      "retrieval_submit": {
+        "properties": {
+          "corpus_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Corpus Id",
+            "type": "string"
+          },
+          "request_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "source_key": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Source Key",
+            "type": "string"
+          },
+          "space_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Space Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "corpus_id",
+          "source_key",
+          "space_id",
+          "request_id"
+        ],
+        "title": "submitArguments",
+        "type": "object"
+      }
+    },
+    "sar-vessel-observer": {
+      "catalog_extent": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection"
+        ],
+        "title": "catalog_extentArguments",
+        "type": "object"
+      },
+      "catalog_overlap": {
+        "properties": {
+          "analysis": {
+            "enum": [
+              "hotspots",
+              "aligned-sets"
+            ],
+            "title": "Analysis",
+            "type": "string"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bbox"
+          },
+          "candidate_limit": {
+            "default": 50,
+            "title": "Candidate Limit",
+            "type": "integer"
+          },
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filters"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Options"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "required": [
+          "collection",
+          "analysis"
+        ],
+        "title": "catalog_overlapArguments",
+        "type": "object"
+      },
+      "catalog_record": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "catalog_recordArguments",
+        "type": "object"
+      },
+      "catalog_search": {
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bbox"
+          },
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filters"
+          },
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Region"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "required": [
+          "collection"
+        ],
+        "title": "catalog_searchArguments",
+        "type": "object"
+      },
+      "catalog_summary": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection"
+        ],
+        "title": "catalog_summaryArguments",
+        "type": "object"
+      },
+      "gkb_publish": {
+        "properties": {
+          "artifact": {
+            "additionalProperties": true,
+            "title": "Artifact",
+            "type": "object"
+          }
+        },
+        "required": [
+          "artifact"
+        ],
+        "title": "gkb_publishArguments",
+        "type": "object"
+      },
+      "gkb_read": {
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id"
+        ],
+        "title": "gkb_readArguments",
+        "type": "object"
+      },
+      "gkb_search": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "title": "gkb_searchArguments",
+        "type": "object"
+      },
+      "media_inspect": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "media_inspectArguments",
+        "type": "object"
+      },
+      "sentinel_1_vessel_detection_start": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "start_sentinel_1Arguments",
+        "type": "object"
+      },
+      "ship_finding_publish": {
+        "properties": {
+          "publication_requested": {
+            "default": false,
+            "title": "Publication Requested",
+            "type": "boolean"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "publish_findingArguments",
+        "type": "object"
+      },
+      "vessel_detection_cancel": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_cancelArguments",
+        "type": "object"
+      },
+      "vessel_detection_get_result": {
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "limit": {
+            "default": 200,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_get_resultArguments",
+        "type": "object"
+      },
+      "vessel_detection_get_status": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_get_statusArguments",
+        "type": "object"
+      },
+      "vessel_detection_render_report": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_render_reportArguments",
+        "type": "object"
+      }
+    },
+    "vessel-collection-observer": {
+      "agent_task_commit": {
+        "properties": {
+          "assignment_token": {
+            "title": "Assignment Token",
+            "type": "string"
+          },
+          "lease_epoch": {
+            "title": "Lease Epoch",
+            "type": "integer"
+          },
+          "result": {
+            "additionalProperties": true,
+            "title": "Result",
+            "type": "object"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "assignment_token",
+          "lease_epoch",
+          "result"
+        ],
+        "title": "agent_task_commitArguments",
+        "type": "object"
+      },
+      "agent_task_get": {
+        "properties": {
+          "assignment_token": {
+            "title": "Assignment Token",
+            "type": "string"
+          },
+          "lease_epoch": {
+            "title": "Lease Epoch",
+            "type": "integer"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "assignment_token",
+          "lease_epoch"
+        ],
+        "title": "agent_task_getArguments",
+        "type": "object"
+      },
+      "catalog_record": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "catalog_recordArguments",
+        "type": "object"
+      },
+      "catalog_scan": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filters"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Region"
+          }
+        },
+        "required": [
+          "collection"
+        ],
+        "title": "catalog_scanArguments",
+        "type": "object"
+      },
+      "gkb_publish": {
+        "properties": {
+          "artifact": {
+            "additionalProperties": true,
+            "title": "Artifact",
+            "type": "object"
+          }
+        },
+        "required": [
+          "artifact"
+        ],
+        "title": "gkb_publishArguments",
+        "type": "object"
+      },
+      "gkb_read": {
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id"
+        ],
+        "title": "gkb_readArguments",
+        "type": "object"
+      },
+      "gkb_search": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "title": "gkb_searchArguments",
+        "type": "object"
+      },
+      "sentinel_1_vessel_detection_start": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "start_sentinel_1Arguments",
+        "type": "object"
+      },
+      "sentinel_2_vessel_detection_start": {
+        "properties": {
+          "collection": {
+            "title": "Collection",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "record_id"
+        ],
+        "title": "start_sentinel_2Arguments",
+        "type": "object"
+      },
+      "ship_finding_publish": {
+        "properties": {
+          "publication_requested": {
+            "default": false,
+            "title": "Publication Requested",
+            "type": "boolean"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "publish_findingArguments",
+        "type": "object"
+      },
+      "vessel_detection_get_result": {
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "limit": {
+            "default": 200,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_get_resultArguments",
+        "type": "object"
+      },
+      "vessel_detection_get_status": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_get_statusArguments",
+        "type": "object"
+      },
+      "vessel_detection_render_report": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "vessel_detection_render_reportArguments",
+        "type": "object"
+      }
+    },
+    "vessel-fusion-analyst": {
+      "gkb_publish": {
+        "properties": {
+          "artifact": {
+            "additionalProperties": true,
+            "title": "Artifact",
+            "type": "object"
+          }
+        },
+        "required": [
+          "artifact"
+        ],
+        "title": "gkb_publishArguments",
+        "type": "object"
+      },
+      "gkb_read": {
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id"
+        ],
+        "title": "gkb_readArguments",
+        "type": "object"
+      },
+      "gkb_search": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          }
+        },
+        "title": "gkb_searchArguments",
+        "type": "object"
+      }
+    }
+  },
+  "schema_version": "geonemo-agent-bridge-tools/v1"
+}

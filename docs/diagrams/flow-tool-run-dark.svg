@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1185" width="960" height="1185" role="img" aria-labelledby="title desc">
+<title id="title">An asynchronous tool run</title>
+<desc id="desc">A durable tool run, shown with the maritime vessel-detection family. The API only records the run. A controller leases it, a worker does the GPU work, and the result comes back through the same record.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3aa680"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b26be0"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="1184" rx="8" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#e6e6e6" font-weight="700">An asynchronous tool run</text>
+<text x="16.0" y="57.0" font-size="13" fill="#a6a6a6" xml:space="preserve">A durable tool run, shown with the maritime vessel-detection family. The API only records the run. A controller leases it, a worker does the</text>
+<text x="16.0" y="75.2" font-size="13" fill="#a6a6a6" xml:space="preserve">GPU work, and the result comes back through the same record.</text>
+<g><title>Caller</title>
+<rect x="21.0" y="90.4" width="122.6" height="72.0" rx="8" fill="#242424" stroke="#8c8c8c" stroke-width="1.8"/>
+<text x="29.0" y="110.4" font-size="13" fill="#cccccc" xml:space="preserve" font-weight="700">Caller</text>
+<text x="29.0" y="126.4" font-size="11" fill="#a6a6a6" xml:space="preserve">client or agent</text>
+</g>
+<g><title>Family API
+part maritime
+code packs/maritime/vessel_detection/part.py:register</title>
+<rect x="153.6" y="90.4" width="122.6" height="72.0" rx="8" fill="#14261f" stroke="#3aa680" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="161.6" y="110.4" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">Family API</text>
+<text x="161.6" y="126.4" font-size="11" fill="#a6a6a6" xml:space="preserve">tool family</text>
+<text x="161.6" y="141.4" font-size="10.5" fill="#8fd14f" class="m">maritime</text>
+</g>
+<g><title>Run store
+code packs/maritime/vessel_detection/postgres_store.py:PostgresVesselDetectionStore</title>
+<rect x="286.1" y="90.4" width="122.6" height="72.0" rx="8" fill="#1a1a1a" stroke="#8c8c8c" stroke-width="1.8" stroke-dasharray="2 3"/>
+<text x="294.1" y="110.4" font-size="13" fill="#cccccc" xml:space="preserve" font-weight="700">Run store</text>
+<text x="294.1" y="126.4" font-size="11" fill="#a6a6a6" xml:space="preserve">PostgreSQL, tools</text>
+<text x="294.1" y="140.4" font-size="11" fill="#a6a6a6" xml:space="preserve">schema</text>
+</g>
+<g><title>Run controller
+container vessel-controller
+code tools/runs/controller.py:RunController</title>
+<rect x="418.7" y="90.4" width="122.6" height="72.0" rx="8" fill="#14261f" stroke="#3aa680" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="426.7" y="110.4" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">Run controller</text>
+<text x="426.7" y="126.4" font-size="11" fill="#a6a6a6" xml:space="preserve">leases runs</text>
+<text x="426.7" y="141.4" font-size="10.5" fill="#8fd14f" class="m">vessel-controller</text>
+</g>
+<g><title>GPU admission
+code tools/gpu_admission.py:GpuAdmissionStore</title>
+<rect x="551.3" y="90.4" width="122.6" height="72.0" rx="8" fill="#1f2b12" stroke="#76b900" stroke-width="1.8"/>
+<text x="559.3" y="110.4" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">GPU</text>
+<text x="559.3" y="127.4" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">admission</text>
+<text x="559.3" y="143.4" font-size="11" fill="#a6a6a6" xml:space="preserve">tools</text>
+</g>
+<g><title>Platform jobs
+container nemo-platform</title>
+<rect x="683.9" y="90.4" width="122.6" height="72.0" rx="8" fill="#262626" stroke="#737373" stroke-width="1.8"/>
+<text x="691.9" y="110.4" font-size="13" fill="#cccccc" xml:space="preserve" font-weight="700">Platform jobs</text>
+<text x="691.9" y="126.4" font-size="11" fill="#a6a6a6" xml:space="preserve">NeMo Platform</text>
+<text x="691.9" y="141.4" font-size="10.5" fill="#cccccc" class="m">nemo-platform</text>
+</g>
+<g><title>Worker image
+code packs/maritime/vessel_detection/runtime_entrypoint.py:run</title>
+<rect x="816.4" y="90.4" width="122.6" height="72.0" rx="8" fill="#14261f" stroke="#3aa680" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="824.4" y="110.4" font-size="13" fill="#8fd14f" xml:space="preserve" font-weight="700">Worker image</text>
+<text x="824.4" y="126.4" font-size="11" fill="#a6a6a6" xml:space="preserve">GPU job</text>
+</g>
+<line x1="82.3" y1="162.4" x2="82.3" y2="1129.4" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="214.9" y1="162.4" x2="214.9" y2="1129.4" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="347.4" y1="162.4" x2="347.4" y2="1129.4" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="480.0" y1="162.4" x2="480.0" y2="1129.4" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="612.6" y1="162.4" x2="612.6" y2="1129.4" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="745.1" y1="162.4" x2="745.1" y2="1129.4" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<line x1="877.7" y1="162.4" x2="877.7" y2="1129.4" stroke="#404040" stroke-width="1.4" stroke-dasharray="3 4"/>
+<g><title>REST POST /v1/vessel-detection/sentinel-2/runs
+MCP tool sentinel_2_vessel_detection_start</title>
+<rect x="7.6" y="174.4" width="282.0" height="51.5" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="148.6" y="188.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Start a run with an Idempotency-Key</text>
+<text x="148.6" y="204.9" font-size="11" fill="#8fd14f" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#8fd14f">POST /v1/vessel-detection/sentinel-2/runs</tspan></text>
+<text x="148.6" y="219.9" font-size="11" fill="#e6e6e6" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#e6e6e6">MCP sentinel_2_vessel_detection_start</tspan></text>
+<line x1="91.3" y1="235.9" x2="210.9" y2="235.9" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="82.3" cy="235.9" r="9" fill="#76b900"/>
+<text x="82.3" y="239.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">1</text>
+</g>
+<g><title>code packs/maritime/vessel_detection/postgres_store.py:PostgresVesselDetectionStore.create_run</title>
+<rect x="147.8" y="249.9" width="266.6" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="281.1" y="264.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Record the run as queued. The same key</text>
+<text x="281.1" y="281.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">returns the same run</text>
+<line x1="223.9" y1="298.9" x2="343.4" y2="298.9" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="214.9" cy="298.9" r="9" fill="#76b900"/>
+<text x="214.9" y="302.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">2</text>
+</g>
+<g><title>The run ID and its status</title>
+<rect x="65.7" y="312.9" width="165.7" height="21.5" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="148.6" y="327.4" font-size="12.5" fill="#a6a6a6" xml:space="preserve" text-anchor="middle">The run ID and its status</text>
+<line x1="205.9" y1="344.4" x2="86.3" y2="344.4" stroke="#8c8c8c" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#a-dark)"/>
+<circle cx="214.9" cy="344.4" r="9" fill="#76b900"/>
+<text x="214.9" y="348.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">3</text>
+</g>
+<g><title>code tools/runs/controller.py:RunController.process_once</title>
+<rect x="267.3" y="358.4" width="292.9" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="413.7" y="372.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Claim the next run and hold a lease, renewed</text>
+<text x="413.7" y="390.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">by a heartbeat</text>
+<line x1="471.0" y1="407.4" x2="351.4" y2="407.4" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="480.0" cy="407.4" r="9" fill="#76b900"/>
+<text x="480.0" y="411.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">4</text>
+</g>
+<g><title>code packs/maritime/vessel_detection/controller.py:ProductionVesselController.resolve</title>
+<text x="532.0" y="435.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Resolve the input product from the catalog and build the</text>
+<text x="532.0" y="453.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve">worker manifest</text>
+<path d="M489.0,429.4 h31 v20.0 h-38" fill="none" stroke="#b3b3b3" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<circle cx="480.0" cy="429.4" r="9" fill="#76b900"/>
+<text x="480.0" y="433.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">5</text>
+</g>
+<g><title>code tools/gpu_jobs.py:GpuJobBackend
+code packs/maritime/vessel_detection/jobs.py:SdkNeMoPlatformVesselJobsClient</title>
+<rect x="469.9" y="470.4" width="285.3" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="612.6" y="484.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Submit one GPU job for the run and keep its</text>
+<text x="612.6" y="502.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">name on the run</text>
+<line x1="489.0" y1="519.4" x2="741.1" y2="519.4" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="480.0" cy="519.4" r="9" fill="#76b900"/>
+<text x="480.0" y="523.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">6</text>
+</g>
+<g><title>code packs/maritime/vessel_detection/runtime_contract.py:VesselWorkerInput</title>
+<rect x="679.5" y="533.4" width="263.9" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="811.4" y="547.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Start the worker image with the request</text>
+<text x="811.4" y="565.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">manifest</text>
+<line x1="754.1" y1="582.4" x2="873.7" y2="582.4" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="745.1" cy="582.4" r="9" fill="#76b900"/>
+<text x="745.1" y="586.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">7</text>
+</g>
+<g><title>code tools/gpu_control.py:worker_admission
+code tools/gpu_admission.py:GpuAdmissionStore.admit</title>
+<rect x="595.1" y="596.4" width="300.0" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="745.1" y="610.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Ask for GPU admission before the model runs.</text>
+<text x="745.1" y="628.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">A disabled GPU refuses</text>
+<line x1="868.7" y1="645.4" x2="616.6" y2="645.4" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="877.7" cy="645.4" r="9" fill="#76b900"/>
+<text x="877.7" y="649.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">8</text>
+</g>
+<g><title>code packs/maritime/vessel_detection/runtime_entrypoint.py:run</title>
+<text x="825.7" y="673.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="end">Verify the input assets, run the model and write the</text>
+<text x="825.7" y="691.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="end">result file</text>
+<path d="M868.7,667.4 h-31 v20.0 h38" fill="none" stroke="#b3b3b3" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<circle cx="877.7" cy="667.4" r="9" fill="#76b900"/>
+<text x="877.7" y="671.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">9</text>
+</g>
+<g><title>code tools/runs/controller.py:TERMINAL_JOB_STATUSES</title>
+<rect x="460.9" y="708.4" width="303.4" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="612.6" y="722.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Poll the job. A running job gives the lease back</text>
+<text x="612.6" y="740.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">for the next pass</text>
+<line x1="489.0" y1="757.4" x2="741.1" y2="757.4" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="480.0" cy="757.4" r="9" fill="#76b900"/>
+<text x="480.0" y="761.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">10</text>
+</g>
+<g><title>The job is completed; download its result</title>
+<rect x="477.8" y="771.4" width="269.6" height="21.5" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="612.6" y="785.9" font-size="12.5" fill="#a6a6a6" xml:space="preserve" text-anchor="middle">The job is completed; download its result</text>
+<line x1="736.1" y1="802.9" x2="484.0" y2="802.9" stroke="#8c8c8c" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#a-dark)"/>
+<circle cx="745.1" cy="802.9" r="9" fill="#76b900"/>
+<text x="745.1" y="806.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">11</text>
+</g>
+<g><title>code packs/maritime/vessel_detection/controller.py:ProductionVesselController.validate_result</title>
+<text x="532.0" y="831.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Check the result against the product, then complete the</text>
+<text x="532.0" y="848.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve">run</text>
+<path d="M489.0,824.9 h31 v20.0 h-38" fill="none" stroke="#b3b3b3" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<circle cx="480.0" cy="824.9" r="9" fill="#76b900"/>
+<text x="480.0" y="828.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">12</text>
+</g>
+<g><title>Store the result. A failed run retries or fails with an error</title>
+<rect x="272.8" y="865.9" width="281.9" height="39.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="413.7" y="880.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Store the result. A failed run retries or fails</text>
+<text x="413.7" y="897.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">with an error</text>
+<line x1="471.0" y1="914.9" x2="351.4" y2="914.9" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="480.0" cy="914.9" r="9" fill="#76b900"/>
+<text x="480.0" y="918.7" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">13</text>
+</g>
+<g><title>REST GET /v1/vessel-detection/runs/{run_id}
+REST GET /v1/vessel-detection/runs/{run_id}/result
+MCP tool vessel_detection_get_status</title>
+<rect x="-5.7" y="928.9" width="308.5" height="66.5" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="148.6" y="943.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Poll the run and read the result</text>
+<text x="148.6" y="959.4" font-size="11" fill="#8fd14f" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#8fd14f">GET /v1/vessel-detection/runs/{run_id}</tspan></text>
+<text x="148.6" y="974.4" font-size="11" fill="#8fd14f" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#8fd14f">GET /v1/vessel-detection/runs/{run_id}/result</tspan></text>
+<text x="148.6" y="989.4" font-size="11" fill="#e6e6e6" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#e6e6e6">MCP vessel_detection_get_status</tspan></text>
+<line x1="91.3" y1="1005.4" x2="210.9" y2="1005.4" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="82.3" cy="1005.4" r="9" fill="#76b900"/>
+<text x="82.3" y="1009.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">14</text>
+</g>
+<g><title>REST POST /v1/vessel-detection/runs/{run_id}/cancel
+MCP tool vessel_detection_cancel</title>
+<rect x="4.2" y="1019.4" width="288.8" height="84.0" rx="3" fill="#1a1a1a" fill-opacity="0.92" stroke="none" stroke-width="0"/>
+<text x="148.6" y="1033.9" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">Cancel: the run is marked, and the controller</text>
+<text x="148.6" y="1051.4" font-size="12.5" fill="#e6e6e6" xml:space="preserve" text-anchor="middle">cancels the job</text>
+<text x="148.6" y="1067.4" font-size="11" fill="#8fd14f" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#8fd14f">POST /v1/vessel-detection/runs/{run_id}/</tspan></text>
+<text x="148.6" y="1082.4" font-size="11" fill="#8fd14f" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#8fd14f">cancel</tspan></text>
+<text x="148.6" y="1097.4" font-size="11" fill="#e6e6e6" xml:space="preserve" text-anchor="middle"><tspan class="m" fill="#e6e6e6">MCP vessel_detection_cancel</tspan></text>
+<line x1="91.3" y1="1113.4" x2="210.9" y2="1113.4" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<circle cx="82.3" cy="1113.4" r="9" fill="#76b900"/>
+<text x="82.3" y="1117.2" font-size="10.5" fill="#000000" font-weight="700" text-anchor="middle">15</text>
+</g>
+<rect x="16.0" y="1135.4" width="20.0" height="14.0" rx="3" fill="#242424" stroke="#8c8c8c" stroke-width="1.6"/>
+<text x="42.0" y="1146.9" font-size="12" fill="#a6a6a6">caller</text>
+<rect x="97.5" y="1135.4" width="20.0" height="14.0" rx="3" fill="#14261f" stroke="#3aa680" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="123.5" y="1146.9" font-size="12" fill="#a6a6a6">pack</text>
+<rect x="174.3" y="1135.4" width="20.0" height="14.0" rx="3" fill="#1a1a1a" stroke="#8c8c8c" stroke-width="1.6" stroke-dasharray="2 3"/>
+<text x="200.3" y="1146.9" font-size="12" fill="#a6a6a6">state</text>
+<rect x="253.7" y="1135.4" width="20.0" height="14.0" rx="3" fill="#1f2b12" stroke="#76b900" stroke-width="1.6"/>
+<text x="279.7" y="1146.9" font-size="12" fill="#a6a6a6">toolkit</text>
+<rect x="340.1" y="1135.4" width="20.0" height="14.0" rx="3" fill="#262626" stroke="#737373" stroke-width="1.6"/>
+<text x="366.1" y="1146.9" font-size="12" fill="#a6a6a6">infrastructure</text>
+<line x1="16.0" y1="1163.4" x2="46.0" y2="1163.4" stroke="#b3b3b3" stroke-width="1.7" marker-end="url(#a-dark)"/>
+<text x="54.0" y="1167.4" font-size="12" fill="#a6a6a6">call</text>
+<line x1="96.0" y1="1163.4" x2="126.0" y2="1163.4" stroke="#8c8c8c" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#a-dark)"/>
+<text x="134.0" y="1167.4" font-size="12" fill="#a6a6a6">reply</text>
+</svg>

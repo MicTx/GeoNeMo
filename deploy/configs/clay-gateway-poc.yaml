@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Opt-in Clay route on the same gateway as MCP and configurable embeddings.
+config:
+  adminAddr: 'off'
+  statsAddr: 'off'
+  readinessAddr: 0.0.0.0:15021
+  sensitiveHeaders:
+  - authorization
+  - proxy-authorization
+  - x-api-key
+gateways:
+  default:
+    port: 4000
+    bindAddress: 0.0.0.0
+routes:
+- name: local-embedding-fixture
+  matches:
+  - path:
+      exact: /local-embeddings/v1/embeddings
+    method: POST
+  policies:
+    urlRewrite:
+      path:
+        full: /v1/embeddings
+    timeout:
+      requestTimeout: 60s
+      backendRequestTimeout: 60s
+      responseIdleTimeout: 60s
+    retry:
+      attempts: 1
+      codes: []
+  backends:
+  - host: local-embedding-fixture:8400
+- name: services-mcp
+  matches:
+  - path:
+      exact: /mcp
+  - path:
+      pathPrefix: /.well-known/oauth-protected-resource
+  policies:
+    timeout:
+      requestTimeout: 3600s
+      backendRequestTimeout: 3600s
+      responseIdleTimeout: 3600s
+    retry:
+      attempts: 1
+      codes: []
+  backends:
+  - host: services-mcp:8200
+- name: nemotron-embeddings
+  matches:
+  - path:
+      exact: /v1/embeddings
+    method: POST
+  policies:
+    urlRewrite:
+      authority:
+        full: $GEONEMO_GATEWAY_NVIDIA_AUTHORITY
+    timeout:
+      requestTimeout: 60s
+      backendRequestTimeout: 60s
+      responseIdleTimeout: 60s
+    retry:
+      attempts: 1
+      codes: []
+  backends:
+  - host: $GEONEMO_GATEWAY_NVIDIA_HOST
+    policies:
+      backendTLS:
+        hostname: $GEONEMO_GATEWAY_NVIDIA_AUTHORITY
+- name: clay-inference
+  matches:
+  - path:
+      exact: /clay/v2/models/clay_s2/infer
+    method: POST
+  policies:
+    apiKey:
+      mode: strict
+      keys:
+      - key: $GEONEMO_CLAY_GATEWAY_API_KEY
+    timeout:
+      requestTimeout: 300s
+      backendRequestTimeout: 300s
+      responseIdleTimeout: 300s
+    retry:
+      attempts: 1
+      codes: []
+    urlRewrite:
+      path:
+        full: /v2/models/clay_s2/infer
+  backends:
+  - host: clay:8000

@@ -1,0 +1,20 @@
+{
+  "services_endpoint": "http://services-api:8000",
+  "project_id": "default",
+  "allowed_collections": ["*"],
+  "allowed_tools": [
+    "catalog_list_collections",
+    "catalog_search",
+    "catalog_get_record",
+    "gkb_get_artifact",
+    "gkb_publish",
+    "sentinel_1_vessel_detection_start",
+    "sentinel_2_vessel_detection_start",
+    "vessel_detection_get_status",
+    "vessel_detection_get_result",
+    "vessel_detection_render_report",
+    "vessel_detection_cancel"
+  ],
+  "allowed_gkb_projects": ["*"],
+  "capabilities": ["gkb.write"]
+}

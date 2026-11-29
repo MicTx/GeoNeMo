@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The reference orchestration's production settings. deploy/compose_files.py adds this
+# file after deploy/production/compose.yml.
+services:
+  agent-service-api:
+    environment:
+      GEONEMO_COLLECTION_WORKFLOWS_ENABLED: "1"
+
+  agent-controller:
+    environment:
+      GEONEMO_COLLECTION_WORKFLOWS_ENABLED: "1"

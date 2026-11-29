@@ -1,0 +1,3 @@
+# Map search API: write longitude before latitude
+
+The fictional Map search API defines each geographic box as west, south, east, north. Longitude supplies the west and east components; latitude supplies the south and north components. A coordinate pair written as latitude then longitude must therefore be reordered before assembling this request. The client validates both the axis convention and the geographic bounds. This note concerns request serialization, not choosing a projected system for metre-distance buffers. Handling an extent crossing the date line requires a different geographic-extent policy, which this serialization note does not define.

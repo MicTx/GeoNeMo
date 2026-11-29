@@ -1,0 +1,7 @@
+# Build context for console.Dockerfile: only the console sources.
+*
+!console/
+console/node_modules
+console/.next
+console/test-results
+console/ci

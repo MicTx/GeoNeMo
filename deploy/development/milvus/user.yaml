@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The session retry count the retrieval backend was qualified with; zero would mean
+# unlimited retries upstream.
+common:
+  session:
+    retryTimes: 30
+log:
+  level: info

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+schema_version: 1
+agents:
+- name: eo-vessel-observer
+  lifecycle: active
+  interaction_modes:
+  - chat
+- name: regional-eo-observer
+  lifecycle: active
+  interaction_modes:
+  - chat
+- name: sar-vessel-observer
+  lifecycle: active
+  interaction_modes:
+  - chat
+- name: vessel-collection-observer
+  lifecycle: active
+  interaction_modes:
+  - chat
+- name: vessel-fusion-analyst
+  lifecycle: active
+  interaction_modes:
+  - chat

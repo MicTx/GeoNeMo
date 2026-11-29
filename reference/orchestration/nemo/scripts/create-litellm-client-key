@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+set -euo pipefail
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+LITELLM_BASE_URL=${LITELLM_BASE_URL:-http://127.0.0.1:4000}
+LITELLM_CLIENT_MODEL=${LITELLM_CLIENT_MODEL:-vlm-nemotron-omni}
+LITELLM_CLIENT_DURATION=${LITELLM_CLIENT_DURATION:-8h}
+LITELLM_CLIENT_KEY_ALIAS=${LITELLM_CLIENT_KEY_ALIAS:-geonemo-agents-${USER:-local}-production}
+LITELLM_CLIENT_KEY_FILE=${LITELLM_CLIENT_KEY_FILE:-$ROOT/.build/litellm-production-client.key}
+
+fail() {
+  echo "create-litellm-client-key: $*" >&2
+  exit 1
+}
+
+for command_name in curl jq mktemp; do
+  command -v "$command_name" >/dev/null 2>&1 || fail "$command_name is required"
+done
+
+case "$LITELLM_BASE_URL" in
+  http://*|https://*) ;;
+  *) fail "LITELLM_BASE_URL must be an http:// or https:// URL" ;;
+esac
+LITELLM_BASE_URL=${LITELLM_BASE_URL%/}
+
+case "$LITELLM_CLIENT_DURATION" in
+  *[!0-9smhdw]*|'') fail "LITELLM_CLIENT_DURATION must use LiteLLM duration syntax, for example 8h" ;;
+esac
+
+case "$LITELLM_CLIENT_MODEL" in
+  *[!A-Za-z0-9._/-]*|'') fail "LITELLM_CLIENT_MODEL contains unsupported characters" ;;
+esac
+
+case "$LITELLM_CLIENT_KEY_ALIAS" in
+  *[!A-Za-z0-9._@/-]*|'') fail "LITELLM_CLIENT_KEY_ALIAS contains unsupported characters" ;;
+esac
+
+if [[ -z ${LITELLM_ADMIN_KEY:-} ]]; then
+  [[ -t 0 ]] || fail "run interactively or export LITELLM_ADMIN_KEY in the current shell"
+  read -rsp "Production LiteLLM master key: " LITELLM_ADMIN_KEY
+  echo
+fi
+[[ -n $LITELLM_ADMIN_KEY ]] || fail "the master key is empty"
+case "$LITELLM_ADMIN_KEY" in
+  *[!A-Za-z0-9._-]*) fail "the master key contains unsupported characters" ;;
+esac
+
+output_dir=$(dirname -- "$LITELLM_CLIENT_KEY_FILE")
+mkdir -p "$output_dir"
+output_dir=$(realpath "$output_dir")
+output_file="$output_dir/$(basename -- "$LITELLM_CLIENT_KEY_FILE")"
+umask 077
+
+response_file=$(mktemp "$output_dir/.litellm-key-response.XXXXXX")
+key_file=$(mktemp "$output_dir/.litellm-client-key.XXXXXX")
+cleanup() {
+  rm -f -- "$response_file" "$key_file"
+  unset LITELLM_ADMIN_KEY
+}
+trap cleanup EXIT HUP INT TERM
+
+# Read the authorization header from standard input so the master key is not exposed in argv.
+if ! curl --fail-with-body --silent --show-error \
+  --config - \
+  --output /dev/null \
+  "$LITELLM_BASE_URL/v1/models" <<EOF
+header = "Authorization: Bearer $LITELLM_ADMIN_KEY"
+EOF
+then
+  fail "the master key was rejected by $LITELLM_BASE_URL"
+fi
+
+request=$(jq -cn \
+  --arg model "$LITELLM_CLIENT_MODEL" \
+  --arg duration "$LITELLM_CLIENT_DURATION" \
+  --arg alias "$LITELLM_CLIENT_KEY_ALIAS" \
+  '{
+    models: [$model],
+    duration: $duration,
+    key_alias: $alias,
+    allowed_routes: ["/v1/models", "/v1/chat/completions"],
+    permissions: {can_create_keys: false}
+  }')
+
+if ! curl --fail-with-body --silent --show-error \
+  --config - \
+  --header 'Content-Type: application/json' \
+  --data "$request" \
+  --output "$response_file" \
+  "$LITELLM_BASE_URL/key/generate" <<EOF
+header = "Authorization: Bearer $LITELLM_ADMIN_KEY"
+EOF
+then
+  fail "LiteLLM rejected the scoped-key request"
+fi
+
+jq -er '.key | select(type == "string" and startswith("sk-"))' \
+  "$response_file" > "$key_file" \
+  || fail "LiteLLM returned no usable client key"
+chmod 600 "$key_file"
+mv -f -- "$key_file" "$output_file"
+
+echo "Scoped LiteLLM client key written to $output_file"
+echo "Model: $LITELLM_CLIENT_MODEL; duration: $LITELLM_CLIENT_DURATION"

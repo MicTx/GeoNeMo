@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The console's jobs in the server pipeline (design R10 and section 2.7). Written like
+# ci/server/.gitlab-ci.yml, whose templates they may extend; ci/render_pipelines.py adds
+# them to ci/pipelines/server.yml as server:<name> only when this file exists. The server
+# and S1 release jobs that need them name them optional.
+
+console_validate:
+  stage: validate
+  image: node:22.22.0-alpine3.23
+  tags:
+    - docker
+  before_script:
+    - cd reference/application/console
+    - npm ci --prefer-online
+  script:
+    - |
+      attribution_tmp=$(mktemp -d)
+      trap 'rm -rf "$attribution_tmp"' EXIT
+      mkdir -p "$CI_PROJECT_DIR/artifacts/console-attribution"
+      rm -f "$CI_PROJECT_DIR/artifacts/console-attribution/inventory.json"
+      node scripts/collect-attribution.mjs . "$attribution_tmp/collection"
+      cp "$attribution_tmp/collection/inventory.json" "$CI_PROJECT_DIR/artifacts/console-attribution/inventory.json"
+    - npm run check-generated
+    - npm run typecheck
+    - npm test
+    - mkdir -p "$CI_PROJECT_DIR/artifacts/browser/node_modules/@playwright"
+    - cp -R node_modules/playwright node_modules/playwright-core "$CI_PROJECT_DIR/artifacts/browser/node_modules/"
+    - cp -R node_modules/@playwright/test "$CI_PROJECT_DIR/artifacts/browser/node_modules/@playwright/"
+  artifacts:
+    paths: [artifacts/browser/, artifacts/console-attribution/inventory.json]
+    expire_in: 1 week
+
+console_browser:
+  stage: smoke
+  image: docker:27-cli
+  tags: [docker]
+  timeout: 1h
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 50m
+    RUNNER_AFTER_SCRIPT_TIMEOUT: 5m
+  needs:
+    - job: build_smoke_images
+      artifacts: true
+    - job: console_validate
+      artifacts: true
+  before_script:
+    - apk add --no-cache python3
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - python3 ci/server/timing.py browser -- sh reference/application/console/ci/test-browser.sh
+  after_script:
+    - . ci/server/reuse-image.sh
+    - ci_image_cleanup
+  artifacts:
+    when: always
+    paths: [reference/application/console/test-results, artifacts/ci-images/, artifacts/ci-timings/]
+    reports:
+      junit: reference/application/console/test-results/browser-junit.xml
+    expire_in: 1 week

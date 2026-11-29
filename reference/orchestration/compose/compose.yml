@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The reference orchestration's services (design sections 2.4 and 2.7): the agent
+# service's API process and the NeMo runtime's agent controller, which hosts agents on the
+# shared NeMo Platform. deploy/compose_files.py adds this overlay after deploy/compose.yml
+# when an environment's parts.yaml names a reference orchestration part. Like every
+# overlay, its relative paths start at deploy/ (decision P51). This folder mirrors
+# deploy/: media.yml joins deploy/media.yml, production/compose.yml joins
+# deploy/production/compose.yml, and so on. collection-canary.yml is its own stack.
+
+services:
+  # The agent service's API, in its own process (phase 7, #94). services-api forwards its
+  # paths.
+  agent-service-api:
+    extends: {file: templates.yml, service: server}
+    command:
+      ["geonemo-services", "api", "--role", "agent-service", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GEONEMO_RETRIEVAL_CONFIG_FILE: ${GEONEMO_RETRIEVAL_CONFIG_FILE:-}
+    volumes:
+      - ${GEONEMO_GKB_STORAGE_SOURCE:-gkb_data}:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:8000/v1/health/live', timeout=3)
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  agent-controller:
+    extends: {file: templates.yml, service: server}
+    labels:
+      com.geonemo.rollout.handoff: "1"
+    command: ["geonemo-services", "agents", "controller"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nemo-platform:
+        condition: service_healthy
+    volumes:
+      - ${GEONEMO_GKB_STORAGE_SOURCE:-gkb_data}:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state

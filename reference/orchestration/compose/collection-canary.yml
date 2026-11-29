@@ -1,0 +1,116 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Host-local isolated acceptance environment. Production imagery is mounted read-only;
+# all mutable services, namespaces, ports, and report stores belong to this project.
+name: geonemo-87-canary
+
+x-canary-environment: &canary-environment
+  GEONEMO_ENVIRONMENT_IDENTITY: isolated-development
+  GEONEMO_SERVER_IDENTITY: geonemo-87-canary
+  GEONEMO_GKB_WRITER_SET_ID: geonemo-87-canary
+  GEONEMO_COLLECTION_WORKFLOWS_ENABLED: "1"
+  GEONEMO_COLLECTION_WORKFLOW_MAX_ACTIVE: "1"
+  GEONEMO_COLLECTION_WORKFLOW_SCAN_SECONDS: "300"
+  GEONEMO_VESSEL_DETECTION_ENABLED: "1"
+  GEONEMO_VESSEL_DETECTION_S1_ENABLED: "0"
+  GEONEMO_VESSEL_DETECTION_S2_ENABLED: "1"
+  GEONEMO_VESSEL_DETECTION_DEVELOPMENT_MODE: "0"
+  GEONEMO_MEDIA_GATEWAY_ENABLED: "1"
+  GEONEMO_MEDIA_ROOTS: '["/storage"]'
+
+x-canary-volumes: &canary-volumes
+  - gkb_data:/var/lib/geonemo/gkb
+  - services_state:/var/lib/geonemo/state
+
+services:
+  services-api:
+    environment: *canary-environment
+    ports: !override ["127.0.0.1:18700:8000"]
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+      - ${GEONEMO_CANARY_MEDIA_ROOT:-/storage}:/storage:ro
+  agent-service-api:
+    environment: *canary-environment
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  monitoring-api:
+    environment: *canary-environment
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  services-mcp:
+    environment: *canary-environment
+    ports: !override ["127.0.0.1:18720:8200"]
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  agent-controller:
+    environment: *canary-environment
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+      - ${GEONEMO_CANARY_MEDIA_ROOT:-/storage}:/storage:ro
+  vessel-controller:
+    environment: *canary-environment
+    volumes: !override
+      - nemo_jobs_data:/var/lib/geonemo-vessel-jobs
+      - ${GEONEMO_CANARY_MEDIA_ROOT:-/storage}:/storage:ro
+  gkb-worker:
+    environment: *canary-environment
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  gkb-maintenance:
+    environment: *canary-environment
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  health-monitor:
+    environment: *canary-environment
+  telemetry-retention:
+    environment: *canary-environment
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  database-admin:
+    volumes: !override
+      - gkb_data:/var/lib/geonemo/gkb
+      - services_state:/var/lib/geonemo/state
+  console:
+    environment:
+      GEONEMO_CONSOLE_ENVIRONMENT: isolated-development
+      GEONEMO_SERVICES_API_URL: http://services-api:8000
+    ports: !override ["127.0.0.1:18730:3100"]
+  postgres:
+    ports: !override ["127.0.0.1:18732:5432"]
+  phoenix:
+    ports: !override ["127.0.0.1:18760:6006", "127.0.0.1:18761:4317"]
+  nemo-platform:
+    gpus: all
+    environment:
+      GEONEMO_NEMO_DEPLOYMENTS_RESOURCE_SCOPE: geonemo-87-canary-agents
+      NEMO_DEPLOYMENTS_DOCKER_NETWORK: geonemo-87-canary-agent-runtime
+      NEMO_JOBS_DEFAULT_DOCKER_NETWORK: geonemo-87-canary-agent-runtime
+      NMP_JOBS_DOCKER_OWNER_ID: geonemo-87-canary-jobs
+      GEONEMO_NEMO_JOBS_VOLUME: geonemo-87-canary-nemo-jobs
+
+networks:
+  backend:
+    name: geonemo-87-canary-backend
+  agent_runtime:
+    name: geonemo-87-canary-agent-runtime
+    internal: false
+
+volumes:
+  postgres_data: {name: geonemo-87-canary-postgres}
+  phoenix_data: {name: geonemo-87-canary-phoenix}
+  services_state: {name: geonemo-87-canary-state}
+  health_data: {name: geonemo-87-canary-health}
+  gkb_data: {name: geonemo-87-canary-gkb}
+  media_data: {name: geonemo-87-canary-media}
+  nemo_platform_data: {name: geonemo-87-canary-nemo-platform}
+  nemo_jobs_data: {name: geonemo-87-canary-nemo-jobs}
+  agent_monitor_exchange: {name: geonemo-87-canary-agent-monitor}

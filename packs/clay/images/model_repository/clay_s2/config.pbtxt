@@ -1,0 +1,10 @@
+name: "clay_s2"
+backend: "python"
+max_batch_size: 4
+input [
+  { name: "PIXELS" data_type: TYPE_FP32 dims: [10, 256, 256] },
+  { name: "TIME" data_type: TYPE_FP32 dims: [4] },
+  { name: "LATLON" data_type: TYPE_FP32 dims: [4] }
+]
+output [ { name: "EMBEDDINGS" data_type: TYPE_FP32 dims: [1024] } ]
+instance_group [ { count: 1 kind: KIND_GPU } ]

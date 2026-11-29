@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 407" width="960" height="407" role="img" aria-labelledby="title desc">
+<title id="title">Applications</title>
+<desc id="desc">The reference console and monitoring. Any application that uses the same APIs can replace them.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3aa680"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b26be0"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="406" rx="8" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#e6e6e6" font-weight="700">Applications</text>
+<text x="16.0" y="57.0" font-size="13" fill="#a6a6a6" xml:space="preserve">The reference console and monitoring. Any application that uses the same APIs can replace them.</text>
+<rect x="16.0" y="72.2" width="928.0" height="319.0" rx="10" fill="#2a1d33" stroke="#b26be0" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="30.0" y="92.2" font-size="12" fill="#d6a8f0" font-weight="700" letter-spacing="0.6">APPLICATIONS</text>
+<rect x="157.1" y="80.2" width="91.9" height="16.0" rx="8" fill="#7d2aa8" stroke="none" stroke-width="0"/>
+<text x="164.1" y="91.8" font-size="10" fill="#ffffff" font-weight="700" letter-spacing="0.8">CUSTOMIZE</text>
+<text x="259.0" y="92.2" font-size="11.5" fill="#a6a6a6">reference/application/  ·  customize or replace</text>
+<g transform="translate(28.0,106.2)">
+<rect x="0" y="0" width="447.0" height="175.0" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#d6a8f0" font-weight="700">Agent Console</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">reference/application/console/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">A Next.js operator UI. Launch and observe agents, browse the</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">catalog, knowledge and reports, and manage embeddings and</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">GPUs. It reaches the toolkit and the agent service only through</text>
+<text x="12.0" y="114.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">their APIs.</text>
+<text x="12.0" y="137.0" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="137.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">console</tspan></text>
+</g>
+<g transform="translate(485.0,106.2)">
+<rect x="0" y="0" width="447.0" height="175.0" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#d6a8f0" font-weight="700">Monitoring</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">reference/application/monitoring/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Telemetry, traces, fleet monitoring and run reporting. It reads the</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">toolkit&#x27;s OpenTelemetry spans and open APIs, and runs as its own</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">API role.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/telemetry, /v1/agent-monitoring, /v1/agent-traces</tspan></text>
+<text x="12.0" y="140.0" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="140.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">monitoring-api, telemetry-retention, agent-monitor</tspan></text>
+<text x="12.0" y="160.5" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="162.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">telemetry schema in PostgreSQL, Phoenix trace store</text>
+</g>
+<g transform="translate(28.0,291.2)">
+<rect x="0" y="0" width="447.0" height="82.0" rx="8" fill="#1a1a1a" stroke="#b26be0" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#d6a8f0" font-weight="700">Trace and GPU views</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Phoenix shows traces. An optional exporter reports GPU metrics.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">phoenix, dcgm-exporter</tspan></text>
+</g>
+</svg>

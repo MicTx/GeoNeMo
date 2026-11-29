@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Opt-in retrieval for the development stack: a standalone Milvus, the retrieval worker,
+# and one retrieval configuration file and dataset root from the host.
+# `deploy/development/dev.sh up --retrieval FILE --retrieval-data DIR` adds it after the
+# development overlays. Never production: production Milvus is host-local administration
+# (a maintainers' runbook).
+#
+# GEONEMO_DEV_RETRIEVAL_CONFIG is the host path of the configuration file. It is mounted
+# read-only where GEONEMO_RETRIEVAL_CONFIG_FILE points. GEONEMO_DEV_RETRIEVAL_DATA is a
+# host directory holding the pinned datasets. It is mounted read-only at the same path,
+# so the dataset roots in the configuration are the host paths.
+
+x-retrieval-environment: &retrieval-environment
+  GEONEMO_RETRIEVAL_CONFIG_FILE: /etc/geonemo/retrieval.json
+
+x-retrieval-volumes: &retrieval-volumes
+  - ${GEONEMO_DEV_RETRIEVAL_CONFIG:?set GEONEMO_DEV_RETRIEVAL_CONFIG}:/etc/geonemo/retrieval.json:ro
+  - ${GEONEMO_DEV_RETRIEVAL_DATA:?set GEONEMO_DEV_RETRIEVAL_DATA}:${GEONEMO_DEV_RETRIEVAL_DATA}:ro
+
+x-retrieval-depends: &retrieval-depends
+  milvus:
+    condition: service_healthy
+
+services:
+  services-api:
+    environment: *retrieval-environment
+    volumes: *retrieval-volumes
+    depends_on: *retrieval-depends
+
+  retrieval-worker:
+    environment: *retrieval-environment
+    volumes: *retrieval-volumes
+    depends_on: *retrieval-depends
+
+  # Milvus 2.6.25-gpu, the upstream image pinned by its multi-arch index, so it runs on
+  # x86-64 and ARM64 hosts. GEONEMO_MILVUS_IMAGE can name the
+  # backend that knowledge/scripts/build_milvus_backend.py builds from it, which adds a
+  # backport that reports embedded-etcd startup errors. It runs standalone
+  # with embedded etcd and local storage, without a GPU, as in its CPU recovery fixture.
+  # It serves CPU FLAT indexes (fewer than 1024 vectors); AiSAQ builds need an admitted GPU.
+  # It has no host port: only the backend network reaches it.
+  milvus:
+    image: ${GEONEMO_MILVUS_IMAGE:-milvusdb/milvus@sha256:801ed126476797845ba9e3cc0043d68b57468d429858d7b8e4fb43af0a12a15f}
+    command: ["milvus", "run", "standalone"]
+    restart: unless-stopped
+    environment:
+      NVIDIA_VISIBLE_DEVICES: void
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      COMMON_STORAGETYPE: local
+      DEPLOY_MODE: STANDALONE
+    volumes:
+      - milvus_data:/var/lib/milvus
+      - ./development/milvus/embedEtcd.yaml:/milvus/configs/embedEtcd.yaml:ro
+      - ./development/milvus/user.yaml:/milvus/configs/user.yaml:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 2048
+    mem_limit: 4g
+    cpus: 4
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9091/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks:
+      - backend
+
+volumes:
+  milvus_data:
+    name: ${GEONEMO_MILVUS_VOLUME:-geonemo-services-dev-milvus}

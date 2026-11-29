@@ -1,0 +1,3 @@
+# Optical reflectance overview: average valid contributing area
+
+The synthetic Optical overview reduces the resolution of a continuous reflectance raster. Its approved rule computes an area-weighted mean over valid contributing source pixels and preserves the supported-area fraction. Invalid cells do not contribute artificial zero reflectance. A target cell with no valid contributing area is unknown. This rule is for continuous measurements, with source and target alignment recorded in the processing receipt. It must not be reused for a categorical habitat map, where averaging integer class identifiers would have no defined class meaning.

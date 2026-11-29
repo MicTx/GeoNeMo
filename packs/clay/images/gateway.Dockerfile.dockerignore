@@ -1,0 +1,3 @@
+# Build context for gateway.Dockerfile: the repository root, limited to what it copies.
+*
+!packs/clay/configs/clay-gateway-production.yaml

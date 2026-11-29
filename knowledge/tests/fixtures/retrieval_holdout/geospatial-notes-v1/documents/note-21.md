@@ -1,0 +1,3 @@
+# Juniper fire review: distinguish an observation date from event timing
+
+The synthetic Juniper archive has a clear optical image before a fire and another clear image several weeks afterward. The review records the observation interval and does not claim that the later image dates the ignition. Vegetation change may include recovery or other changes during the unobserved interval. A fire chronology requires independent time evidence rather than the post-event image alone. This note answers the timing question. Vegetation-impact assessment and thermal monitoring concern different questions whose complete procedures are not defined here.

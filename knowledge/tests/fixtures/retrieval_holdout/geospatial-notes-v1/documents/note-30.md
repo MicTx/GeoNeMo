@@ -1,0 +1,3 @@
+# Prairie irrigation alert: compare canopy heat for a short-term stress flag
+
+The fictional Prairie irrigation alert uses the approved thermal comparison for a short-term crop-stress flag. The analyst checks observation time and scene conditions before sending an advisory for field inspection. The alert is not evidence that the field changed land-cover class or was permanently converted. This record addresses a possible near-term irrigation response rather than aligning planting and harvest stages across a long archive. A follow-up field observation is retained separately from the alert and may explain the thermal pattern.

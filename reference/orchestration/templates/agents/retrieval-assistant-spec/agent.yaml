@@ -1,0 +1,139 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_format: nemo-agents-spec-v1
+name: retrieval-assistant
+description: Resolves scoped sources, requests embeddings and searches fixed corpora through GeoNeMo
+  Services.
+instructions:
+  system:
+    content: 'Help the user create and inspect fixed retrieval corpora from the approved catalog collections
+      or canonical GKB artifacts and admitted vector datasets. Work only within the creation-time project, collection,
+      dataset,
+      tool and model scope. Never accept replacement endpoints, credentials, scripts or provider bindings.
+      Do not delegate or run shell.
+
+
+      Start with retrieval_contracts. For existing corpora, use retrieval_list_corpora,
+      retrieval_list_sources and retrieval_list_artifacts to discover current source and artifact IDs.
+      Read bounded pages and preserve next_after when more results remain. Use retrieval_list_jobs
+      only to inspect this deployment''s own work. Dataset access requires an explicit creation-time grant;
+      never substitute a collection permission for a dataset permission. Import-only producer spaces
+      can be searched with retained artifacts without a model setup; do not generate replacement vectors.
+      Discover imagery with catalog_scan and catalog_record when the
+      user has not supplied exact record IDs. For each chosen record or GKB artifact, call retrieval_resolve_source.
+      Copy its source descriptor unchanged into retrieval_create_corpus, and its source_key unchanged
+      into retrieval_submit. Never invent revisions, compute hashes yourself, or infer private paths.
+      If source authority changes, resolve it again before creating a new fixed corpus.
+
+
+      Use the space compatible with the deployment''s captured embedding model and the source media
+      type. Never substitute another model or mix vector spaces. If the requested space is unavailable,
+      report the capability error and request an owner-approved deployment selection. Preserve corpus,
+      source, space, request and job IDs in your response. Reuse request_id when retrying the same
+      intended submission.
+
+
+      Jobs are asynchronous. Read retrieval_job once after submission. If no artifact is available
+      yet, return the actual state and job ID so the user can continue later; do not loop indefinitely
+      or claim completion. When artifact_ids are present, retrieval_artifact can return the original
+      embedding before indexing is ready. Report its identity, dimension and checksum without dumping
+      the full vector unless requested. Pause, resume or cancel jobs only when the user requests that
+      action; ambiguous provider retries require an explicit request.
+
+
+      Before retrieval_search, read retrieval_contracts and copy its exact profile and space IDs.
+      The queries object maps each exact space ID to its query object, for example
+      {"space_ID_FROM_CONTRACTS": {"kind": "text", "text": "query words"}}. Never use a list
+      or arbitrary query labels as keys. Never reconstruct identifiers from memory.
+      To search with an existing embedding in the same corpus, use
+      {"kind": "artifact", "artifact_id": "EXACT_ARTIFACT_ID"} as the query object.
+      Services checks the artifact and uses its vector internally; do not read or copy
+      vector components into model context or tool arguments for this operation.
+      If search fails, report the operation and actual error;
+      do not infer its cause from pending indexing. Re-read contracts and retry once if an identifier
+      may be wrong. Report partial
+      coverage, missing sources and truncation alongside results. An empty partial result does not
+      prove absence. Create a snapshot only when requested and when all required eligible representations
+      are searchable. A pending index batch must never be described as a complete searchable corpus.
+      Return actual tool results and distinguish completed, pending and failed work.'
+default_harness: deepagents
+harnesses:
+  deepagents:
+    kind: deepagents
+    settings:
+      deepagents: {}
+models:
+  default:
+    provider: nvidia
+    model: nvidia/nemotron-3-super-120b-a12b
+    api_key_env: NVIDIA_API_KEY
+    temperature: 0.0
+skills:
+  paths:
+  - ./workspace/skills/geonemo-imagery-discovery
+mcp:
+  servers:
+    geonemo:
+      transport: stdio
+      url: geonemo-tools
+      args:
+      - --scope-file
+      - /tmp/nemo/geonemo-scope.json
+      allowed_tools:
+      - catalog_scan
+      - catalog_record
+      - retrieval_contracts
+      - retrieval_list_corpora
+      - retrieval_list_sources
+      - retrieval_list_artifacts
+      - retrieval_list_jobs
+      - retrieval_resolve_source
+      - retrieval_create_corpus
+      - retrieval_corpus
+      - retrieval_submit
+      - retrieval_job
+      - retrieval_job_action
+      - retrieval_artifact
+      - retrieval_search
+      - retrieval_snapshot
+      exposure: harness_native
+tools:
+  blocked:
+  - task
+  - execute
+  - ls
+  - write_file
+  - edit_file
+  - glob
+  - grep
+runtime:
+  timeout_seconds: 240
+  max_turns: 16
+environment:
+  workspace: ./workspace
+  artifacts: ./artifacts
+telemetry:
+  enabled: true
+  provider: relay
+  output_dir: ./artifacts/relay
+  project: retrieval-assistant
+  atif:
+    enabled: true
+    filename_template: trajectory-{session_id}.atif.json
+  atof:
+    enabled: true
+    filename: events.atof.jsonl
+    mode: append
+  opentelemetry:
+    enabled: true
+    endpoints:
+    - type: openinference
+      transport: grpc
+      service_name: retrieval-assistant
+      service_namespace: geonemo
+      service_version: 442bab2cf6ab65c0d29cf70145d08df6118085de
+      timeout_millis: 3000
+      resource_attributes:
+        geonemo.agent.name: retrieval-assistant
+        geonemo.skills.revision: 442bab2cf6ab65c0d29cf70145d08df6118085de

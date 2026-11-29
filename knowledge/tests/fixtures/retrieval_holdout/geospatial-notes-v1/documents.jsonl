@@ -1,0 +1,32 @@
+{"id":"note-01","markdown_file":"documents/note-01.md","title":"Alder flood review: require an independent inundation check"}
+{"id":"note-02","markdown_file":"documents/note-02.md","title":"Mesa burn assessment: use the paired optical burn comparison"}
+{"id":"note-03","markdown_file":"documents/note-03.md","title":"Cedar urban flood review: reject recurring building shadows"}
+{"id":"note-04","markdown_file":"documents/note-04.md","title":"Estuary sediment study: retain the local turbidity comparison"}
+{"id":"note-05","markdown_file":"documents/note-05.md","title":"Summit snow study: keep bright snow separate from cloud"}
+{"id":"note-06","markdown_file":"documents/note-06.md","title":"Prairie crop comparison: match crop stage before inferring change"}
+{"id":"note-07","markdown_file":"documents/note-07.md","title":"Beacon vessel association: align observation times"}
+{"id":"note-08","markdown_file":"documents/note-08.md","title":"Plateau elevation import: repair the unit label without rescaling"}
+{"id":"note-09","markdown_file":"documents/note-09.md","title":"Orchard vegetation series: use the declared reflectance scaling"}
+{"id":"note-10","markdown_file":"documents/note-10.md","title":"Atlas chip export: retain the pixel-corner affine convention"}
+{"id":"note-11","markdown_file":"documents/note-11.md","title":"Harbor setback planning: construct the buffer in metre units"}
+{"id":"note-12","markdown_file":"documents/note-12.md","title":"Dateline island search: split the wrapped longitude interval"}
+{"id":"note-13","markdown_file":"documents/note-13.md","title":"Marsh raster validity: zero remains valid when the mask says so"}
+{"id":"note-14","markdown_file":"documents/note-14.md","title":"Highland composite: publish the per-pixel observation count"}
+{"id":"note-15","markdown_file":"documents/note-15.md","title":"Habitat map overview: keep categorical class codes intact"}
+{"id":"note-16","markdown_file":"documents/note-16.md","title":"Lagoon depth interpretation: stop when the bottom is not visible"}
+{"id":"note-17","markdown_file":"documents/note-17.md","title":"Optical reflectance overview: average valid contributing area"}
+{"id":"note-18","markdown_file":"documents/note-18.md","title":"Cloud-screen confidence: keep uncertainty as a third state"}
+{"id":"note-19","markdown_file":"documents/note-19.md","title":"Radar mosaic statistics: average power before converting to decibels"}
+{"id":"note-20","markdown_file":"documents/note-20.md","title":"Map search API: write longitude before latitude"}
+{"id":"note-21","markdown_file":"documents/note-21.md","title":"Juniper fire review: distinguish an observation date from event timing"}
+{"id":"note-22","markdown_file":"documents/note-22.md","title":"Ridge slope failure review: account for terrain radar shadow"}
+{"id":"note-23","markdown_file":"documents/note-23.md","title":"Shoreline retreat review: compare equivalent tidal stages"}
+{"id":"note-24","markdown_file":"documents/note-24.md","title":"Basin reservoir survey: cloud-covered area stays unmeasured"}
+{"id":"note-25","markdown_file":"documents/note-25.md","title":"Alder wind study: a calm-water dark patch is a wind observation"}
+{"id":"note-26","markdown_file":"documents/note-26.md","title":"Mesa active-fire feed: thermal detections report heat observations"}
+{"id":"note-27","markdown_file":"documents/note-27.md","title":"Cedar river gauge: apply the station threshold to its reach"}
+{"id":"note-28","markdown_file":"documents/note-28.md","title":"Estuary bloom survey: keep the blue-green chlorophyll protocol separate"}
+{"id":"note-29","markdown_file":"documents/note-29.md","title":"Summit lake ice inventory: map the lake surface phase"}
+{"id":"note-30","markdown_file":"documents/note-30.md","title":"Prairie irrigation alert: compare canopy heat for a short-term stress flag"}
+{"id":"note-31","markdown_file":"documents/note-31.md","title":"Beacon hull inventory: do not count a wake as an extra vessel"}
+{"id":"note-32","markdown_file":"documents/note-32.md","title":"Plateau vertical-reference comparison: verify the datum transform"}

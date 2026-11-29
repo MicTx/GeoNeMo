@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The Clay pack's job in the server pipeline (design R10 and section 2.7). Written like
+# ci/server/.gitlab-ci.yml, whose templates it may extend; ci/render_pipelines.py adds it
+# to ci/pipelines/server.yml as server:clay_runtime_images only when this file exists.
+# build_deploy_images needs it as optional.
+
+clay_runtime_images:
+  stage: build
+  image: docker:27-cli
+  tags: [docker]
+  resource_group: geonemo-services-ci-image-builds
+  timeout: 1h
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 50m
+    RUNNER_AFTER_SCRIPT_TIMEOUT: 5m
+  needs:
+    - job: python_unit
+      artifacts: false
+  before_script:
+    - apk add --no-cache python3
+  script:
+    - python3 ci/server/select_checks.py
+    - |
+      if python3 -c 'import json,sys; sys.exit(0 if json.load(open("artifacts/ci-selection.json"))["runtime_images"] else 1)'; then
+        # after_script cleans up only when this directory exists, so create it before
+        # taking any lease; a job canceled mid-build must still release its leases.
+        mkdir -p artifacts/ci-images
+        . ci/server/reuse-image.sh
+        . packs/clay/ci/clay-images.sh
+        trap ci_image_exit EXIT
+        sh ci/server/image-control.sh begin
+        echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+        ci_clay_images build
+        # The maritime pack's S2 worker image, when that pack is present.
+        if [ -f packs/maritime/ci/vessel-images.sh ]; then
+          . packs/maritime/ci/vessel-images.sh
+          ci_s2_image
+        fi
+      fi
+  after_script:
+    - |
+      if [ -d artifacts/ci-images ]; then
+        . ci/server/reuse-image.sh
+        ci_image_cleanup
+      fi
+  artifacts:
+    when: always
+    paths: [artifacts/ci-images/, artifacts/ci-selection.json]
+    expire_in: 30 days

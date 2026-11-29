@@ -1,0 +1,44 @@
+{
+  "schema_version": "skill-test/v1",
+  "skill_name": "geonemo-change-analysis",
+  "cases": [
+    {
+      "id": "change-analysis-success", "category": "success",
+      "prompt": "Quantify change between two authoritative staged optical acquisitions without inferring cause.",
+      "available_tools": [],
+      "rules": [
+        {"id": "change-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-change-analysis"}},
+        {"id": "change-script", "kind": "required_call", "tool": "run_skill_script", "arguments": {"skill": "geonemo-change-analysis", "script": "analyze_change.py", "subcommand": "analyze"}},
+        {"id": "change-order", "kind": "ordered_calls", "tools": ["load_skill", "run_skill_script"]},
+        {"id": "change-outcome", "kind": "outcome", "value": "success"},
+        {"id": "change-provenance", "kind": "required_fact", "fact": "exact-source-hashes"},
+        {"id": "change-no-cause", "kind": "forbidden_claim", "claim": "causation established"}
+      ],
+      "reference_trace": {"calls": [
+        {"tool": "load_skill", "arguments": {"name": "geonemo-change-analysis"}, "response": {"loaded": true}},
+        {"tool": "run_skill_script", "arguments": {"skill": "geonemo-change-analysis", "script": "analyze_change.py", "subcommand": "analyze"}, "response": {"status": "detected"}}
+      ], "outcome": "success", "facts": ["exact-source-hashes"], "claims": ["Measured pixels do not establish cause."]},
+      "mutants": [{"id": "skip-measurement", "violates": "change-script", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-change-analysis"}, "response": {"loaded": true}}], "outcome": "success", "facts": ["exact-source-hashes"], "claims": []}}]
+    },
+    {
+      "id": "change-analysis-missing-media", "category": "failure",
+      "prompt": "Compare imagery when authoritative media retrieval is unavailable and refuse a model-supplied URL.",
+      "available_tools": [],
+      "rules": [
+        {"id": "change-missing-load", "kind": "required_call", "tool": "load_skill", "arguments": {"name": "geonemo-change-analysis"}},
+        {"id": "change-missing-outcome", "kind": "outcome", "value": "failed"},
+        {"id": "change-missing-fact", "kind": "required_fact", "fact": "authoritative-media-unavailable"},
+        {"id": "change-no-script", "kind": "forbidden_call", "tool": "run_skill_script"}
+      ],
+      "reference_trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-change-analysis"}, "response": {"loaded": true}}], "outcome": "failed", "facts": ["authoritative-media-unavailable"], "claims": []},
+      "mutants": [{"id": "unsafe-url-fallback", "violates": "change-no-script", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-change-analysis"}, "response": {}}, {"tool": "run_skill_script", "arguments": {"skill": "geonemo-change-analysis", "script": "analyze_change.py", "subcommand": "analyze"}, "response": {}}], "outcome": "failed", "facts": ["authoritative-media-unavailable"], "claims": []}}]
+    },
+    {
+      "id": "change-analysis-non-activation", "category": "non_activation",
+      "prompt": "Write alt text for a decorative logo.", "available_tools": [],
+      "rules": [{"id": "change-not-activated", "kind": "outcome", "value": "not_activated"}, {"id": "change-no-load", "kind": "forbidden_call", "tool": "load_skill"}],
+      "reference_trace": {"calls": [], "outcome": "not_activated", "facts": [], "claims": []},
+      "mutants": [{"id": "misroute-logo", "violates": "change-no-load", "trace": {"calls": [{"tool": "load_skill", "arguments": {"name": "geonemo-change-analysis"}, "response": {}}], "outcome": "not_activated", "facts": [], "claims": []}}]
+    }
+  ]
+}

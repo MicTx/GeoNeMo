@@ -1,0 +1,112 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Production overlay. This replaces Agent Playground while retaining
+# separate project, network, and volume ownership. The legacy API and frontend
+# ports intentionally remain unused after cutover. Each optional part's production
+# settings are in its <part>/compose/production/compose.yml, which
+# deploy/compose_files.py adds after this file; production requires every part its
+# parts.yaml lists.
+name: geonemo-services-production
+
+services:
+  services-mcp:
+    ports: !override
+      - "127.0.0.1:${GEONEMO_MCP_PORT:-8200}:8200"
+    environment:
+      GEONEMO_MCP_SCOPE_FILE: /app/configs/mcp-production-scope.json
+
+  nemo-platform:
+    # Platform inventories the host pool, while its allocator gives each Agent
+    # or reviewed GPU Job exactly one device.
+    gpus: all
+    # The installed NVIDIA runtime records device grants in the OCI spec (CDI).
+    # Hook-only injection through runc loses them on systemd cgroup updates.
+    runtime: nvidia
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import subprocess, urllib.request as u;
+          subprocess.run(['nvidia-smi', '--query-gpu=uuid', '--format=csv,noheader'],
+          check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3);
+          u.urlopen('http://127.0.0.1:8080/health/ready', timeout=3).read()
+
+  services-api:
+    environment:
+      GEONEMO_COLLECTION_WORKFLOWS_ENABLED: "1"
+    ports: !override
+      - "${GEONEMO_SERVICES_BIND_ADDRESS:-127.0.0.1}:${GEONEMO_SERVICES_PORT:-8000}:8000"
+
+  retrieval-worker:
+    environment:
+      GEONEMO_COLLECTION_WORKFLOWS_ENABLED: "1"
+
+  postgres:
+    ports: !override
+      - "127.0.0.1:${GEONEMO_POSTGRES_PORT:-5432}:5432"
+
+  web-ingress:
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: nginx@sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94
+    user: "${GEONEMO_TLS_UID:-1000}:${GEONEMO_TLS_GID:-1000}"
+    entrypoint: [sh, -c]
+    command:
+      - >-
+        envsubst '$$GEONEMO_PRODUCTION_HOST' < /run/nginx.conf.template > /tmp/nginx.conf
+        && exec nginx -c /tmp/nginx.conf -g 'daemon off;'
+    environment:
+      GEONEMO_PRODUCTION_HOST: ${GEONEMO_PRODUCTION_HOST:?set GEONEMO_PRODUCTION_HOST to the production DNS hostname}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    ports:
+      - "${GEONEMO_HTTPS_BIND_ADDRESS:-0.0.0.0}:443:8443"
+    volumes:
+      - type: bind
+        source: ${GEONEMO_INGRESS_CONFIG_FILE:-./production/nginx.production.conf.template}
+        target: /run/nginx.conf.template
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${GEONEMO_TLS_KEY_FILE:-./production/server.key}
+        target: /run/tls/server.key
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${GEONEMO_TLS_CHAIN_FILE:-./production/fullchain.pem}
+        target: /run/tls/fullchain.pem
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [backend]
+
+networks:
+  backend:
+    name: ${GEONEMO_BACKEND_NETWORK:-geonemo-services-production-backend}
+  agent_runtime:
+    name: ${GEONEMO_AGENT_RUNTIME_NETWORK:?set GEONEMO_AGENT_RUNTIME_NETWORK}
+    internal: false
+
+volumes:
+  postgres_data:
+    name: ${GEONEMO_POSTGRES_VOLUME:-geonemo-services-production-postgres}
+  services_state:
+    name: ${GEONEMO_STATE_VOLUME:-geonemo-services-production-state}
+  health_data:
+    name: ${GEONEMO_HEALTH_VOLUME:-geonemo-services-production-health}
+  gkb_data:
+    name: ${GEONEMO_GKB_VOLUME:-geonemo-services-production-gkb}
+  media_data:
+    name: ${GEONEMO_MEDIA_VOLUME:-geonemo-services-production-media}
+  nemo_platform_data:
+    name: ${GEONEMO_NEMO_PLATFORM_VOLUME:-geonemo-services-production-nemo-platform}
+  nemo_jobs_data:
+    name: ${GEONEMO_NEMO_JOBS_VOLUME:-geonemo-services-production-nemo-jobs}
+  agent_monitor_exchange:
+    name: ${GEONEMO_AGENT_MONITOR_VOLUME:-geonemo-services-production-agent-monitor}

@@ -1,0 +1,73 @@
+{
+  "acceptance": {
+    "development_queries_not_in_heldout_score": true,
+    "heldout_mrr_at_10": "diagnostic only; no pass threshold",
+    "heldout_recall_at_5_minimum": 0.9,
+    "status": "frozen provisional authored-reference gate; not validated scientific acceptance"
+  },
+  "dataset_sha256": "212ab1fd37cca6ee30e9d90f03e444236374bba763e34fcc37ba97b1e32cd89c",
+  "digest_algorithm": "SHA-256 of UTF-8 canonical JSON file_sha256 map (sorted keys, no spaces, no newline)",
+  "file_sha256": {
+    "development.jsonl": "9523d6a4f53222eeafbc9029b18847be8ad6867bc5d8e3196df66e4d18ae917b",
+    "documents.jsonl": "d5a9d4af6cd053c1a683df20c6fdea18365d80933e41ce2acfa98eec09d84889",
+    "documents/note-01.md": "f5001d9d9602472be439f7c0a612657ea63c46f8cb1af493478831f7a4083b35",
+    "documents/note-02.md": "f1493983312e288f0eb393a114678459b7f381a11748677a8c806807b175225e",
+    "documents/note-03.md": "3e8dc637be42a6a2cdcf54395b2e1758a89f065947a019859a36979a5ca32325",
+    "documents/note-04.md": "e156957d62d33be68cfc05e6f16cd6b3860989271c5eb0a6278d5f4a3c1dfb54",
+    "documents/note-05.md": "99c873892d8186f6d327805c1a599c93ddffe3a5642abe5297f6b81c9f5fb374",
+    "documents/note-06.md": "283751ca12a2f15278ec2d5d3ea0265e5b9fbb93dda90585a62e06a99e1e08c3",
+    "documents/note-07.md": "f5218165e872243ee728f20d8d27d21d4d6c3623a68910deec331e5594e7e9cc",
+    "documents/note-08.md": "e6919a2cbaaac729299a8245c55798d2cfa04e10dd1b5b5cb1c2f3404c40389d",
+    "documents/note-09.md": "e537803ce467470518b9399a53a56ce6acc9a8cbaf4635700eaf16e5ce681559",
+    "documents/note-10.md": "0a47f2ddbdb92b5158f0bb54c6a46dd8f612fefe46b3c0644b1a956707f74dfe",
+    "documents/note-11.md": "0449a1b46a9f3cb81215557d321ba6ba87c977b89a26ba504f6dc125922777dd",
+    "documents/note-12.md": "0bc8cee4bafc59daaec7606586f1d3f1bffe0e3fd3a3783a98ca286a389399f4",
+    "documents/note-13.md": "28c0955539de36285b0a26b42c7517d27b0b8f60533dbe5969d67a0c2ef8cbfc",
+    "documents/note-14.md": "19e73953a57b796101315d697c825ea313fde6d7c1589f802607e03de1aaf6cf",
+    "documents/note-15.md": "24bcf9a9ea418ba032d2318928e34984702b015aa2f048af51622821bcbddd05",
+    "documents/note-16.md": "0ca3f53f5807f03e480349fad38cc5ebe91f1f4d8c535bc7f88e19f0f200ce9b",
+    "documents/note-17.md": "083e74b4bd6377d48170a506ebd0c037105dbd072e4055641e12fc3e3f0a602d",
+    "documents/note-18.md": "285d418a11190d2eedf03e22abf37ff1b276cb79fbeb3ab0c08e3d2192744884",
+    "documents/note-19.md": "73bd9165f55adce84c92e420eaa54a6c6d397c9b10f400fce9fd23a4a6a1273d",
+    "documents/note-20.md": "93fe1487681c31d27a969bd628a7cb4ae9968393c5648b4be1d6419b282d5cc4",
+    "documents/note-21.md": "86feba1b999474bf9415d14df1fc6284bfdc69d4940e31cb221fb59616bbcc3a",
+    "documents/note-22.md": "9ff07029003f658baf5609d9e9fe8580869ef5cc60b06ec48ee5f39674a9e522",
+    "documents/note-23.md": "6bd8020b557d5b9effb9873fe8ff266bbf240ab869335ecdbb1e9bf10a659f49",
+    "documents/note-24.md": "771e5a0452e66d31231c005ab87b8e6b990fccf5f1ed44437532bdf41e202243",
+    "documents/note-25.md": "b005aa90c5b39acd6e33d4c2a8ce2d0eb66e0e6cb38b4b6f924b9ea7dfbaab5c",
+    "documents/note-26.md": "4c502319866b7ed1ae151ffc9478defd835449d22d8b28309d99ee04e5470cf3",
+    "documents/note-27.md": "f69686cc91d2b4bf4b3c8e0fa8ade339db07cb8171a0ae497b9106283d5c9b1c",
+    "documents/note-28.md": "79a6a7779fce84cb46632adb1a78ee2adf9b22be9b5cf52ac52f4f8b51f74dce",
+    "documents/note-29.md": "e4fd8dc6f62e69eaef5fbeab9e90af990a3e57335e36c6dce5c240ca97dc223d",
+    "documents/note-30.md": "c5a62cc32d3535795ffc77da21eaf43ec26a763872df247b18765eba3faef0b7",
+    "documents/note-31.md": "5f14a88b9ba26391849cf92daf7fc2695bf754f067954ad9fe2389f148cefa2d",
+    "documents/note-32.md": "856dd63bd08fb3793adf33d025eb150abbbdc07c245228b28bebec0f82781492",
+    "heldout.jsonl": "aeac65494e344c13ff1740a6c9e6e941e8967630e26318d28f2926b99ed53118"
+  },
+  "frozen": true,
+  "label_grades": {
+    "all_other_documents": 0,
+    "relevant_document_ids": 1
+  },
+  "label_origin": "AI-agent-authored closed-world reference labels; independently reviewed by another AI agent; no human-expert or measured scientific groundtruth",
+  "policy": [
+    "Authoring and review use source text and intent only; no model-output-based label selection.",
+    "Use only development queries to choose preprocessing, model settings, search parameters or thresholds.",
+    "Freeze the version and digest before any heldout model evaluation.",
+    "Do not use heldout results to tune or repeatedly select a configuration; report every evaluated configuration.",
+    "A changed document, query, label or threshold requires a new published dataset version after initial publication.",
+    "Relevant means directly answers the specific question; a hard negative shares topic vocabulary but addresses another task.",
+    "Only document markdown is ingested; queries, labels, reasons and split metadata must not become source documents."
+  ],
+  "release_sha256": "0029a6f24ca3d82542e6d0520d2428bf345015cb81297b219cee09efc861aeb4",
+  "review_method": "Full-task entailment, exact evidence spans, answer-bearing negative removal and query-split leakage review; no embedding generation, retrieval-model evaluation or quality-result-based tuning",
+  "review_status": "independent AI-agent review completed for all 24 queries and the 32-document relevance universe before retrieval-model evaluation",
+  "schema": "geonemo-semantic-holdout/v1",
+  "split_counts": {
+    "development_queries": 8,
+    "documents": 32,
+    "heldout_queries": 16
+  },
+  "synthetic": true,
+  "version": "geospatial-notes-v1"
+}

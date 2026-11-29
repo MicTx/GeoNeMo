@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Hidden job templates that check an optional part's skills the way skills/.gitlab-ci.yml
+# checks the toolkit's (design L19 and section 8). The root pipeline includes this file;
+# each part's own CI file extends the templates and sets:
+#   GEONEMO_PART_DIR: the part folder, holding skills/<skill>/
+#   GEONEMO_PART_TESTS: the part's skill tests, run with pytest from the repository root
+#   GEONEMO_PART_SKILLS: the part's skill names, space-separated
+#   GEONEMO_PART_SCRIPT_SMOKE: optional; the part's standalone script smoke runner
+#   GEONEMO_PART_ARTIFACTS: where its jobs write: installed-skills/, skillspector/ and
+#     skill-contracts/ (the part's jobs list these as artifacts)
+
+.part_skills:
+  stage: validate
+  tags: [docker]
+  interruptible: true
+  rules:
+    - if: $CI_MERGE_REQUEST_IID || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+.part_skills_python:
+  extends: .part_skills
+  image: python:3.12-slim-bookworm@sha256:a116514e19457bcb7af7efe9c3dd0b9b71e85b317694e7882a1c52aa15a78134
+  variables:
+    # The part's script tests import its skill scripts while pytest collects them, before
+    # the layout test that forbids bytecode in a skill; the toolkit runs those in separate
+    # jobs, and ci/validate.sh sets the same.
+    PYTHONDONTWRITEBYTECODE: "1"
+
+# Discovery and installation from the part's own path; the repository root installs only
+# the toolkit's skills.
+.part_skills_install:
+  extends: .part_skills
+  image: node:22.20.0-alpine@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af
+  script:
+    - npx --yes skills@1.5.22 add "$CI_PROJECT_DIR/$GEONEMO_PART_DIR" --list
+    - mkdir -p "$GEONEMO_PART_ARTIFACTS/installed-skills"
+    - cd "$GEONEMO_PART_ARTIFACTS/installed-skills"
+    - npx --yes skills@1.5.22 add "$CI_PROJECT_DIR/$GEONEMO_PART_DIR" --skill '*' --agent codex --yes --copy
+    - test "$(find .agents/skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l)" -eq "$(find "$CI_PROJECT_DIR/$GEONEMO_PART_DIR/skills" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l)"
+    - test "$(find .agents/skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l)" -eq "$(echo $GEONEMO_PART_SKILLS | wc -w)"
+
+# The Agent Skills specification and SkillSpector, as in skills_spec and skillspector.
+.part_skills_review:
+  extends: .part_skills_python
+  before_script:
+    - python -m pip install 'https://github.com/agentskills/agentskills/archive/69ef37e9424c0a7ea9dd2293b559e43ec8176379.tar.gz#subdirectory=skills-ref'
+    - python -m pip install 'https://github.com/NVIDIA/SkillSpector/archive/5680c2c3008e63c9979bbbe08221ee4c2dcd17ee.tar.gz'
+  script:
+    - for skill in "$GEONEMO_PART_DIR"/skills/*; do skills-ref validate "$skill"; done
+    - mkdir -p "$GEONEMO_PART_ARTIFACTS/skillspector"
+    - for skill in "$GEONEMO_PART_DIR"/skills/*; do skillspector scan "$skill" --no-llm --baseline skills/.skillspector-baseline.yaml --format json --output "$GEONEMO_PART_ARTIFACTS/skillspector/$(basename "$skill").json"; done
+
+# Reviewed script locks and audits, the part's tests, and the deterministic contracts of
+# the installed copies, as in skill_scripts, package_contracts and skill_contracts.
+.part_skills_contracts:
+  extends: .part_skills_python
+  before_script:
+    - apt-get update
+    - apt-get install --yes --no-install-recommends libexpat1
+    - python -m pip install uv==0.8.13 pytest==8.4.2 pip-audit==2.9.0 PyYAML==6.0.3 numpy==2.3.2 pillow==13.0.0 rasterio==1.4.3 shapely==2.1.1
+  script:
+    - |
+      set -eu
+      for skill in "$GEONEMO_PART_DIR"/skills/*; do
+        test ! -d "$skill/scripts" || test -z "$(find "$skill/scripts" -mindepth 2 -print -quit)"
+        for script in "$skill"/scripts/*; do
+          test -e "$script" || continue
+          case "$script" in
+            *.py.lock) continue ;;
+            *.py) ;;
+            *) echo "unreviewed skill script asset: $script" >&2; exit 1 ;;
+          esac
+          if grep -q '^# /// script$' "$script"; then
+            test -f "${script}.lock"
+            uv lock --script "$script" --check
+            uv export --script "$script" --locked --no-hashes --output-file /tmp/script-requirements.txt
+            pip-audit --requirement /tmp/script-requirements.txt
+          else
+            test ! -e "${script}.lock"
+          fi
+        done
+      done
+    - python -m pytest -q -p no:cacheprovider $GEONEMO_PART_TESTS
+    - |
+      set -eu
+      expected=""
+      for name in $GEONEMO_PART_SKILLS; do expected="$expected --expected-skill $name"; done
+      smoke=""
+      if [ -n "${GEONEMO_PART_SCRIPT_SMOKE:-}" ]; then smoke="--script-smoke $GEONEMO_PART_SCRIPT_SMOKE"; fi
+      python skills/tests/skill_contracts.py \
+        --skills-dir "$GEONEMO_PART_ARTIFACTS/installed-skills/.agents/skills" \
+        --tool-catalog skills/contracts/geonemo-services-tools.json \
+        --output-dir "$GEONEMO_PART_ARTIFACTS/skill-contracts" \
+        $expected $smoke --uv "$(command -v uv)"

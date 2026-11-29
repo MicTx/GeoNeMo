@@ -1,0 +1,37 @@
+.venv/
+.cache/
+.build/
+artifacts/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+/public/
+
+# setuptools build output and metadata of the server and its parts.
+*.egg-info/
+build/
+
+# The server's local state and outputs.
+.env
+.dev-tunnel.pid
+/deploy/configs/admin.env
+dist/
+.coverage
+htmlcov/
+.services-cache/
+/packs/maritime/vendor/
+/core/mcp/src/geonemo/mcp/_skills/
+# Written by ci/sbom.py; CI publishes it as the sbom job's artifact.
+/sbom.cdx.json
+
+# The documentation site: its build, the pages collected from optional parts and skills,
+# and the generated reference pages (docs/conf.py).
+docs/_build/
+docs/_parts/
+docs/_generated/
+
+# The cuGeo checkouts packs/sentinel/scripts/fetch-cugeo.sh makes.
+/packs/sentinel/pipelines/cugeo/
+/packs/sentinel/examples/l1b-similarity/cugeo/

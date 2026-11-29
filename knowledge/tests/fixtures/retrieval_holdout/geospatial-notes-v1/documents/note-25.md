@@ -1,0 +1,3 @@
+# Alder wind study: a calm-water dark patch is a wind observation
+
+A separate synthetic Alder harbour record contains a dark patch over a permanently mapped water basin during calm weather. The wind-study annotation treats that patch as a candidate low-roughness surface observation and retains the accompanying wind note. It does not create a new inundation label on land. This record belongs to the routine wind-mapping collection, with no before-and-after river-flood review. Its geographic name and dark radar appearance intentionally resemble the flood case, but its purpose and required evidence are different.

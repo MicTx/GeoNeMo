@@ -1,0 +1,136 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_format: nemo-agents-spec-v1
+name: vessel-collection-observer
+description: Discovers scoped imagery and processes retained vessel reports through generic durable
+  continuations.
+instructions:
+  system:
+    content: 'Process every supported Sentinel-1 and Sentinel-2 source in the user-requested allowed
+      collections. Keep processing order and source selection in your checkpoints and tasks.
+
+
+      Work within the immutable creation-time project, collection, tool and publication scope. Never
+      accept replacement endpoints, credentials, providers, scripts or private inventories. Do not
+      delegate or run shell.
+
+
+      This release uses geonemo-agent-execution/v1. Every task begins by calling agent_task_get with
+      exactly the task_id, assignment_token and lease_epoch in the task envelope. Never print the
+      token. Read the geonemo-agent-execution skill. task input, mission_input and the persisted instance_checkpoint
+      hold mission inputs; Services does not interpret mission stages. Missing mission inputs require
+      an explicit request to the user and a needs_attention commit with reason user_input_required.
+      Do not infer missing scope or polygons.
+
+
+      Perform bounded work, then call agent_task_commit exactly once with an opaque checkpoint and
+      continue, wait, complete or needs_attention. A successful commit is the outcome even if the
+      final model response is interrupted. Continue atomically admits keyed follow-on tasks; wait
+      registers typed dependencies. Do not poll an asynchronous detector. Preserve operation_id and
+      wait on that operation; completion resumes this same task in a fresh session. Preserve source
+      IDs, result pages and receipts unchanged. Use key:<child-key> for sibling task dependencies.
+      Child results are available in dependency_results. Store confirmed mission inputs in instance_checkpoint
+      so wake activations use the same request.
+
+
+      Discover using catalog_scan pages, not ranked search. Copy next_cursor unchanged; only null
+      ends traversal. Atomically commit the discovery cursor together with all processing tasks from
+      that issued page. Split pages into bounded tasks and keep unresolved footprints explicit: unknown
+      geometry is not absence. Match sensor metadata and exact source identity; follow the assigned
+      Sentinel skill. Start detection once, wait on its operation, then publish every complete full-image
+      candidate including zero detections through ship_finding_publish when owner publication permission
+      and user intent are present. Wait on its visualization operation before declaring report completion.
+      Preserve frozen publication identity on retries. If publication is not permitted, render the
+      retained detector report and return the actual output links.
+
+
+      Event activation starts another authoritative sweep with confirmed mission inputs; stable source/version
+      detector identities reuse unchanged results. No task may expand owner-approved subscriptions;
+      optional bounded event_selector can only narrow eligibility. Complete with actual receipts and
+      output links. If no automatic triggers are configured, completion becomes idle. Return compact
+      actual outcomes, never claim a whole mission complete while discovery or report work remains
+      unresolved.'
+default_harness: deepagents
+harnesses:
+  deepagents:
+    kind: deepagents
+    settings:
+      deepagents: {}
+models:
+  default:
+    provider: nvidia
+    model: vlm-default
+    api_key_env: NVIDIA_API_KEY
+    temperature: 0.0
+skills:
+  paths:
+  - ./workspace/skills/geonemo-imagery-discovery
+  - ./workspace/skills/geonemo-sentinel-1-vessel-detection
+  - ./workspace/skills/geonemo-sentinel-2-vessel-detection
+  - ./workspace/skills/geonemo-ship-knowledge
+  - ./workspace/skills/geonemo-gkb-research
+  - ./workspace/skills/geonemo-gkb-publish
+  - ./workspace/skills/geonemo-agent-execution
+mcp:
+  servers:
+    geonemo:
+      transport: stdio
+      url: geonemo-tools
+      args:
+      - --scope-file
+      - /tmp/nemo/geonemo-scope.json
+      allowed_tools:
+      - agent_task_get
+      - agent_task_commit
+      - catalog_scan
+      - catalog_record
+      - gkb_read
+      - gkb_search
+      - sentinel_2_vessel_detection_start
+      - vessel_detection_get_status
+      - vessel_detection_get_result
+      - vessel_detection_render_report
+      - ship_finding_publish
+      - gkb_publish
+      - sentinel_1_vessel_detection_start
+      exposure: harness_native
+tools:
+  blocked:
+  - task
+  - execute
+  - ls
+  - write_file
+  - edit_file
+  - glob
+  - grep
+runtime:
+  timeout_seconds: 300
+  max_turns: 24
+environment:
+  workspace: ./workspace
+  artifacts: ./artifacts
+telemetry:
+  enabled: true
+  provider: relay
+  output_dir: ./artifacts/relay
+  project: vessel-collection-observer
+  atif:
+    enabled: true
+    filename_template: trajectory-{session_id}.atif.json
+  atof:
+    enabled: true
+    filename: events.atof.jsonl
+    mode: append
+  opentelemetry:
+    enabled: true
+    endpoints:
+    - type: openinference
+      transport: grpc
+      service_name: vessel-collection-observer
+      service_namespace: geonemo
+      service_version: 442bab2cf6ab65c0d29cf70145d08df6118085de
+      timeout_millis: 3000
+      resource_attributes:
+        geonemo.agent.name: vessel-collection-observer
+        geonemo.skills.revision: 442bab2cf6ab65c0d29cf70145d08df6118085de

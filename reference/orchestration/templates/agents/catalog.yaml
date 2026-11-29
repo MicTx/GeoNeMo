@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+schema_version: 1
+agents:
+- name: report-generator
+  lifecycle: active
+  interaction_modes:
+  - chat
+- name: retrieval-assistant
+  lifecycle: active
+  interaction_modes:
+  - chat

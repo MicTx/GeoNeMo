@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 949" width="960" height="949" role="img" aria-labelledby="title desc">
+<title id="title">Knowledge</title>
+<desc id="desc">Geospatial knowledge served by the toolkit, and how packs extend it.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3b3b3"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3aa680"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b26be0"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9d9d9"/></marker><style>text{font-family:"NVIDIA", "Helvetica Neue", Arial, sans-serif;} .m{font-family:"RobotoMono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;}</style></defs>
+<rect x="0.5" y="0.5" width="959" height="948" rx="8" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+<text x="16.0" y="32.0" font-size="22" fill="#e6e6e6" font-weight="700">Knowledge</text>
+<text x="16.0" y="57.0" font-size="13" fill="#a6a6a6" xml:space="preserve">Geospatial knowledge served by the toolkit, and how packs extend it.</text>
+<rect x="16.0" y="72.2" width="928.0" height="700.0" rx="10" fill="#1f2b12" stroke="#76b900" stroke-width="2"/>
+<text x="30.0" y="92.2" font-size="12" fill="#8fd14f" font-weight="700" letter-spacing="0.6">KNOWLEDGE</text>
+<text x="139.9" y="92.2" font-size="11.5" fill="#a6a6a6">knowledge/</text>
+<g transform="translate(28.0,106.2)">
+<rect x="0" y="0" width="447.0" height="206.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Catalog + spatial search</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">knowledge/spatial_catalog/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Collections and records with PostGIS footprints and H3 cells,</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">collection metadata and directory ingest. Sensor-neutral: product</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">manifests come from packs.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/catalog</tspan></text>
+<text x="12.0" y="140.0" font-size="10.5" fill="#a6a6a6" font-weight="700">MCP</text>
+<text x="66.0" y="140.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">catalog_*</tspan></text>
+<text x="12.0" y="160.5" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="162.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">catalog schema in PostgreSQL with PostGIS</text>
+</g>
+<g transform="translate(485.0,106.2)">
+<rect x="0" y="0" width="447.0" height="206.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Collection layers + ontology</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">knowledge/collection_layers/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Typed layers derived from collections, layer snapshots, bindings to</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">retrieval corpora, derived outputs and the ontology. Operators</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">compose the layer adapters; they are never uploaded.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/ontology, /v1/layer-snapshots, /v1/</tspan></text>
+<text x="66.0" y="135.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">layer-corpus-bindings, /v1/collection-descriptors, /</tspan></text>
+<text x="66.0" y="151.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">v1/derived-outputs</tspan></text>
+<text x="12.0" y="171.0" font-size="10.5" fill="#a6a6a6" font-weight="700">MCP</text>
+<text x="66.0" y="171.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">collection_layer*, ontology_*</tspan></text>
+<text x="12.0" y="191.5" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="193.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">layer tables in the catalog schema</text>
+</g>
+<g transform="translate(28.0,322.2)">
+<rect x="0" y="0" width="447.0" height="211.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Media + georeferencing</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">knowledge/media_service.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Inspect, preview and download media records and product assets,</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">and georeference rasters. Sensor-specific geolocation and display</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">recipes plug in from packs.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/media</tspan></text>
+<text x="12.0" y="140.0" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="141.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">media roots and product manifests on disk</text>
+</g>
+<g transform="translate(485.0,322.2)">
+<rect x="0" y="0" width="447.0" height="211.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Knowledge base (GKB)</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">knowledge/gkb/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Validated reports with evidence and lineage. Canonical Markdown</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">is authoritative; PostgreSQL projections serve search and browse</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">and can be rebuilt from it.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/gkb</tspan></text>
+<text x="12.0" y="140.0" font-size="10.5" fill="#a6a6a6" font-weight="700">MCP</text>
+<text x="66.0" y="140.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">gkb_*</tspan></text>
+<text x="12.0" y="160.5" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="161.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">gkb-worker, gkb-maintenance, gkb-backup</tspan></text>
+<text x="12.0" y="181.0" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="182.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">canonical Markdown root, one writer set; geonemo_gkb</text>
+<text x="66.0" y="198.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">projection schema</text>
+</g>
+<g transform="translate(28.0,543.2)">
+<rect x="0" y="0" width="447.0" height="211.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Shared retrieval</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">knowledge/embedding_retrieval/</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Corpora built from catalog sources, embedding jobs and exact or</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">filtered search over vector indexes. Sources come through a</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">sensor-neutral port; vectors come from the embedding service.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/retrieval</tspan></text>
+<text x="12.0" y="140.0" font-size="10.5" fill="#a6a6a6" font-weight="700">MCP</text>
+<text x="66.0" y="140.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">retrieval_*</tspan></text>
+<text x="12.0" y="160.5" font-size="10.5" fill="#a6a6a6" font-weight="700">Runs as</text>
+<text x="66.0" y="161.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">retrieval-worker</tspan></text>
+<text x="12.0" y="181.0" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="182.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">geonemo_retrieval schema, Milvus indexes, vector</text>
+<text x="66.0" y="198.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">archives</text>
+</g>
+<g transform="translate(485.0,543.2)">
+<rect x="0" y="0" width="447.0" height="211.0" rx="8" fill="#1a1a1a" stroke="#76b900" stroke-width="1.6"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Embeddings (model hosting)</text>
+<text x="12.0" y="43.0" font-size="11" fill="#a6a6a6" xml:space="preserve"><tspan class="m" fill="#a6a6a6">knowledge/embedding_service.py</tspan></text>
+<text x="12.0" y="61.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">Embedding setups and defaults over any hosted or remote</text>
+<text x="12.0" y="79.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">encoder. Model profiles and gateways are configuration; model</text>
+<text x="12.0" y="96.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">packs add adapters.</text>
+<text x="12.0" y="119.5" font-size="10.5" fill="#a6a6a6" font-weight="700">REST</text>
+<text x="66.0" y="120.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">/v1/embedding-setups, /v1/embedding-models, /v1/</tspan></text>
+<text x="66.0" y="135.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">embedding-default</tspan></text>
+<text x="12.0" y="155.5" font-size="10.5" fill="#a6a6a6" font-weight="700">State</text>
+<text x="66.0" y="157.0" font-size="12.5" fill="#e6e6e6" xml:space="preserve">setups and defaults in the access records</text>
+</g>
+<rect x="16.0" y="784.2" width="928.0" height="149.5" rx="10" fill="#14261f" stroke="#3aa680" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="30.0" y="804.2" font-size="12" fill="#8fd14f" font-weight="700" letter-spacing="0.6">PACKS ADD TO KNOWLEDGE THROUGH</text>
+<text x="340.0" y="804.2" font-size="11.5" fill="#a6a6a6">the part registry</text>
+<g transform="translate(28.0,818.2)">
+<rect x="0" y="0" width="904.0" height="97.5" rx="8" fill="#1a1a1a" stroke="#3aa680" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="12.0" y="25.0" font-size="14" fill="#8fd14f" font-weight="700">Registry hooks</text>
+<text x="12.0" y="44.5" font-size="12.5" fill="#e6e6e6" xml:space="preserve">A pack never changes knowledge&#x27;s code. It registers what it adds.</text>
+<text x="12.0" y="67.5" font-size="10.5" fill="#a6a6a6" font-weight="700">Hooks</text>
+<text x="66.0" y="68.0" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">add_input_type, add_embedding_adapter, add_retrieval_model, add_product_resolver, add_media_headers,</tspan></text>
+<text x="66.0" y="83.5" font-size="11.5" fill="#e6e6e6" xml:space="preserve"><tspan class="m" fill="#e6e6e6">add_annotation_reader</tspan></text>
+</g>
+</svg>

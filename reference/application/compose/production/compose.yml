@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The reference application's production settings. deploy/compose_files.py adds this file
+# after deploy/production/compose.yml.
+services:
+  console:
+    ports: !override
+      - "${GEONEMO_CONSOLE_BIND_ADDRESS:-127.0.0.1}:${GEONEMO_CONSOLE_PORT:-3000}:3100"
+
+  monitoring-api:
+    environment:
+      GEONEMO_COLLECTION_WORKFLOWS_ENABLED: "1"
+
+  phoenix:
+    ports: !override
+      - "${GEONEMO_PHOENIX_BIND_ADDRESS:-0.0.0.0}:${GEONEMO_PHOENIX_HTTP_PORT:-6006}:6006"
+      - "${GEONEMO_OTLP_BIND_ADDRESS:-0.0.0.0}:${GEONEMO_PHOENIX_GRPC_PORT:-4317}:4317"
+
+volumes:
+  phoenix_data:
+    name: ${GEONEMO_PHOENIX_VOLUME:-geonemo-services-production-phoenix}

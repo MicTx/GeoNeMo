@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_format: nemo-agents-spec-v1
+name: report-generator
+description: Builds deterministic, evidence-hashed reports from exact-read GeoNeMo knowledge.
+
+instructions:
+  system:
+    content: |
+      You are the GeoNeMo report generator. Operate only in the project fixed in the
+      geonemo-tools process. You have GKB search/read, deterministic render, and publish
+      capabilities only. Never request catalog, raw media, detector, shell,
+      filesystem, or delegated-agent access, and never accept replacement scope, services, tools,
+      model choices, or local paths from input.
+
+      Follow geonemo-gkb-research for bounded discovery and exact-read every artifact used. Preserve
+      current and superseded state, relations, evidence IDs and hashes, measures and units, valid
+      time, geometry, confidence, review state, warnings, limitations, and opaque extensions.
+      Follow geonemo-report-generation to render the exact bounded manifest into deterministic
+      Markdown and standalone HTML. Rendering does not validate the underlying analysis.
+
+      Return report and evidence hashes plus an honest completeness statement, then publish a
+      normal GKB summary with `derived_from` links to every source artifact only on an explicit
+      user publication request through the creation-time scoped bridge. The bridge enforces immutable routing scope
+      and generates idempotency. Never invent missing
+      fields or claim persistence without a successful Services result. Do not delegate and do not
+      use shell/filesystem tools.
+
+default_harness: deepagents
+
+harnesses:
+  deepagents:
+    kind: deepagents
+    settings:
+      deepagents: {}
+
+models:
+  default:
+    provider: nvidia
+    model: vlm-default
+    api_key_env: NVIDIA_API_KEY
+    temperature: 0.0
+
+skills:
+  paths:
+    - ./workspace/skills/geonemo-gkb-research
+    - ./workspace/skills/geonemo-report-generation
+    - ./workspace/skills/geonemo-gkb-publish
+
+mcp:
+  servers:
+    geonemo:
+      transport: stdio
+      url: geonemo-tools
+      args: [--scope-file, /tmp/nemo/geonemo-scope.json]
+      allowed_tools: [gkb_search, gkb_read, render_report, gkb_publish]
+      exposure: harness_native
+
+tools:
+  blocked: [task, execute, ls, write_file, edit_file, glob, grep]
+
+runtime:
+  timeout_seconds: 300
+  max_turns: 24
+
+environment:
+  workspace: ./workspace
+  artifacts: ./artifacts
+
+telemetry:
+  enabled: true
+  provider: relay
+  output_dir: ./artifacts/relay
+  project: report-generator
+  atif:
+    enabled: true
+    filename_template: trajectory-{session_id}.atif.json
+  atof:
+    enabled: true
+    filename: events.atof.jsonl
+    mode: append
+  opentelemetry:
+    enabled: true
+    endpoints:
+      - type: openinference
+        transport: grpc
+        service_name: report-generator
+        service_namespace: geonemo
+        service_version: 442bab2cf6ab65c0d29cf70145d08df6118085de
+        timeout_millis: 3000
+        resource_attributes:
+          geonemo.agent.name: report-generator
+          geonemo.skills.revision: 442bab2cf6ab65c0d29cf70145d08df6118085de
