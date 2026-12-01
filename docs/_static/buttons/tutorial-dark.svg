@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 123 30" width="123" height="30" role="img" aria-label="Tutorial">
+<title>Tutorial</title>
+<rect x="0.5" y="0.5" width="122" height="29" rx="6" fill="none" stroke="#8c8c8c" stroke-width="1"/>
+<text x="14" y="19.5" font-family="'NVIDIA', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#f2f2f2">Tutorial</text>
+<path d="M104 10.5 L108.5 15 L104 19.5" fill="none" stroke="#76b900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
