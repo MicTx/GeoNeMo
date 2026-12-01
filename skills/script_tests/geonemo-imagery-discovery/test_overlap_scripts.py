@@ -94,7 +94,7 @@ def test_extent_names_longitude_first_axes_and_rejects_coverage_claim(tmp_path: 
         BBOX_SCRIPT,
         "extent",
         {
-            "collection": "strait-most-recent-500gb",
+            "collection": "sentinel-sample",
             "record_count": 592,
             "bounds": [44.503231, 20.666439116955395, 64.930779, 31.770567],
         },

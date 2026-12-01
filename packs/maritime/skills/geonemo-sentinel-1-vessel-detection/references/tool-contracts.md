@@ -17,7 +17,7 @@ collections visible to the current host scope. Use `catalog_search` for bounded 
 For a filename copied from the collection viewer, resolve it literally:
 
 ```json
-{"collection":"strait-most-recent-500gb","filters":{"filename":"S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"},"limit":20}
+{"collection":"sentinel-sample","filters":{"filename":"S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"},"limit":20}
 ```
 
 Omit `text` for this lookup. `filters.filename` is an exact, case-sensitive scalar basename;

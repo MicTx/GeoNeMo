@@ -178,7 +178,7 @@ def smoke_imagery(skill: Path, uv: str) -> None:
         "analyze_bbox_overlap.py",
         ["extent"],
         {
-            "collection": "strait-most-recent-500gb",
+            "collection": "sentinel-sample",
             "record_count": 592,
             "bounds": [44.503231, 20.666439116955395, 64.930779, 31.770567],
         },

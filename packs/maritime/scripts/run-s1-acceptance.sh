@@ -101,7 +101,7 @@ if expected.get("status")!="passed" or actual!=expected["files"]:
 s1_record='sentinel:sentinel-1-grd:S1C_IW_GRDH_1SDV_20260809T022248_20260809T022313_008912_011ADB_7BFC_COG:2e3a2db6e40f9325f7a1543e190be8810967d3248fd38db121c52d5fc531f129'
 source_api=${GEONEMO_S1_SOURCE_API:?set GEONEMO_S1_SOURCE_API to the Services API that holds the S1 source record}
 admin /app/scripts/s1_release.py stage --source-api "$source_api" \
-  --collection strait-most-recent-500gb --record-id "$s1_record" --root /media/0 \
+  --collection sentinel-sample --record-id "$s1_record" --root /media/0 \
   --inventory 2e3a2db6e40f9325f7a1543e190be8810967d3248fd38db121c52d5fc531f129 \
   --tree 6fd1cc10c5a8e4f5781b3858946eae334d671e70b9312a16427653a8cd25dffa \
   --output /out/s1-stage.json
@@ -163,7 +163,7 @@ for index in 0 1; do
     --target-api http://services-api:8000 --project "$project" --output "/out/ingest-$index.json"
 done
 compose exec -T services-api python /app/scripts/preflight-vessel-products.py \
-  --s1-collection strait-most-recent-500gb --s1-record-id "$s1_record" \
+  --s1-collection sentinel-sample --s1-record-id "$s1_record" \
   --s2-collection "$GEONEMO_S1_ACCEPTANCE_S2_COLLECTION" --s2-record-id "$GEONEMO_S1_ACCEPTANCE_S2_RECORD_ID" \
   > "$evidence_dir/preflight.json"
 

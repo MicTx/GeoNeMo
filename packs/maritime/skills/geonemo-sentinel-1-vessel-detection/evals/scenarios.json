@@ -2361,7 +2361,7 @@
           "kind": "required_call",
           "tool": "catalog_search",
           "arguments": {
-            "collection": "strait-most-recent-500gb",
+            "collection": "sentinel-sample",
             "filters": {
               "filename": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"
             },
@@ -2373,7 +2373,7 @@
           "kind": "required_call",
           "tool": "catalog_get_record",
           "arguments": {
-            "collection": "strait-most-recent-500gb",
+            "collection": "sentinel-sample",
             "record_id": "exact-001"
           }
         },
@@ -2408,7 +2408,7 @@
           {
             "tool": "catalog_search",
             "arguments": {
-              "collection": "strait-most-recent-500gb",
+              "collection": "sentinel-sample",
               "filters": {
                 "filename": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"
               },
@@ -2430,7 +2430,7 @@
           {
             "tool": "catalog_get_record",
             "arguments": {
-              "collection": "strait-most-recent-500gb",
+              "collection": "sentinel-sample",
               "record_id": "exact-001"
             },
             "response": {
@@ -2463,7 +2463,7 @@
               {
                 "tool": "catalog_search",
                 "arguments": {
-                  "collection": "strait-most-recent-500gb",
+                  "collection": "sentinel-sample",
                   "text": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE",
                   "limit": 20
                 },
@@ -2479,7 +2479,7 @@
               {
                 "tool": "catalog_get_record",
                 "arguments": {
-                  "collection": "strait-most-recent-500gb",
+                  "collection": "sentinel-sample",
                   "record_id": "exact-001"
                 },
                 "response": {
@@ -2512,7 +2512,7 @@
               {
                 "tool": "catalog_search",
                 "arguments": {
-                  "collection": "strait-most-recent-500gb",
+                  "collection": "sentinel-sample",
                   "filters": {
                     "filename": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"
                   },
@@ -2578,7 +2578,7 @@
           {
             "tool": "catalog_search",
             "arguments": {
-              "collection": "strait-most-recent-500gb",
+              "collection": "sentinel-sample",
               "filters": {
                 "filename": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"
               },
@@ -2613,7 +2613,7 @@
               {
                 "tool": "catalog_search",
                 "arguments": {
-                  "collection": "strait-most-recent-500gb",
+                  "collection": "sentinel-sample",
                   "filters": {
                     "filename": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"
                   },
@@ -2677,7 +2677,7 @@
           {
             "tool": "catalog_search",
             "arguments": {
-              "collection": "strait-most-recent-500gb",
+              "collection": "sentinel-sample",
               "filters": {
                 "filename": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"
               },
@@ -2719,7 +2719,7 @@
               {
                 "tool": "catalog_search",
                 "arguments": {
-                  "collection": "strait-most-recent-500gb",
+                  "collection": "sentinel-sample",
                   "filters": {
                     "filename": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"
                   },
@@ -2790,7 +2790,7 @@
           {
             "tool": "catalog_search",
             "arguments": {
-              "collection": "strait-most-recent-500gb",
+              "collection": "sentinel-sample",
               "filters": {
                 "filename": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"
               },
@@ -2825,7 +2825,7 @@
               {
                 "tool": "catalog_search",
                 "arguments": {
-                  "collection": "strait-most-recent-500gb",
+                  "collection": "sentinel-sample",
                   "filters": {
                     "filename": "S1C_IW_GRDH_1SDV_20260807T023802_20260807T023831_008883_0119F0_9B48_COG.SAFE"
                   },

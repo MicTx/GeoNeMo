@@ -34,7 +34,7 @@ For `S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE`, call
 `catalog_search` with this exact metadata filter:
 
 ```json
-{"collection":"strait-most-recent-500gb","filters":{"filename":"S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"},"limit":20}
+{"collection":"sentinel-sample","filters":{"filename":"S2A_MSIL2A_20260807T065321_N0512_R020_T39RZH_20260807T120617.SAFE"},"limit":20}
 ```
 
 Follow any cursor, then `catalog_get_record` with the returned collection and ID. Verify
@@ -53,7 +53,7 @@ roughly 2.5 million km² envelope can contain areas with no imagery. It does not
 coordinates into a country, sea, city, or other place name.
 
 ```bash
-printf '%s\n' '{"collection":"strait-most-recent-500gb","record_count":592,"bounds":[44.503231,20.666439116955395,64.930779,31.770567]}' \
+printf '%s\n' '{"collection":"sentinel-sample","record_count":592,"bounds":[44.503231,20.666439116955395,64.930779,31.770567]}' \
   | python3 scripts/analyze_bbox_overlap.py extent \
   | python3 -m json.tool
 ```
@@ -69,7 +69,7 @@ footprints are synthetic but have the same shape as GeoNeMo server catalog recor
 {
   "records": [
     {
-      "collection": "strait-most-recent-500gb",
+      "collection": "sentinel-sample",
       "record_id": "s2-a",
       "bbox": [55.0, 25.0, 55.2, 25.2],
       "modality": "eo",
@@ -77,7 +77,7 @@ footprints are synthetic but have the same shape as GeoNeMo server catalog recor
       "sensor": "sentinel-2"
     },
     {
-      "collection": "strait-most-recent-500gb",
+      "collection": "sentinel-sample",
       "record_id": "s1-a",
       "bbox": [55.02, 25.02, 55.18, 25.18],
       "modality": "sar",
@@ -85,7 +85,7 @@ footprints are synthetic but have the same shape as GeoNeMo server catalog recor
       "sensor": "sentinel-1"
     },
     {
-      "collection": "strait-most-recent-500gb",
+      "collection": "sentinel-sample",
       "record_id": "s2-b",
       "bbox": [55.08, 25.08, 55.24, 25.24],
       "modality": "eo",
@@ -119,8 +119,8 @@ Representative structured output:
     "sets": [
       {
         "records": [
-          {"collection": "strait-most-recent-500gb", "record_id": "s1-a"},
-          {"collection": "strait-most-recent-500gb", "record_id": "s2-a"}
+          {"collection": "sentinel-sample", "record_id": "s1-a"},
+          {"collection": "sentinel-sample", "record_id": "s2-a"}
         ],
         "common_bbox": [55.02, 25.02, 55.18, 25.18],
         "common_location": {
@@ -162,7 +162,7 @@ that field instead of relabeling positional GeoJSON coordinates.
 Reproduce the aligned-set result from the skill directory:
 
 ```bash
-printf '%s\n' '{"records":[{"collection":"strait-most-recent-500gb","record_id":"s2-a","bbox":[55.0,25.0,55.2,25.2],"modality":"eo","product":"S2_L2A","sensor":"sentinel-2"},{"collection":"strait-most-recent-500gb","record_id":"s1-a","bbox":[55.02,25.02,55.18,25.18],"modality":"sar","product":"S1_GRD","sensor":"sentinel-1"},{"collection":"strait-most-recent-500gb","record_id":"s2-b","bbox":[55.08,25.08,55.24,25.24],"modality":"eo","product":"S2_L2A","sensor":"sentinel-2"}],"set_size":2,"required_modalities":["eo","sar"],"minimum_coverage":0.5,"minimum_iou":0.3,"rank_by":"alignment","limit":3}' \
+printf '%s\n' '{"records":[{"collection":"sentinel-sample","record_id":"s2-a","bbox":[55.0,25.0,55.2,25.2],"modality":"eo","product":"S2_L2A","sensor":"sentinel-2"},{"collection":"sentinel-sample","record_id":"s1-a","bbox":[55.02,25.02,55.18,25.18],"modality":"sar","product":"S1_GRD","sensor":"sentinel-1"},{"collection":"sentinel-sample","record_id":"s2-b","bbox":[55.08,25.08,55.24,25.24],"modality":"eo","product":"S2_L2A","sensor":"sentinel-2"}],"set_size":2,"required_modalities":["eo","sar"],"minimum_coverage":0.5,"minimum_iou":0.3,"rank_by":"alignment","limit":3}' \
   | python3 scripts/analyze_bbox_overlap.py aligned-sets \
   | python3 -m json.tool
 ```

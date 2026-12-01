@@ -162,7 +162,7 @@ def s1_product(tmp_path: Path, *, georef="annotation", corrected=False):
     )
     return selected, WorkerManifest(
         sensor=VesselSensor.SENTINEL_1,
-        source=CollectionRecordRef(collection="strait", record_id="s1-canary"),
+        source=CollectionRecordRef(collection="sentinel-sample", record_id="s1-canary"),
         canonical_product_name=root.name,
         product_type="Sentinel-1 IW GRDH",
         inventory_sha256="a" * 64,

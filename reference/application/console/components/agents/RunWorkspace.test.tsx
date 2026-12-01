@@ -20,7 +20,7 @@ const conversation: AgentConversation = {
   agent_id: "agent-1",
   deployment_id: "deployment-1",
   release_id: "release-1",
-  project_id: "strait-research",
+  project_id: "maritime-research",
   title: "Vessel review",
   created_at: "2026-09-11T00:00:00Z",
   updated_at: "2026-09-11T00:01:00Z",
