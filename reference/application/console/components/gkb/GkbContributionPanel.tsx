@@ -3,6 +3,8 @@
 
 "use client";
 
+import { message, type LocalMessage } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { FormEvent, useState } from "react";
 import { CheckCircle2, Loader2, PlusCircle } from "lucide-react";
@@ -30,11 +32,12 @@ const emptyFields: Fields = {
 };
 
 export function GkbContributionPanel() {
+  const { t, text: localText } = useLocale();
   const client = useQueryClient();
   const [fields, setFields] = useState<Fields>(emptyFields);
   const [identity, setIdentity] = useState<{ artifactId: string; createdAt: string } | null>(null);
   const [receipt, setReceipt] = useState<GkbContributionReceipt | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null | LocalMessage>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const locked = identity !== null;
@@ -80,7 +83,7 @@ export function GkbContributionPanel() {
       window.dispatchEvent(new Event("geonemo-gkb-published"));
       await client.invalidateQueries({queryKey: ["gkb"]});
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "GKB contribution failed.");
+      setError(caught instanceof Error ? caught.message : message("GKB contribution failed."));
     } finally {
       setSubmitting(false);
     }
@@ -90,47 +93,47 @@ export function GkbContributionPanel() {
     <div className="border-b border-border bg-card/50 px-4 py-3 sm:px-6">
       <details>
         <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold">
-          <PlusCircle className="h-4 w-4 text-primary" /> Contribute knowledge
-          <span className="font-normal text-muted-foreground">Bounded canonical finding · idempotent retry</span>
+          <PlusCircle className="h-4 w-4 text-primary" />{" " + t("Contribute knowledge")}
+          <span className="font-normal text-muted-foreground">{t("Bounded canonical finding · idempotent retry")}</span>
         </summary>
-        <form onSubmit={submit} className="mt-4 grid gap-3 lg:grid-cols-2" aria-label="Contribute GKB artifact">
+        <form onSubmit={submit} className="mt-4 grid gap-3 lg:grid-cols-2" aria-label={t("Contribute GKB artifact")}>
           <label className="space-y-1 text-xs">
-            <span>Project ID</span>
+            <span>{t("Project ID")}</span>
             <Input required disabled={locked} value={fields.projectId} onChange={(event) => update("projectId", event.target.value)} />
           </label>
           <label className="space-y-1 text-xs">
-            <span>Title</span>
+            <span>{t("Title")}</span>
             <Input required disabled={locked} value={fields.title} onChange={(event) => update("title", event.target.value)} />
           </label>
           <label className="space-y-1 text-xs lg:col-span-2">
-            <span>Summary</span>
+            <span>{t("Summary")}</span>
             <Input required disabled={locked} value={fields.summary} onChange={(event) => update("summary", event.target.value)} />
           </label>
           <label className="space-y-1 text-xs lg:col-span-2">
-            <span>Finding</span>
+            <span>{t("Finding")}</span>
             <Textarea required disabled={locked} rows={5} value={fields.finding} onChange={(event) => update("finding", event.target.value)} />
           </label>
           <label className="space-y-1 text-xs">
-            <span>Evidence URIs, one per line</span>
+            <span>{t("Evidence URIs, one per line")}</span>
             <Textarea disabled={locked} rows={3} value={fields.evidence} onChange={(event) => update("evidence", event.target.value)} />
           </label>
           <label className="space-y-1 text-xs">
-            <span>Limitations, one per line</span>
+            <span>{t("Limitations, one per line")}</span>
             <Textarea disabled={locked} rows={3} value={fields.limitations} onChange={(event) => update("limitations", event.target.value)} />
           </label>
           <div className="flex flex-wrap items-center gap-2 lg:col-span-2">
             <Button type="submit" disabled={submitting || Boolean(receipt)}>
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {error ? "Retry identical contribution" : "Contribute artifact"}
+              {error ? t("Retry identical contribution") : t("Contribute artifact")}
             </Button>
-            {locked && <Button type="button" variant="outline" disabled={submitting} onClick={reset}>Start a new draft</Button>}
+            {locked && <Button type="button" variant="outline" disabled={submitting} onClick={reset}>{t("Start a new draft")}</Button>}
             {identity && <code className="text-xs text-muted-foreground">{identity.artifactId}</code>}
           </div>
-          {error && <p role="alert" className="text-sm text-destructive lg:col-span-2">{error}</p>}
+          {error && <p role="alert" className="text-sm text-destructive lg:col-span-2">{localText(error)}</p>}
           {receipt && (
             <p role="status" className="flex items-center gap-2 text-sm text-emerald-600 lg:col-span-2">
               <CheckCircle2 className="h-4 w-4" />
-              {receipt.duplicate ? "Existing idempotent receipt recovered" : "Canonical artifact committed"} · {receipt.artifact_id}
+              {receipt.duplicate ? t("Existing idempotent receipt recovered") : t("Canonical artifact committed")} · {receipt.artifact_id}
             </p>
           )}
         </form>

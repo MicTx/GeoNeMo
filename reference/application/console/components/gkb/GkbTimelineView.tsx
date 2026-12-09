@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 "use client";
+import { useLocale } from "@/components/locale-provider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import uPlot from "uplot";
@@ -20,7 +21,7 @@ import { Select } from "@/components/ui/select";
 import { GkbPageControls } from "./GkbPageControls";
 import { loadViewerPage, pageSize, type PageSize } from "./paging";
 import { setViewUrl } from "./navigation";
-import { artifactHref, artifactLabel, utcLabel } from "./visualization-utils";
+import { artifactHref, artifactLabel, utcLabel as formatUtcLabel } from "./visualization-utils";
 
 type Overview = components["schemas"]["GkbTimelineOverview"];
 type Range = { from: string; before: string };
@@ -72,6 +73,9 @@ function TimelineExplorer({
   request: GkbCatalogQuery;
   onPageSize: (size: PageSize) => void;
 }) {
+  const format = useLocale();
+  const { t } = format;
+  const utcLabel = (value: string | null) => formatUtcLabel(value, format);
   const session = useGkbSession();
   const [range, setRange] = useState<Range | null>(urlRange);
   const [cursor, setCursor] = useState(() =>
@@ -200,12 +204,11 @@ function TimelineExplorer({
     />
   );
   return (
-    <section className="space-y-4" aria-label="Interactive generation timeline">
+    <section className="space-y-4" aria-label={t("Interactive generation timeline")}>
       <div>
-        <h2 className="text-lg font-semibold">Knowledge timeline</h2>
+        <h2 className="text-lg font-semibold">{t("Knowledge timeline")}</h2>
         <p className="text-sm text-muted-foreground">
-          Created/generated in UTC. Activity counts cover all matching records;
-          event markers show the loaded detail page.
+          {t("Created/generated in UTC. Activity counts cover all matching records; event markers show the loaded detail page.")}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -214,47 +217,47 @@ function TimelineExplorer({
           disabled={!visible}
           onClick={() => navigate(1, -1)}
         >
-          Previous time window
+          {t("Previous time window")}
         </Button>
         <Button
           variant="outline"
           disabled={!visible}
           onClick={() => navigate(0.5)}
         >
-          Zoom in
+          {t("Zoom in")}
         </Button>
         <Button
           variant="outline"
           disabled={!visible}
           onClick={() => navigate(2)}
         >
-          Zoom out
+          {t("Zoom out")}
         </Button>
         <Button
           variant="outline"
           disabled={!visible}
           onClick={() => navigate(1, 1)}
         >
-          Next time window
+          {t("Next time window")}
         </Button>
         <Button variant="outline" onClick={() => changeRange(null)}>
-          Reset to full range
+          {t("Reset to full range")}
         </Button>
       </div>
-      {overview.isFetching && <p role="status">Loading activity counts…</p>}
+      {overview.isFetching && <p role="status">{t("Loading activity counts…")}</p>}
       {overview.error && (
         <p role="alert">
-          {overview.error.message} Use Refresh results to retry.{" "}
-          {overviewData && "The previous overview remains visible."}
+          {t("{p1} Use Refresh results to retry.", { p1: overview.error.message }) + " "}
+          {overviewData && t("The previous overview remains visible.")}
         </p>
       )}
       {overview.isPlaceholderData && (
-        <p role="status">Updating interval; previous counts remain visible.</p>
+        <p role="status">{t("Updating interval; previous counts remain visible.")}</p>
       )}
       {overviewData && (
         <>
           <p className="text-sm">
-            {overviewData.matching_count} records in this interval ·{" "}
+            {t("{p1} records in this interval ·", { p1: overviewData.matching_count }) + " "}
             {visible &&
               `${utcLabel(visible.from)} → ${utcLabel(visible.before)}`}
           </p>
@@ -272,12 +275,12 @@ function TimelineExplorer({
       {controls}
       {details.error && (
         <p role="alert">
-          {details.error.message} Use Refresh results to restart paging.{" "}
-          {page && "The last loaded events remain visible."}
+          {t("{p1} Use Refresh results to restart paging.", { p1: details.error.message }) + " "}
+          {page && t("The last loaded events remain visible.")}
         </p>
       )}
       {details.isPlaceholderData && (
-        <p role="status">Updating events; previous results remain visible.</p>
+        <p role="status">{t("Updating events; previous results remain visible.")}</p>
       )}
       {page?.warnings.map((w) => (
         <p role="status" key={w}>
@@ -291,7 +294,7 @@ function TimelineExplorer({
           range={visible}
         />
       ) : (
-        !details.isFetching && <p>No records in this interval.</p>
+        !details.isFetching && <p>{t("No records in this interval.")}</p>
       )}
       {controls}
     </section>
@@ -304,8 +307,14 @@ export function TimelineHistogram({
   buckets: Overview["buckets"];
   onRange: (range: Range) => void;
 }) {
-  const host = useRef<HTMLDivElement>(null),
-    callback = useRef(onRange);
+  const format = useLocale();
+  const { t } = format;
+  const utcLabel = (value: string | null) => formatUtcLabel(value, format);
+  const host = useRef<HTMLDivElement>(null);
+  const callback = useRef(onRange);
+  const legend = useRef<{ time: HTMLSpanElement; records: HTMLSpanElement } | null>(null);
+  const timeLabel = t("Time");
+  const recordsLabel = t("Records");
   callback.current = onRange;
   useEffect(() => {
     if (
@@ -316,6 +325,7 @@ export function TimelineHistogram({
       return;
     const element = host.current;
     let brushedAt = 0;
+    const labels = { time: document.createElement("span"), records: document.createElement("span") };
     const start = Date.parse(buckets[0].start) / 1000,
       end = Date.parse(buckets[buckets.length - 1].end) / 1000;
     const plot = new uPlot(
@@ -342,9 +352,9 @@ export function TimelineHistogram({
           {},
         ],
         series: [
-          {},
+          { label: labels.time },
           {
-            label: "Records",
+            label: labels.records,
             stroke: "#76b900",
             fill: "#76b90088",
             paths: uPlot.paths.bars!({ size: [0.9, 100] }),
@@ -382,6 +392,8 @@ export function TimelineHistogram({
         callback.current({ from: buckets[i].start, before: buckets[i].end });
     };
     plot.over.addEventListener("click", click);
+    legend.current = labels;
+
     const observer = new ResizeObserver(() =>
       plot.setSize({ width: Math.max(320, element.clientWidth), height: 210 }),
     );
@@ -389,23 +401,30 @@ export function TimelineHistogram({
     return () => {
       observer.disconnect();
       plot.over.removeEventListener("click", click);
+      legend.current = null;
       plot.destroy();
     };
   }, [buckets]);
+  useEffect(() => {
+    // Refill the labels when either the plot data or language changes, without recreating the plot on language changes.
+    if (legend.current) {
+      legend.current.time.textContent = timeLabel;
+      legend.current.records.textContent = recordsLabel;
+    }
+  }, [buckets, timeLabel, recordsLabel]);
   return (
     <div className="rounded-lg border border-border p-3">
       <div
         ref={host}
-        aria-label="Record activity histogram in UTC"
+        aria-label={t("Record activity histogram in UTC")}
         role="img"
       />
       <p className="text-xs text-muted-foreground">
-        Click a bar or drag across the overview to inspect an interval. Time
-        labels are UTC.
+        {t("Click a bar or drag across the overview to inspect an interval. Time labels are UTC.")}
       </p>
       <details>
         <summary className="cursor-pointer text-sm">
-          Accessible activity intervals
+          {t("Accessible activity intervals")}
         </summary>
         <ul className="max-h-48 overflow-auto">
           {(buckets ?? []).map((b) => (
@@ -415,7 +434,7 @@ export function TimelineHistogram({
                 className="text-left text-xs underline focus-visible:ring-2"
                 onClick={() => onRange({ from: b.start, before: b.end })}
               >
-                {utcLabel(b.start)} → {utcLabel(b.end)}: {b.count} records
+                {t("{p1} → {p2}: {p3} records", { p1: utcLabel(b.start), p2: utcLabel(b.end), p3: b.count })}
               </button>
             </li>
           ))}
@@ -433,6 +452,9 @@ function TimelineDetails({
   onRange?: (range: Range) => void;
   range?: Range | null;
 }) {
+  const format = useLocale();
+  const { t } = format;
+  const utcLabel = (value: string | null) => formatUtcLabel(value, format);
   const [grouping, setGrouping] = useState<Grouping>(
     () =>
       (new URLSearchParams(window.location.search).get(
@@ -502,7 +524,7 @@ function TimelineDetails({
   return (
     <div className="space-y-4">
       <label className="flex items-center gap-2 text-sm">
-        Group by{" "}
+        {t("Group by") + " "}
         <Select
           value={grouping}
           onChange={(e) => {
@@ -510,21 +532,20 @@ function TimelineDetails({
             setViewUrl({ timeline_group: e.target.value });
           }}
         >
-          <option value="none">No grouping</option>
-          <option value="project">Project</option>
-          <option value="producer">Producer</option>
-          <option value="agent">Agent</option>
+          <option value="none">{t("No grouping")}</option>
+          <option value="project">{t("Project")}</option>
+          <option value="producer">{t("Producer")}</option>
+          <option value="agent">{t("Agent")}</option>
         </Select>
       </label>
       <p className="text-xs text-muted-foreground">
-        {items.length} timed / {data.artifacts.length} loaded ·
-        Created/generated UTC
+        {t("{p1} timed / {p2} loaded · Created/generated UTC", { p1: items.length, p2: data.artifacts.length })}
       </p>
       {items.length > 0 && (
         <div className="overflow-auto rounded-lg border border-border">
           <svg
             role="group"
-            aria-label="Selectable report events"
+            aria-label={t("Selectable report events")}
             viewBox={`0 0 900 ${Math.max(180, groups.length * 65 + 55)}`}
             className="min-w-[44rem] w-full"
           >
@@ -557,7 +578,7 @@ function TimelineDetails({
                   tabIndex={0}
                   aria-label={
                     values.length > 1
-                      ? `${values.length} reports near ${utcLabel(a.created_at)}`
+                      ? t("{p1} reports near {p2}", { p1: values.length, p2: utcLabel(a.created_at) })
                       : artifactLabel(a)
                   }
                   onClick={() => selectCluster(values)}
@@ -615,32 +636,29 @@ function TimelineDetails({
       )}
       {selectedArtifact && (
         <aside
-          aria-label="Selected report"
+          aria-label={t("Selected report")}
           className="rounded-lg border border-primary p-3"
         >
           <h3 className="font-semibold">{artifactLabel(selectedArtifact)}</h3>
           <p>{selectedArtifact.summary}</p>
           <p className="text-xs">
-            Created/generated: {utcLabel(selectedArtifact.created_at)} ·
-            Committed: {utcLabel(selectedArtifact.committed_at)} · Valid:{" "}
-            {utcLabel(selectedArtifact.valid_time.from)} →{" "}
-            {utcLabel(selectedArtifact.valid_time.to)}
+            {t("Created/generated: {p1} · Committed: {p2} · Valid: {p3} → {p4}", { p1: utcLabel(selectedArtifact.created_at), p2: utcLabel(selectedArtifact.committed_at), p3: utcLabel(selectedArtifact.valid_time.from), p4: utcLabel(selectedArtifact.valid_time.to) })}
           </p>
           <a
             className="text-primary underline"
             href={artifactHref(selectedArtifact.artifact_id)}
           >
-            Open selected report
+            {t("Open selected report")}
           </a>
         </aside>
       )}
-      <h3 className="font-medium">Chronological artifact list</h3>
+      <h3 className="font-medium">{t("Chronological artifact list")}</h3>
       {!items.length && (
-        <p>No loaded artifacts have a usable creation timestamp.</p>
+        <p>{t("No loaded artifacts have a usable creation timestamp.")}</p>
       )}
       <ol
         className="grid gap-2 md:grid-cols-2"
-        aria-label="Selectable chronological artifacts"
+        aria-label={t("Selectable chronological artifacts")}
       >
         {items.map((a) => (
           <li
@@ -665,7 +683,7 @@ function TimelineDetails({
               rel="noopener noreferrer"
               className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
             >
-              Open artifact <ExternalLink className="h-3 w-3" />
+              {t("Open artifact") + " "}<ExternalLink className="h-3 w-3" />
             </a>
           </li>
         ))}

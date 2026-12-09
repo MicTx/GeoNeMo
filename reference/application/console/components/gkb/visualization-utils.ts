@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+import { english, type LocaleFormat } from "@/lib/i18n/messages";
 import type { GkbVisualizationArtifact } from "@/lib/types";
 
 export const artifactHref = (artifactId: string) =>
@@ -9,12 +10,12 @@ export const artifactHref = (artifactId: string) =>
 export const artifactLabel = (artifact: GkbVisualizationArtifact) =>
   artifact.title || artifact.artifact_id;
 
-export function utcLabel(value: string | null) {
-  if (!value) return "Not recorded";
+export function utcLabel(value: string | null, { t, intlLocale }: LocaleFormat = english) {
+  if (!value) return t("Not recorded");
   const parsed = new Date(value);
   return Number.isNaN(parsed.valueOf())
-    ? "Invalid date"
-    : new Intl.DateTimeFormat(undefined, {
+    ? t("Invalid date")
+    : new Intl.DateTimeFormat(intlLocale, {
         year: "numeric",
         month: "short",
         day: "numeric",

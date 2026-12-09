@@ -4,6 +4,7 @@
 import type { ComponentType } from "react";
 import { missingCapabilities } from "@/lib/capabilities";
 import type { NavItem } from "@/lib/navigation";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { shipFindings } from "./ship-findings/plugin";
 import { vesselReports } from "./vessel-reports/plugin";
 
@@ -18,6 +19,7 @@ export interface GkbArtifactViewProps {
 export interface GkbArtifactView {
   id: string;
   title: string;
+  titleKey?: MessageKey;
   /** The GKB metadata extension the view shows; it renders only for artifacts that carry it. */
   extension: string;
   /** Loads the view when an artifact needs it, so the registry itself carries no UI code. */

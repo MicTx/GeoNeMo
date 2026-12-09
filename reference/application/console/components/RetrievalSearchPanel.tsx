@@ -3,6 +3,8 @@
 
 "use client";
 
+import { issue, LocalError, message, type LocalMessage } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useState, type FormEvent } from "react";
 import {
   retrievalApi,
@@ -28,53 +30,52 @@ export function RetrievalResults({
   onUse?: (artifactId: string) => void;
   onOpenSource?: (source: Artifact["source"]) => void;
 }) {
+  const { t } = useLocale();
   return (
-    <div className="space-y-3" aria-label="Retrieval results">
+    <div className="space-y-3" aria-label={t("Retrieval results")}>
       <p role="status">
-        {result.coverage.searchable_vectors ?? 0} searchable vectors ·{" "}
-        {result.coverage.eligible_sources ?? 0} eligible sources ·{" "}
-        {result.coverage.missing_source_spaces ?? 0} missing source/space
-        branches
+        {result.coverage.searchable_vectors ?? 0}{" " + t("searchable vectors ·") + " "}
+        {result.coverage.eligible_sources ?? 0}{" " + t("eligible sources ·") + " "}
+        {result.coverage.missing_source_spaces ?? 0}{" " + t("missing source/space branches")}
       </p>
       {result.partial && (
         <p className="text-amber-700">
-          Coverage is incomplete. Results cover the available indexed data.
+          {t("Coverage is incomplete. Results cover the available indexed data.")}
         </p>
       )}
       {result.truncated && (
         <p className="text-amber-700">
-          The search budget was reached; additional matches may exist.
+          {t("The search budget was reached; additional matches may exist.")}
         </p>
       )}
       {result.historical && (
         <p>
-          Historical snapshot:{" "}
+          {t("Historical snapshot:") + " "}
           <code className="break-all">{result.snapshot_id}</code>
         </p>
       )}
-      {!result.items.length && <p>No searchable matches in this response.</p>}
+      {!result.items.length && <p>{t("No searchable matches in this response.")}</p>}
       {result.items.map((item) => (
         <article key={item.id} className="rounded border p-3">
           <p className="font-medium">
             {item.matches[0] ? sourceLabel(item.matches[0].source) : item.id}
           </p>
           <p className="text-sm text-muted-foreground">
-            Fusion score {item.score.toFixed(5)}
+            {t("Fusion score {p1}", { p1: item.score.toFixed(5) })}
           </p>
           {item.matches.map((match) => (
             <div key={match.artifact_id} className="mt-2 text-sm">
               <p>
                 {match.origin === "external"
-                  ? "Imported vector"
-                  : "Generated vector"}{" "}
-                · channel rank {match.rank} · score {match.score.toFixed(5)}
+                  ? t("Imported vector")
+                  : t("Generated vector")}{" " + t("· channel rank {p1} · score {p2}", { p1: match.rank, p2: match.score.toFixed(5) })}
               </p>
               {onUse && (
                 <Button
                   variant="outline"
                   onClick={() => onUse(match.artifact_id)}
                 >
-                  Use as query
+                  {t("Use as query")}
                 </Button>
               )}
               {onOpenSource && (
@@ -82,11 +83,11 @@ export function RetrievalResults({
                   variant="outline"
                   onClick={() => onOpenSource(match.source)}
                 >
-                  Inspect source
+                  {t("Inspect source")}
                 </Button>
               )}
               <details className="mt-2">
-                <summary className="cursor-pointer">Provenance</summary>
+                <summary className="cursor-pointer">{t("Provenance")}</summary>
                 <pre className="overflow-auto whitespace-pre-wrap break-all text-xs">
                   {JSON.stringify(match, null, 2)}
                 </pre>
@@ -112,6 +113,7 @@ export function RetrievalSearchPanel({
   artifacts: Artifact[];
   setupId: string | null;
 }) {
+  const { t, text: localText } = useLocale();
   const [kind, setKind] = useState<"artifact" | "text" | "vector" | "content">(
     artifacts.length ? "artifact" : space.encoding_enabled ? "text" : "vector",
   );
@@ -124,9 +126,9 @@ export function RetrievalSearchPanel({
   const [useSnapshot, setUseSnapshot] = useState(false);
   const [requireCurrent, setRequireCurrent] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | LocalMessage | null>(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<string | LocalMessage>("");
 
   async function search(event: FormEvent) {
     event.preventDefault();
@@ -147,19 +149,17 @@ export function RetrievalSearchPanel({
             (value) => typeof value === "number" && Number.isFinite(value),
           )
         )
-          throw new Error(
-            `Enter ${space.dimension} finite numeric components as a JSON array.`,
-          );
+          throw new LocalError(message("Enter {p1} finite numeric components as a JSON array.", { p1: space.dimension }));
         query = { kind, values: values as number[] };
       } else {
         if (!file || !mediaType)
-          throw new Error("Choose an image/tensor file and its media type.");
+          throw new LocalError(message("Choose an image/tensor file and its media type."));
         if (file.size > 8 * 1024 * 1024)
-          throw new Error("Query files must be at most 8 MiB.");
+          throw new LocalError(message("Query files must be at most 8 MiB."));
         const data = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onerror = () =>
-            reject(new Error("The file could not be read."));
+            reject(new LocalError(message("The file could not be read.")));
           reader.onload = () => resolve(String(reader.result));
           reader.readAsDataURL(file);
         });
@@ -170,9 +170,7 @@ export function RetrievalSearchPanel({
         };
       }
       if ((kind === "text" || kind === "content") && !setupId)
-        throw new Error(
-          "Choose an available execution setup to encode this query.",
-        );
+        throw new LocalError(message("Choose an available execution setup to encode this query."));
       const response = await retrievalApi.search({
         corpus_id: corpusId,
         profile_id: profile.id,
@@ -186,7 +184,7 @@ export function RetrievalSearchPanel({
       });
       setResult(response);
     } catch (value) {
-      setError(value instanceof Error ? value.message : String(value));
+      setError(issue(value));
     } finally {
       setBusy(false);
     }
@@ -197,9 +195,9 @@ export function RetrievalSearchPanel({
     try {
       const response = await retrievalApi.snapshot(corpusId, profile.id);
       setSnapshotId(response.snapshot_id);
-      setNotice("Complete snapshot published.");
+      setNotice(message("Complete snapshot published."));
     } catch (value) {
-      setError(value instanceof Error ? value.message : String(value));
+      setError(issue(value));
     } finally {
       setBusy(false);
     }
@@ -207,42 +205,42 @@ export function RetrievalSearchPanel({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Search</CardTitle>
+        <CardTitle>{t("Search")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (
           <p role="alert" className="notice error">
-            {error}
+            {localText(error)}
           </p>
         )}
-        {notice && <p role="status">{notice}</p>}
+        {notice && <p role="status">{localText(notice)}</p>}
         <form onSubmit={search} className="space-y-3">
           <fieldset disabled={busy} className="space-y-3">
             <label className="block text-sm">
-              Query type
+              {t("Query type")}
               <Select
-                aria-label="Query type"
+                aria-label={t("Query type")}
                 value={kind}
                 onChange={(event) => {
                   setKind(event.target.value as typeof kind);
                   setResult(null);
                 }}
               >
-                <option value="artifact">Retained embedding</option>
-                <option value="vector">Supplied vector</option>
+                <option value="artifact">{t("Retained embedding")}</option>
+                <option value="vector">{t("Supplied vector")}</option>
                 <option value="text" disabled={!space.encoding_enabled}>
-                  Text
+                  {t("Text")}
                 </option>
                 <option value="content" disabled={!space.encoding_enabled}>
-                  Image or tensor
+                  {t("Image or tensor")}
                 </option>
               </Select>
             </label>
             {kind === "artifact" && (
               <label className="block text-sm">
-                Query artifact
+                {t("Query artifact")}
                 <Input
-                  aria-label="Query artifact"
+                  aria-label={t("Query artifact")}
                   list="retrieval-artifacts"
                   value={artifactId}
                   onChange={(event) => setArtifactId(event.target.value)}
@@ -262,9 +260,9 @@ export function RetrievalSearchPanel({
             )}
             {kind === "text" && (
               <label className="block text-sm">
-                Query text
+                {t("Query text")}
                 <Textarea
-                  aria-label="Query text"
+                  aria-label={t("Query text")}
                   value={text}
                   onChange={(event) => setText(event.target.value)}
                   required
@@ -273,9 +271,9 @@ export function RetrievalSearchPanel({
             )}
             {kind === "vector" && (
               <label className="block text-sm">
-                Original vector ({space.dimension} components)
+                {t("Original vector ({p1} components)", { p1: space.dimension })}
                 <Textarea
-                  aria-label="Query vector"
+                  aria-label={t("Query vector")}
                   value={rawVector}
                   onChange={(event) => setRawVector(event.target.value)}
                   required
@@ -285,9 +283,9 @@ export function RetrievalSearchPanel({
             {kind === "content" && (
               <>
                 <label className="block text-sm">
-                  Query file
+                  {t("Query file")}
                   <Input
-                    aria-label="Query file"
+                    aria-label={t("Query file")}
                     type="file"
                     onChange={(event) => {
                       const selected = event.target.files?.[0] ?? null;
@@ -298,9 +296,9 @@ export function RetrievalSearchPanel({
                   />
                 </label>
                 <label className="block text-sm">
-                  Media type
+                  {t("Media type")}
                   <Input
-                    aria-label="Query media type"
+                    aria-label={t("Query media type")}
                     value={mediaType}
                     onChange={(event) => setMediaType(event.target.value)}
                     placeholder="image/jpeg"
@@ -308,8 +306,7 @@ export function RetrievalSearchPanel({
                   />
                 </label>
                 <p className="text-sm text-muted-foreground">
-                  The selected execution setup encodes this file. Its format
-                  must match the space’s preparation contract.
+                  {t("The selected execution setup encodes this file. Its format must match the space’s preparation contract.")}
                 </p>
               </>
             )}
@@ -319,13 +316,13 @@ export function RetrievalSearchPanel({
                 checked={useSnapshot}
                 onChange={(event) => setUseSnapshot(event.target.checked)}
               />
-              Search a snapshot
+              {t("Search a snapshot")}
             </label>
             {useSnapshot && (
               <label className="block text-sm">
-                Snapshot ID
+                {t("Snapshot ID")}
                 <Input
-                  aria-label="Snapshot ID"
+                  aria-label={t("Snapshot ID")}
                   value={snapshotId}
                   onChange={(event) => setSnapshotId(event.target.value)}
                   required
@@ -338,22 +335,22 @@ export function RetrievalSearchPanel({
                 checked={requireCurrent}
                 onChange={(event) => setRequireCurrent(event.target.checked)}
               />
-              Require current source revisions
+              {t("Require current source revisions")}
             </label>
             <div className="flex flex-wrap gap-2">
-              <Button type="submit">{busy ? "Working…" : "Search"}</Button>
+              <Button type="submit">{busy ? t("Working…") : t("Search")}</Button>
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => void snapshot()}
               >
-                Create complete snapshot
+                {t("Create complete snapshot")}
               </Button>
             </div>
           </fieldset>
         </form>
         {snapshotId && (
-          <p className="break-all text-xs">Snapshot: {snapshotId}</p>
+          <p className="break-all text-xs">{t("Snapshot:") + " "}{snapshotId}</p>
         )}
         {result && (
           <RetrievalResults

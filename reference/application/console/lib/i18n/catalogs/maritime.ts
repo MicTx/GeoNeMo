@@ -1,0 +1,30 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+export const maritime = {
+  "Ship findings": ["船舶检测结果"],
+  "Scores are uncalibrated detector scores. Geometry describes the source footprint.": ["分数为未校准的检测器分数。几何图形描述源数据的覆盖范围。"],
+  "Visualization": ["可视化"],
+  "complete": ["完整"],
+  "incomplete": ["不完整"],
+  "Retry visualization": ["重新加载可视化"],
+  "Download full-resolution PNG": ["下载全分辨率 PNG"],
+  "Export all CSV": ["导出全部 CSV"],
+  "Export all GeoJSON": ["导出全部 GeoJSON"],
+  "Search ship findings": ["搜索船舶检测结果"],
+  "Search candidates": ["搜索候选目标"],
+  "Restore result order": ["恢复结果顺序"],
+  "Sort scores descending": ["按分数降序排列"],
+  "{p1} of {p2} candidates": ["{p2} 个候选目标中显示 {p1} 个"],
+  "Candidate ID": ["候选目标 ID"],
+  "Longitude": ["经度"],
+  "Latitude": ["纬度"],
+  "Score": ["分数"],
+  "Score type": ["分数类型"],
+  "Zoom pending": ["等待缩放"],
+  "{p1}% · {p2} screen px/source px": ["{p1}% · {p2} 屏幕像素／源像素"],
+  "Wheel: zoom · drag: pan · circles leave target centers visible": ["滚轮缩放 · 拖动平移 · 圆圈不遮挡目标中心"],
+  "Loading image tiles…": ["正在加载影像瓦片…"],
+  "Retry image": ["重新加载影像"],
+  "Satellite ship findings image": ["检测到船舶的卫星影像"],
+} as const;

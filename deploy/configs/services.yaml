@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-# Non-secret service defaults. Environment variables in .env.example override
+# Non-secret service defaults. Environment variables in toolkit.env.example override
 # deployment-specific endpoints, credentials, roots, and retention settings.
 api:
   prefix: /v1

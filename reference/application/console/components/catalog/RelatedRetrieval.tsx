@@ -3,6 +3,8 @@
 
 "use client";
 
+import { message, type LocalMessage } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useRef, useState } from "react";
 import {
   retrievalApi,
@@ -25,6 +27,7 @@ export function RelatedRetrieval({
   recordId: string;
   onInspectId: (id: string) => void;
 }) {
+  const { t, text: localText } = useLocale();
   const [contracts, setContracts] = useState<Contracts | null>(null);
   const [corpora, setCorpora] = useState<CorpusPage>({ items: [] });
   const [sourceKey, setSourceKey] = useState("");
@@ -33,7 +36,7 @@ export function RelatedRetrieval({
   const [artifactsAfter, setArtifactsAfter] = useState<string | null>(null);
   const [artifactId, setArtifactId] = useState("");
   const [result, setResult] = useState<Result | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null | LocalMessage>(null);
   const [loading, setLoading] = useState(true);
   const artifactContext = useRef(0);
   const setupLink = `/embeddings?${new URLSearchParams({ authority: "catalog", collection, source: recordId })}`;
@@ -190,27 +193,27 @@ export function RelatedRetrieval({
       )
         onInspectId(key[1]);
     } catch {
-      setError("This match has no navigable catalog identity.");
+      setError(message("This match has no navigable catalog identity."));
     }
   }
   return (
     <div className="space-y-3">
       <p className="text-sm">
-        Related records use a retained embedding in a shared corpus.
+        {t("Related records use a retained embedding in a shared corpus.")}
       </p>
       <PageLink href={setupLink} className="text-sm underline">
-        Manage this source’s embeddings
+        {t("Manage this source’s embeddings")}
       </PageLink>
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {localText(error)}
         </p>
       )}
       {corpora.items.length > 0 && (
         <label className="block text-sm">
-          Related corpus
+          {t("Related corpus")}
           <Select
-            aria-label="Related corpus"
+            aria-label={t("Related corpus")}
             value={corpusId}
             onChange={(event) => setCorpusId(event.target.value)}
           >
@@ -224,14 +227,14 @@ export function RelatedRetrieval({
       )}
       {corpora.next_after && (
         <Button variant="outline" onClick={() => void more()}>
-          Load more related corpora
+          {t("Load more related corpora")}
         </Button>
       )}
       {artifacts.length > 0 && (
         <label className="block text-sm">
-          Query embedding
+          {t("Query embedding")}
           <Select
-            aria-label="Related query embedding"
+            aria-label={t("Related query embedding")}
             value={artifactId}
             onChange={(event) => setArtifactId(event.target.value)}
           >
@@ -253,13 +256,13 @@ export function RelatedRetrieval({
           disabled={loading}
           onClick={() => void moreArtifacts()}
         >
-          Load more query embeddings
+          {t("Load more query embeddings")}
         </Button>
       )}
-      {loading && <p role="status">Loading related results…</p>}
+      {loading && <p role="status">{t("Loading related results…")}</p>}
       {!loading && !error && !artifacts.length && (
         <p className="text-sm">
-          No current retained embeddings for this record in the selected corpus.
+          {t("No current retained embeddings for this record in the selected corpus.")}
         </p>
       )}
       {result && <RetrievalResults result={result} onOpenSource={open} />}

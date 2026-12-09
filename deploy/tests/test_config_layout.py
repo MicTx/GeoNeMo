@@ -216,7 +216,7 @@ def test_every_named_container_config_is_in_the_image() -> None:
     readers = [
         *ROOT.glob("deploy/**/*.yml"),
         *ROOT.glob("deploy/**/*.env"),
-        ROOT / "deploy/.env.example",
+        ROOT / "deploy/toolkit.env.example",
         *ROOT.glob("packs/*/compose/*.yml"),
         ROOT / "deploy/production/live_services_rollout.py",
         ROOT / "deploy/production/deploy-production.sh",

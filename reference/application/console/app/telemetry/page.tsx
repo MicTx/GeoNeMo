@@ -3,6 +3,9 @@
 
 "use client";
 
+import { message, type LocalMessage } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
+import { stateLabel } from "@/lib/i18n/states";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { statusTelemetryApi as api } from "@/lib/status-telemetry-api";
@@ -32,6 +35,7 @@ const STATUS_SERVICE_IDS: Record<string, string> = {
 };
 
 export default function TelemetryPage() {
+  const { t, text: localText, intlLocale } = useLocale();
   const [logs, setLogs] = useState<ErrorLogSummary[]>([]);
   const [selected, setSelected] = useState<ErrorLogDetail | null>(null);
   const [severity, setSeverity] = useState("");
@@ -42,7 +46,7 @@ export default function TelemetryPage() {
   const [fromTime, setFromTime] = useState("");
   const [toTime, setToTime] = useState("");
   const [autoRefresh, setAutoRefresh] = useState("off");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null | LocalMessage>(null);
   const [phoenixEndpoint, setPhoenixEndpoint] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -62,7 +66,7 @@ export default function TelemetryPage() {
       );
       setError(null);
     } catch (cause) {
-      setError(`Could not load diagnostic records: ${String(cause)}`);
+      setError(message("Could not load diagnostic records: {p1}", { p1: String(cause) }));
     }
   }, [component, fromTime, runId, serviceId, sessionId, severity, toTime]);
 
@@ -92,18 +96,18 @@ export default function TelemetryPage() {
   const columns: Column<ErrorLogSummary>[] = [
     {
       key: "timestamp",
-      label: "Time",
-      render: (record) => new Date(record.timestamp).toLocaleString(),
+      label: t("Time"),
+      render: (record) => new Date(record.timestamp).toLocaleString(intlLocale),
     },
     {
       key: "severity",
-      label: "Severity",
-      render: (record) => <Badge>{record.severity}</Badge>,
+      label: t("Severity"),
+      render: (record) => <Badge>{stateLabel(record.severity, t)}</Badge>,
     },
-    { key: "component", label: "Component" },
-    { key: "operation", label: "Operation" },
-    { key: "exception_type", label: "Exception" },
-    { key: "message", label: "Message" },
+    { key: "component", label: t("Component") },
+    { key: "operation", label: t("Operation") },
+    { key: "exception_type", label: t("Exception") },
+    { key: "message", label: t("Message") },
   ];
 
   async function select(record: ErrorLogSummary) {
@@ -111,84 +115,84 @@ export default function TelemetryPage() {
       setSelected(await api.getLog(record.id));
       setError(null);
     } catch (cause) {
-      setError(`Could not load ${record.id}: ${String(cause)}`);
+      setError(message("Could not load {p1}: {p2}", { p1: record.id, p2: String(cause) }));
     }
   }
 
   return (
     <PageShell
-      title="Telemetry"
-      description="Correlated application failures and warnings with complete causal diagnostics."
+      title={t("Telemetry")}
+      description={t("Correlated application failures and warnings with complete causal diagnostics.")}
     >
       <div className="space-y-4">
         {error && (
           <div role="alert" className="rounded-md border border-destructive p-3 text-sm">
-            {error}
+            {localText(error)}
           </div>
         )}
         <Card>
           <CardContent className="grid gap-2 pt-4 md:grid-cols-4">
             <Select
-              aria-label="Severity"
+              aria-label={t("Severity")}
               value={severity}
               onChange={(event) => setSeverity(event.target.value)}
             >
-              <option value="">All severities</option>
-              <option value="warning">warning</option>
-              <option value="error">error</option>
-              <option value="critical">critical</option>
+              <option value="">{t("All severities")}</option>
+              <option value="warning">{t("warning")}</option>
+              <option value="error">{t("error")}</option>
+              <option value="critical">{t("critical")}</option>
             </Select>
             <Input
-              aria-label="Component"
+              aria-label={t("Component")}
               value={component}
               onChange={(event) => setComponent(event.target.value)}
-              placeholder="Component"
+              placeholder={t("Component")}
             />
             <Input
-              aria-label="Run ID"
+              aria-label={t("Run ID")}
               value={runId}
               onChange={(event) => setRunId(event.target.value)}
-              placeholder="Run ID"
+              placeholder={t("Run ID")}
             />
             <Input
-              aria-label="Session ID"
+              aria-label={t("Session ID")}
               value={sessionId}
               onChange={(event) => setSessionId(event.target.value)}
-              placeholder="Session ID"
+              placeholder={t("Session ID")}
             />
             <Input
-              aria-label="Service ID"
+              aria-label={t("Service ID")}
               value={serviceId}
               onChange={(event) => setServiceId(event.target.value)}
-              placeholder="Service ID"
+              placeholder={t("Service ID")}
             />
             <Input
-              aria-label="From time"
+              aria-label={t("From time")}
               value={fromTime}
               onChange={(event) => setFromTime(event.target.value)}
-              placeholder="From (ISO 8601)"
+              placeholder={t("From (ISO 8601)")}
             />
             <Input
-              aria-label="To time"
+              aria-label={t("To time")}
               value={toTime}
               onChange={(event) => setToTime(event.target.value)}
-              placeholder="To (ISO 8601)"
+              placeholder={t("To (ISO 8601)")}
             />
             <Select
-              aria-label="Auto refresh"
+              aria-label={t("Auto refresh")}
               value={autoRefresh}
               onChange={(event) => setAutoRefresh(event.target.value)}
             >
-              <option value="off">Manual refresh</option>
-              <option value="5">Refresh every 5s</option>
-              <option value="15">Refresh every 15s</option>
-              <option value="30">Refresh every 30s</option>
+              <option value="off">{t("Manual refresh")}</option>
+              <option value="5">{t("Refresh every 5s")}</option>
+              <option value="15">{t("Refresh every 15s")}</option>
+              <option value="30">{t("Refresh every 30s")}</option>
             </Select>
             <Button variant="outline" onClick={() => void refresh()}>
-              <RefreshCw className="h-4 w-4" /> Refresh
+              <RefreshCw className="h-4 w-4" />{" " + t("Refresh")}
             </Button>
             <span className="self-center text-sm text-muted-foreground">
-              {logs.length} records
+              {t("{p1} records", { p1: logs.length })}
             </span>
           </CardContent>
         </Card>
@@ -214,16 +218,16 @@ export default function TelemetryPage() {
                 </div>
                 <p className="text-sm">{selected.message}</p>
                 <div className="space-y-1 text-xs text-muted-foreground">
-                  {selected.request_id && <p>Request: {selected.request_id}</p>}
+                  {selected.request_id && <p>{t("Request: {p1}", { p1: selected.request_id })}</p>}
                   {selected.run_id && (
-                    <p>Run: {selected.run_id}</p>
+                    <p>{t("Run: {p1}", { p1: selected.run_id })}</p>
                   )}
                   {selected.session_id && (
-                    <p>Session: {selected.session_id}</p>
+                    <p>{t("Session: {p1}", { p1: selected.session_id })}</p>
                   )}
                   {selected.service_id && STATUS_SERVICE_IDS[selected.service_id] && (
                     <p>
-                      Service:{" "}
+                      {t("Service:") + " "}
                       <PageLink
                         className="text-primary"
                         fallback={selected.service_id}
@@ -233,25 +237,25 @@ export default function TelemetryPage() {
                           to: toTime || new Date(new Date(selected.timestamp).getTime() + 15 * 60 * 1000).toISOString(),
                         })}`}
                       >
-                        View service status
+                        {t("View service status")}
                       </PageLink>
                     </p>
                   )}
-                  {selected.trace_id && <p className="break-all">Trace: {selected.trace_id}</p>}
+                  {selected.trace_id && <p className="break-all">{t("Trace: {p1}", { p1: selected.trace_id })}</p>}
                   {selected.trace_id && phoenixEndpoint && (
                     <p>
                       <a
                         className="text-primary"
                         href={`${phoenixEndpoint.replace(/\/$/, "")}/trace/${encodeURIComponent(selected.trace_id)}`}
                       >
-                        Open trace in Phoenix
+                        {t("Open trace in Phoenix")}
                       </a>
                     </p>
                   )}
-                  {selected.span_id && <p>Span: {selected.span_id}</p>}
+                  {selected.span_id && <p>{t("Span: {p1}", { p1: selected.span_id })}</p>}
                 </div>
                 <section>
-                  <h3 className="mb-2 text-sm font-semibold">Causal chain</h3>
+                  <h3 className="mb-2 text-sm font-semibold">{t("Causal chain")}</h3>
                   <ol className="space-y-2">
                     {selected.causal_chain.map((cause, index) => (
                       <li key={`${cause.exception_type}-${index}`} className="rounded bg-muted p-2">
@@ -264,7 +268,7 @@ export default function TelemetryPage() {
                   </ol>
                 </section>
                 <details>
-                  <summary className="cursor-pointer text-sm font-semibold">Stack trace</summary>
+                  <summary className="cursor-pointer text-sm font-semibold">{t("Stack trace")}</summary>
                   <pre className="mt-2 max-h-[28rem] overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">
                     {selected.stack_trace}
                   </pre>

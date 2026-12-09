@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useState } from "react";
 import { CollectionOntology } from "./CollectionOntology";
 import { api } from "@/lib/api";
@@ -14,6 +15,7 @@ type Layer = components["schemas"]["CollectionLayer"];
 type RecordPage = components["schemas"]["LayerRecordPage"];
 
 export function CollectionLayers({ collectionId }: { collectionId: string }) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [layers, setLayers] = useState<Layer[]>([]);
   const [selected, setSelected] = useState("");
@@ -63,39 +65,39 @@ export function CollectionLayers({ collectionId }: { collectionId: string }) {
   }, [base, selected, canRead, recordAfter]);
 
   return <div className="space-y-3"><CollectionOntology collectionId={collectionId} /><details className="rounded border border-border p-3" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary className="cursor-pointer font-medium">Collection layers</summary>
+    <summary className="cursor-pointer font-medium">{t("Collection layers")}</summary>
     {open && <div className="mt-3 space-y-3">
-      {loading && <p role="status">Loading layers…</p>}
-      {recordsLoading && <p role="status">Loading records…</p>}
+      {loading && <p role="status">{t("Loading layers…")}</p>}
+      {recordsLoading && <p role="status">{t("Loading records…")}</p>}
       {error && <p role="alert">{error}</p>}
-      {!loading && !error && layers.length === 0 && <p>No layers registered in this collection.</p>}
-      <label>Layer <Select aria-label="Collection layer" value={selected} onChange={event => { setSelected(event.target.value); setRecordAfter(""); setRecordHistory([]); setError(""); }}>
-        <option value="">Select a layer</option>
+      {!loading && !error && layers.length === 0 && <p>{t("No layers registered in this collection.")}</p>}
+      <label>{t("Layer") + " "}<Select aria-label={t("Collection layer")} value={selected} onChange={event => { setSelected(event.target.value); setRecordAfter(""); setRecordHistory([]); setError(""); }}>
+        <option value="">{t("Select a layer")}</option>
         {layers.map(item => <option key={item.id} value={item.id}>{item.name} ({item.data_kind})</option>)}
       </Select></label>
       {layerHistory.length > 0 && <Button disabled={loading || recordsLoading} onClick={() => {
         setSelected(""); setRecordAfter(""); setRecordHistory([]);
         setAfter(layerHistory[layerHistory.length - 1]); setLayerHistory(layerHistory.slice(0, -1));
-      }}>Previous layers</Button>}
+      }}>{t("Previous layers")}</Button>}
       {nextLayer && <Button disabled={loading || recordsLoading} onClick={() => {
         setSelected(""); setRecordAfter(""); setRecordHistory([]);
         setLayerHistory([...layerHistory, after]); setAfter(nextLayer);
-      }}>Next layers</Button>}
+      }}>{t("Next layers")}</Button>}
       {layer && <>
-        <p>Schema {layer.schema_version} · Available operations: {(layer.capabilities ?? []).join(", ") || "metadata only"}</p>
-        <details><summary>Schema and metadata</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap">{JSON.stringify(layer, null, 2)}</pre></details>
-        {!canRead && <p>This layer provides metadata only. Record browsing is unavailable.</p>}
+        <p>{t("Schema {p1} · Available operations:", { p1: layer.schema_version }) + " "}{(layer.capabilities ?? []).join(", ") || t("metadata only")}</p>
+        <details><summary>{t("Schema and metadata")}</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap">{JSON.stringify(layer, null, 2)}</pre></details>
+        {!canRead && <p>{t("This layer provides metadata only. Record browsing is unavailable.")}</p>}
         {page?.items.map(record => <details key={record.id}>
-          <summary>{record.id} · source revision {record.source_revision}</summary>
+          <summary>{t("{p1} · source revision {p2}", { p1: record.id, p2: record.source_revision })}</summary>
           <pre className="max-h-64 overflow-auto whitespace-pre-wrap">{JSON.stringify(record, null, 2)}</pre>
         </details>)}
-        {page?.partial && <p role="status">Source coverage is incomplete.</p>}
+        {page?.partial && <p role="status">{t("Source coverage is incomplete.")}</p>}
         {canRead && recordHistory.length > 0 && <Button disabled={loading || recordsLoading} onClick={() => {
           setRecordAfter(recordHistory[recordHistory.length - 1]); setRecordHistory(recordHistory.slice(0, -1));
-        }}>Previous records</Button>}
+        }}>{t("Previous records")}</Button>}
         {page?.next_cursor && <Button disabled={loading || recordsLoading} onClick={() => {
           setRecordHistory([...recordHistory, recordAfter]); setRecordAfter(page.next_cursor ?? "");
-        }}>Next records</Button>}
+        }}>{t("Next records")}</Button>}
       </>}
     </div>}
   </details></div>;

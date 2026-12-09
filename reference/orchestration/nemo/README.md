@@ -57,7 +57,7 @@ Install this folder's package to get `geonemo-agent`: `new`, `validate`, `inspec
 can push to; the toolchain image requires access to the GeoNeMo image registry.
 
 ```bash
-cp .env.development.example .env.development
+cp development.env.example .env.development
 chmod 600 .env.development
 ./scripts/geonemo-dev agent-validate ../templates/agents/report-generator-spec
 ```

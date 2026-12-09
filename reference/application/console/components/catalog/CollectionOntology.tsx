@@ -3,6 +3,8 @@
 
 "use client";
 
+import { issue, LocalError, message, type LocalMessage } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { Select } from "@/components/ui/select";
@@ -21,14 +23,15 @@ function typedValue(raw: string, kind: ValueType): unknown {
   const trimmed = raw.trim();
   if (kind === "number") {
     const parsed = Number(trimmed);
-    if (!trimmed || !Number.isFinite(parsed)) throw new Error("Enter a number for a numeric comparison.");
+    if (!trimmed || !Number.isFinite(parsed)) throw new LocalError(message("Enter a number for a numeric comparison."));
     return parsed;
   }
   if (trimmed === "true" || trimmed === "false") return trimmed === "true";
-  throw new Error("Enter true or false for a true/false comparison.");
+  throw new LocalError(message("Enter true or false for a true/false comparison."));
 }
 
 export function CollectionOntology({ collectionId }: { collectionId: string }) {
+  const { t, text } = useLocale();
   const [open, setOpen] = useState(false);
   const [versions, setVersions] = useState<View[]>([]);
   const [after, setAfter] = useState("");
@@ -41,7 +44,7 @@ export function CollectionOntology({ collectionId }: { collectionId: string }) {
   const [valueType, setValueType] = useState<ValueType>("text");
   const [relationship, setRelationship] = useState("");
   const [result, setResult] = useState<Result | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | LocalMessage>("");
   const [busy, setBusy] = useState(false);
   const [searching, setSearching] = useState(false);
   // Only the latest search may apply its result; selection changes cancel it.
@@ -89,7 +92,7 @@ export function CollectionOntology({ collectionId }: { collectionId: string }) {
     setError(""); setResult(null);
     let typed: unknown;
     try { typed = property ? typedValue(value, valueType) : undefined; }
-    catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); return; }
+    catch (reason) { setError(issue(reason)); return; }
     const controller = new AbortController();
     searchRef.current = controller;
     setSearching(true);
@@ -105,37 +108,37 @@ export function CollectionOntology({ collectionId }: { collectionId: string }) {
     finally { if (searchRef.current === controller) { searchRef.current = null; setSearching(false); } }
   }
   return <details className="rounded border border-border p-3" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary className="cursor-pointer font-medium">Explore by meaning</summary>
+    <summary className="cursor-pointer font-medium">{t("Explore by meaning")}</summary>
     {open && <div className="mt-3 space-y-3">
-      <p>Choose reviewed concepts to search across their mapped collection layers.</p>
-      {error && <p role="alert">{error}</p>}
-      {(busy || searching) && <p role="status">Loading ontology results…</p>}
-      <label>Ontology <Select aria-label="Reviewed ontology" value={version} onChange={event => { cancelSearch(); setVersion(event.target.value); setConcept(""); setProperty(""); setRelationship(""); setResult(null); }}>
-        <option value="">Select an ontology</option>
+      <p>{t("Choose reviewed concepts to search across their mapped collection layers.")}</p>
+      {error && <p role="alert">{text(error)}</p>}
+      {(busy || searching) && <p role="status">{t("Loading ontology results…")}</p>}
+      <label>{t("Ontology") + " "}<Select aria-label={t("Reviewed ontology")} value={version} onChange={event => { cancelSearch(); setVersion(event.target.value); setConcept(""); setProperty(""); setRelationship(""); setResult(null); }}>
+        <option value="">{t("Select an ontology")}</option>
         {collectionVersions.map(v => <option key={v.version_id} value={v.version_id}>{v.document.name}</option>)}
       </Select></label>
-      {next && <Button disabled={busy} onClick={() => setAfter(next)}>More ontologies</Button>}
-      {!busy && !error && !next && collectionVersions.length === 0 && <p>No reviewed ontologies available.</p>}
+      {next && <Button disabled={busy} onClick={() => setAfter(next)}>{t("More ontologies")}</Button>}
+      {!busy && !error && !next && collectionVersions.length === 0 && <p>{t("No reviewed ontologies available.")}</p>}
       {selected && <>
-        <p>Reviewed by {selected.reviewed_by ?? "reviewer"} · Version {selected.version_id}</p>
-        <label>Concept <Select aria-label="Ontology concept" value={concept} onChange={event => { cancelSearch(); setConcept(event.target.value); setProperty(""); setRelationship(""); setResult(null); }}>
-          <option value="">Select a concept</option>
+        <p>{t("Reviewed by") + " "}{selected.reviewed_by ?? t("reviewer")}{" " + t("· Version {p1}", { p1: selected.version_id })}</p>
+        <label>{t("Concept") + " "}<Select aria-label={t("Ontology concept")} value={concept} onChange={event => { cancelSearch(); setConcept(event.target.value); setProperty(""); setRelationship(""); setResult(null); }}>
+          <option value="">{t("Select a concept")}</option>
           {concepts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </Select></label>
         {concept && <>
           <p>{concepts.find(c => c.id === concept)?.description}</p>
-          <label>Property <Select aria-label="Concept property" value={property} onChange={event => changeFilter(() => setProperty(event.target.value))}><option value="">All records</option>{properties.map(p => <option key={p}>{p}</option>)}</Select></label>
-          {property && <><label>Comparison <Select aria-label="Property comparison" value={operator} onChange={event => changeFilter(() => setOperator(event.target.value))}><option value="eq">Equals</option><option value="gte">At least</option><option value="lte">At most</option></Select></label><label>Value type <Select aria-label="Property value type" value={valueType} onChange={event => changeFilter(() => setValueType(event.target.value as ValueType))}><option value="text">Text</option><option value="number">Number</option><option value="boolean">True/false</option></Select></label><label>Value <Input className="bg-background text-foreground" aria-label="Property value" value={value} onChange={event => changeFilter(() => setValue(event.target.value))} /></label></>}
-          {!!relationships.length && <label>Related evidence <Select aria-label="Concept relationship" value={relationship} onChange={event => changeFilter(() => setRelationship(event.target.value))}><option value="">No relationship filter</option>{relationships.map(r => <option key={r.id} value={r.id}>{r.id} · {r.description}</option>)}</Select></label>}
-          <details><summary>Reviewed mappings</summary><ul>{mappings.map(m => <li key={`${m.collection_id}/${m.layer_id}/${m.property_id}`}>{m.property_id} → {m.collection_id}/{m.layer_id} · {m.field}{m.unit ? ` (${m.unit})` : ""}{m.crs ? ` · ${m.crs}` : ""}{m.time_basis ? ` · ${m.time_basis}` : ""}</li>)}</ul></details>
-          <Button disabled={busy || searching} onClick={search}>Search concept</Button>
+          <label>{t("Property") + " "}<Select aria-label={t("Concept property")} value={property} onChange={event => changeFilter(() => setProperty(event.target.value))}><option value="">{t("All records")}</option>{properties.map(p => <option key={p}>{p}</option>)}</Select></label>
+          {property && <><label>{t("Comparison") + " "}<Select aria-label={t("Property comparison")} value={operator} onChange={event => changeFilter(() => setOperator(event.target.value))}><option value="eq">{t("Equals")}</option><option value="gte">{t("At least")}</option><option value="lte">{t("At most")}</option></Select></label><label>{t("Value type") + " "}<Select aria-label={t("Property value type")} value={valueType} onChange={event => changeFilter(() => setValueType(event.target.value as ValueType))}><option value="text">{t("Text")}</option><option value="number">{t("Number")}</option><option value="boolean">{t("True/false")}</option></Select></label><label>{t("Value") + " "}<Input className="bg-background text-foreground" aria-label={t("Property value")} value={value} onChange={event => changeFilter(() => setValue(event.target.value))} /></label></>}
+          {!!relationships.length && <label>{t("Related evidence") + " "}<Select aria-label={t("Concept relationship")} value={relationship} onChange={event => changeFilter(() => setRelationship(event.target.value))}><option value="">{t("No relationship filter")}</option>{relationships.map(r => <option key={r.id} value={r.id}>{r.id} · {r.description}</option>)}</Select></label>}
+          <details><summary>{t("Reviewed mappings")}</summary><ul>{mappings.map(m => <li key={`${m.collection_id}/${m.layer_id}/${m.property_id}`}>{m.property_id} → {m.collection_id}/{m.layer_id} · {m.field}{m.unit ? ` (${m.unit})` : ""}{m.crs ? ` · ${m.crs}` : ""}{m.time_basis ? ` · ${m.time_basis}` : ""}</li>)}</ul></details>
+          <Button disabled={busy || searching} onClick={search}>{t("Search concept")}</Button>
         </>}
       </>}
-      {result && <div aria-label="Semantic results">
-        <p>{result.evidence.length} results · {result.scanned} records examined · {result.partial ? "Incomplete source coverage" : "Source scan complete"}{result.truncated ? " · More matches exist" : ""}</p>
+      {result && <div aria-label={t("Semantic results")}>
+        <p>{t("{p1} results · {p2} records examined ·", { p1: result.evidence.length, p2: result.scanned }) + " "}{result.partial ? t("Incomplete source coverage") : t("Source scan complete")}{result.truncated ? t("· More matches exist") : ""}</p>
         {result.warnings.map(w => <p key={w} role="status">{w}</p>)}
-        {result.evidence.map(record => <details key={record.id + record.layer_id}><summary>{record.collection_id}/{record.layer_id}/{record.id}</summary><p>Exact source revision: {record.source_revision}</p><pre className="max-h-64 overflow-auto whitespace-pre-wrap">{JSON.stringify(record, null, 2)}</pre></details>)}
-        {(result.related_evidence ?? []).map(record => <details key={`related/${record.layer_id}/${record.id}`}><summary>Supporting evidence: {record.layer_id}/{record.id}</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap">{JSON.stringify(record, null, 2)}</pre></details>)}
+        {result.evidence.map(record => <details key={record.id + record.layer_id}><summary>{record.collection_id}/{record.layer_id}/{record.id}</summary><p>{t("Exact source revision: {p1}", { p1: record.source_revision })}</p><pre className="max-h-64 overflow-auto whitespace-pre-wrap">{JSON.stringify(record, null, 2)}</pre></details>)}
+        {(result.related_evidence ?? []).map(record => <details key={`related/${record.layer_id}/${record.id}`}><summary>{t("Supporting evidence: {p1}/{p2}", { p1: record.layer_id, p2: record.id })}</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap">{JSON.stringify(record, null, 2)}</pre></details>)}
       </div>}
     </div>}
   </details>;

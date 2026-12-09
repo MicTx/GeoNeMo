@@ -5,16 +5,24 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { CorpusSummary } from "@/lib/retrieval-api";
+import { useLocale } from "@/components/locale-provider";
+import type { MessageKey } from "@/lib/i18n/messages";
 
 export const errorMessage = (value: unknown) => value instanceof Error ? value.message : String(value);
-export const number = (value: number | null | undefined) => value == null ? "Unknown" : value.toLocaleString();
-export const date = (value: number | null | undefined) => value ? new Date(value * 1000).toLocaleString() : "Not recorded";
+export function useDatasetFormat() {
+  const format = useLocale();
+  return {
+    number: (value: number | null | undefined) => value == null ? format.t("Unknown") : format.number(value),
+    date: (value: number | null | undefined) => value == null ? format.t("Not recorded") : format.date(value * 1000),
+  };
+}
 export const datasetName = (value: CorpusSummary) => value.metadata.display_name?.trim() || value.id;
-export const membership = { fixed_release: "Fixed release", fixed: "Fixed selection", maintained: "Maintained" };
-export const readiness = { ready: "Searchable", partial: "Partial coverage", empty: "Not embedded", importing: "Importing", building: "Building", updating: "Updating", unknown: "Unknown", unavailable: "Unavailable" };
+export const membership = { fixed_release: "Fixed release", fixed: "Fixed selection", maintained: "Maintained" } as const satisfies Record<string, MessageKey>;
+export const readiness = { ready: "Searchable", partial: "Partial coverage", empty: "Not embedded", importing: "Importing", building: "Building", updating: "Updating", unknown: "Unknown", unavailable: "Unavailable" } as const satisfies Record<string, MessageKey>;
 
 export function Status({ value }: { value: CorpusSummary["readiness"] }) {
-  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded px-2 py-1 text-xs ${value === "ready" ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}><span aria-hidden="true">{value === "ready" ? "●" : "○"}</span>{readiness[value]}</span>;
+  const { t } = useLocale();
+  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded px-2 py-1 text-xs ${value === "ready" ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}><span aria-hidden="true">{value === "ready" ? "●" : "○"}</span>{t(readiness[value])}</span>;
 }
 
 /** Native history participates in Next navigation and keeps shareable filters local. */

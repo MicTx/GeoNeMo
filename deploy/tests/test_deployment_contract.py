@@ -290,7 +290,7 @@ def test_trusted_network_interfaces_default_to_loopback() -> None:
     assert services["services-mcp"]["ports"] == [
         "${GEONEMO_MCP_BIND_ADDRESS:-127.0.0.1}:${GEONEMO_MCP_PORT:-8200}:8200"
     ]
-    environment = (ROOT / "deploy/.env.example").read_text(encoding="utf-8")
+    environment = (ROOT / "deploy/toolkit.env.example").read_text(encoding="utf-8")
     assert "GEONEMO_SERVICES_BIND_ADDRESS=127.0.0.1" in environment
     assert "GEONEMO_MCP_BIND_ADDRESS=127.0.0.1" in environment
     assert 'GEONEMO_CORS_ORIGINS=["http://localhost:3000","http://localhost:3001"]' in environment
@@ -298,7 +298,7 @@ def test_trusted_network_interfaces_default_to_loopback() -> None:
 
 def test_shared_compose_secrets_fail_closed_and_disposable_values_are_isolated() -> None:
     compose_text = _stack_text()
-    example = (ROOT / "deploy/.env.example").read_text(encoding="utf-8")
+    example = (ROOT / "deploy/toolkit.env.example").read_text(encoding="utf-8")
     disposable = (ROOT / "deploy" / "disposable" / "disposable.env").read_text(
         encoding="utf-8"
     )
@@ -666,7 +666,7 @@ def test_agent_deployment_resource_scopes_are_stack_specific() -> None:
         )
 
     scopes = {
-        value(ROOT / "deploy/.env.example", "GEONEMO_NEMO_DEPLOYMENTS_RESOURCE_SCOPE"),
+        value(ROOT / "deploy/toolkit.env.example", "GEONEMO_NEMO_DEPLOYMENTS_RESOURCE_SCOPE"),
         value(
             ROOT / "deploy/development/development.env",
             "GEONEMO_NEMO_DEPLOYMENTS_RESOURCE_SCOPE",
@@ -690,7 +690,7 @@ def test_agent_deployment_resource_scopes_are_stack_specific() -> None:
 
 
 def test_agent_source_token_is_not_accepted_or_exposed() -> None:
-    example_environment = (ROOT / "deploy/.env.example").read_text(encoding="utf-8")
+    example_environment = (ROOT / "deploy/toolkit.env.example").read_text(encoding="utf-8")
     assert "GEONEMO_AGENT_SOURCE_GITLAB_TOKEN" not in example_environment
 
     compose = _compose()

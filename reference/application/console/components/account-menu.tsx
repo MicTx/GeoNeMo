@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import Link from "next/link";
 import { ChevronDown, LogOut, UserCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -74,6 +75,7 @@ export function AccountMenu({ account, onRetry, above = false, compact = false, 
   /** Whether the deployment provides private inference connections. */
   connections?: boolean;
 }) {
+  const { t } = useLocale();
   const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
@@ -96,17 +98,17 @@ export function AccountMenu({ account, onRetry, above = false, compact = false, 
   }, []);
 
   if (account.status === "loading") {
-    return <span className="text-xs text-muted-foreground" role="status">Checking account…</span>;
+    return <span className="text-xs text-muted-foreground" role="status">{t("Checking account…")}</span>;
   }
   if (account.status === "anonymous") {
-    return <Link href="/login" className="text-sm text-primary underline">Sign in</Link>;
+    return <Link href="/login" className="text-sm text-primary underline">{t("Sign in")}</Link>;
   }
-  const name = account.status === "authenticated" ? account.name : "Account unavailable";
+  const name = account.status === "authenticated" ? account.name : t("Account unavailable");
   const close = () => { if (details.current) details.current.open = false; };
   return (
     <details ref={details} className="relative min-w-0">
       <summary
-        aria-label={account.status === "authenticated" ? `Account: ${name}` : name}
+        aria-label={account.status === "authenticated" ? t("Account: {p1}", { p1: name }) : name}
         title={name}
         className="flex cursor-pointer list-none items-center gap-2 rounded-md border border-border px-2 py-2 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -119,12 +121,12 @@ export function AccountMenu({ account, onRetry, above = false, compact = false, 
         above ? "bottom-full left-0 mb-2 w-full" : "right-0 top-full mt-2 w-64",
       )}>
         {account.status === "authenticated"
-          ? <div className="mb-3 border-b border-border pb-3"><p className="text-xs text-muted-foreground">Signed in as</p><p className="break-words text-sm font-medium">{name}</p></div>
-          : <div className="mb-3"><p className="text-sm">Could not load your account.</p><Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>Retry</Button></div>}
-        {connections && <Link href="/settings/connections" onClick={close} className="block rounded px-2 py-2 text-sm hover:bg-accent">My connections</Link>}
-        <Link href="/settings/access" onClick={close} className="block rounded px-2 py-2 text-sm hover:bg-accent">External access</Link>
+          ? <div className="mb-3 border-b border-border pb-3"><p className="text-xs text-muted-foreground">{t("Signed in as")}</p><p className="break-words text-sm font-medium">{name}</p></div>
+          : <div className="mb-3"><p className="text-sm">{t("Could not load your account.")}</p><Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>{t("Retry")}</Button></div>}
+        {connections && <Link href="/settings/connections" onClick={close} className="block rounded px-2 py-2 text-sm hover:bg-accent">{t("My connections")}</Link>}
+        <Link href="/settings/access" onClick={close} className="block rounded px-2 py-2 text-sm hover:bg-accent">{t("External access")}</Link>
         <form method="post" action="/api/services/v1/auth/logout" className="mt-2 border-t border-border pt-2">
-          <Button type="submit" variant="ghost" className="w-full justify-start"><LogOut className="h-4 w-4" aria-hidden="true" />Log out</Button>
+          <Button type="submit" variant="ghost" className="w-full justify-start"><LogOut className="h-4 w-4" aria-hidden="true" />{t("Log out")}</Button>
         </form>
       </div>
     </details>

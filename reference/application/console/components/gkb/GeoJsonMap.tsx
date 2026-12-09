@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { useMemo, useState } from "react";
 import {
   ExternalLink,
@@ -125,6 +126,7 @@ export function GeoJsonMap({
   geometry: unknown;
   label?: string;
 }) {
+  const { t } = useLocale();
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<Position>([0, 0]);
   const [showBasemap, setShowBasemap] = useState(true);
@@ -170,11 +172,11 @@ export function GeoJsonMap({
     return (
       <div role="status" className="space-y-1 text-sm text-muted-foreground">
         <p>
-          Geographic preview is unavailable because this artifact declares{" "}
-          <code>{crsName(candidate?.crs) ?? "an unsupported CRS"}</code>.
+          {t("Geographic preview is unavailable because this artifact declares") + " "}
+          <code>{crsName(candidate?.crs) ?? t("an unsupported CRS")}</code>.
         </p>
         <p className="text-xs">
-          Inspect or download the canonical metadata for the exact geometry.
+          {t("Inspect or download the canonical metadata for the exact geometry.")}
         </p>
       </div>
     );
@@ -182,7 +184,7 @@ export function GeoJsonMap({
   if (!model) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        No supported artifact geometry is available.
+        {t("No supported artifact geometry is available.")}
       </p>
     );
   }
@@ -226,29 +228,29 @@ export function GeoJsonMap({
         <button
           type="button"
           className="ml-auto inline-flex items-center gap-1 text-[10px] text-slate-300"
-          aria-label="Toggle geographic basemap"
+          aria-label={t("Toggle geographic basemap")}
           onClick={() => setShowBasemap((value) => !value)}
         >
           <Layers className="h-3.5 w-3.5" />
-          {showBasemap ? "Hide basemap" : "Show basemap"}
+          {showBasemap ? t("Hide basemap") : t("Show basemap")}
         </button>
         <button
           type="button"
-          aria-label="Zoom geometry in"
+          aria-label={t("Zoom geometry in")}
           onClick={() => setZoom((value) => Math.min(8, value * 1.4))}
         >
           <Plus className="h-4 w-4" />
         </button>
         <button
           type="button"
-          aria-label="Zoom geometry out"
+          aria-label={t("Zoom geometry out")}
           onClick={() => setZoom((value) => Math.max(1, value / 1.4))}
         >
           <Minus className="h-4 w-4" />
         </button>
         <button
           type="button"
-          aria-label="Reset geometry map"
+          aria-label={t("Reset geometry map")}
           onClick={() => {
             setZoom(1);
             setPan([0, 0]);
@@ -276,7 +278,7 @@ export function GeoJsonMap({
       >
         <rect width={WIDTH} height={HEIGHT} fill="#0f172a" />
         <g transform={centeredTransform}>
-          <g aria-label="Geographic coordinate grid">
+          <g aria-label={t("Geographic coordinate grid")}>
             {gridColumns.map(({ x, longitude }) => (
               <g key={`longitude-${x}`}>
                 <line
@@ -413,11 +415,10 @@ export function GeoJsonMap({
       <figcaption className="space-y-1 border-t border-slate-700 px-3 py-2 text-[11px] text-slate-300">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>
-            Center: {model.map.center[1].toFixed(5)}°,{" "}
-            {model.map.center[0].toFixed(5)}°
+            {t("Center: {p1}°, {p2}°", { p1: model.map.center[1].toFixed(5), p2: model.map.center[0].toFixed(5) })}
           </span>
           <span>
-            WGS84 bounds:{" "}
+            {t("WGS84 bounds:") + " "}
             {model.bounds.map((value) => value.toFixed(5)).join(", ")}
           </span>
           <a
@@ -426,12 +427,12 @@ export function GeoJsonMap({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-sky-300 hover:underline"
           >
-            Open in OpenStreetMap
+            {t("Open in OpenStreetMap")}
             <ExternalLink className="h-3 w-3" />
           </a>
         </div>
         <div className="text-[10px] text-slate-400">
-          Basemap {" "}
+          {t("Basemap") + "  "}
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
@@ -440,8 +441,7 @@ export function GeoJsonMap({
           >
             © OpenStreetMap contributors
           </a>
-          . The labelled geographic grid and geometry remain available when external
-          map tiles are hidden or unavailable.
+          {t(". The labelled geographic grid and geometry remain available when external map tiles are hidden or unavailable.")}
         </div>
       </figcaption>
     </figure>

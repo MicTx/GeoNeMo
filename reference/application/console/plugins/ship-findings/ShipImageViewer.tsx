@@ -3,6 +3,8 @@
 
 "use client";
 
+import { message, type LocalMessage } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useRef, useState } from "react";
 import type OpenSeadragon from "openseadragon";
 import type { components } from "@/lib/generated/schema";
@@ -13,10 +15,11 @@ type Source = components["schemas"]["GkbShipTileSource"];
 export function ShipImageViewer({ source, pixel, onReady }: {
   source: Source; pixel: number[] | null; onReady: (ready: boolean) => void;
 }) {
+  const { t, text: localText } = useLocale();
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<OpenSeadragon.Viewer | null>(null);
   const [zoom, setZoom] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null | LocalMessage>(null);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
 
@@ -49,13 +52,13 @@ export function ShipImageViewer({ source, pixel, onReady }: {
       });
       next.addHandler("tile-load-failed", () => {
         setLoading(false); onReady(false);
-        setError("Some image tiles could not load. The viewer retries automatically; retry the image if needed.");
+        setError(message("Some image tiles could not load. The viewer retries automatically; retry the image if needed."));
       });
       next.addHandler("open-failed", () => {
-        setLoading(false); onReady(false); setError("The image could not be opened. Retry the image.");
+        setLoading(false); onReady(false); setError(message("The image could not be opened. Retry the image."));
       });
     }).catch(() => {
-      if (!disposed) { setLoading(false); setError("The image viewer could not load. Retry the image."); }
+      if (!disposed) { setLoading(false); setError(message("The image viewer could not load. Retry the image.")); }
     });
     return () => { disposed = true; next?.destroy(); viewer.current = null; };
   }, [source, onReady, attempt]);
@@ -69,18 +72,18 @@ export function ShipImageViewer({ source, pixel, onReady }: {
 
   return <div className="space-y-2">
     <div className="flex flex-wrap items-center gap-2">
-      <Button variant="outline" onClick={() => viewer.current?.viewport.goHome()}>Fit</Button>
+      <Button variant="outline" onClick={() => viewer.current?.viewport.goHome()}>{t("Fit")}</Button>
       <Button variant="outline" onClick={() => {
         const current = viewer.current;
         if (current) current.viewport.zoomTo(current.viewport.imageToViewportZoom(1));
       }}>1:1</Button>
-      <Button variant="outline" aria-label="Zoom out" onClick={() => viewer.current?.viewport.zoomBy(0.5)}>−</Button>
-      <Button variant="outline" aria-label="Zoom in" onClick={() => viewer.current?.viewport.zoomBy(2)}>+</Button>
-      <span>{zoom == null ? "Zoom pending" : `${Math.round(zoom * 100)}% · ${zoom.toFixed(2)} screen px/source px`}</span>
-      <span>Wheel: zoom · drag: pan · circles leave target centers visible</span>
+      <Button variant="outline" aria-label={t("Zoom out")} onClick={() => viewer.current?.viewport.zoomBy(0.5)}>−</Button>
+      <Button variant="outline" aria-label={t("Zoom in")} onClick={() => viewer.current?.viewport.zoomBy(2)}>+</Button>
+      <span>{zoom == null ? t("Zoom pending") : t("{p1}% · {p2} screen px/source px", { p1: Math.round(zoom * 100), p2: zoom.toFixed(2) })}</span>
+      <span>{t("Wheel: zoom · drag: pan · circles leave target centers visible")}</span>
     </div>
-    {loading && <p>Loading image tiles…</p>}
-    {error && <div><p role="alert">{error}</p><Button onClick={() => setAttempt(value => value + 1)}>Retry image</Button></div>}
-    <div ref={host} aria-label="Satellite ship findings image" className="h-[600px] w-full border bg-black" />
+    {loading && <p>{t("Loading image tiles…")}</p>}
+    {error && <div><p role="alert">{localText(error)}</p><Button onClick={() => setAttempt(value => value + 1)}>{t("Retry image")}</Button></div>}
+    <div ref={host} aria-label={t("Satellite ship findings image")} className="h-[600px] w-full border bg-black" />
   </div>;
 }

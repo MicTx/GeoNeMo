@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, ExternalLink, File, Folder, Package } from "lucide-react";
 import type { GkbVisualizationArtifact, GkbVisualizationResponse } from "@/lib/types";
@@ -205,6 +206,7 @@ function expandableIds(root: TreeNode) {
 }
 
 export function GkbHierarchyView({ data }: { data: GkbVisualizationResponse }) {
+  const { t } = useLocale();
   const [mode, setMode] = useState<HierarchyMode>("storage");
   const [query, setQuery] = useState("");
   const [expandedByMode, setExpandedByMode] = useState<Record<HierarchyMode, Set<string>>>({
@@ -244,14 +246,14 @@ export function GkbHierarchyView({ data }: { data: GkbVisualizationResponse }) {
   return (
     <section aria-labelledby="hierarchy-heading" className="space-y-4">
       <div>
-        <h2 id="hierarchy-heading" className="text-lg font-semibold">Artifact hierarchy</h2>
+        <h2 id="hierarchy-heading" className="text-lg font-semibold">{t("Artifact hierarchy")}</h2>
         <p className="text-sm text-muted-foreground">
-          Storage is a sanitized logical repository path. Provenance keeps Producer, Agent, and Run as separate recorded identities.
+          {t("Storage is a sanitized logical repository path. Provenance keeps Producer, Agent, and Run as separate recorded identities.")}
         </p>
       </div>
       <div className="flex flex-wrap gap-3 rounded-lg border border-border p-3">
         <label className="space-y-1 text-xs">
-          <span>Hierarchy</span>
+          <span>{t("Hierarchy")}</span>
           <Select
             value={mode}
             onChange={(event) => {
@@ -259,13 +261,13 @@ export function GkbHierarchyView({ data }: { data: GkbVisualizationResponse }) {
               setFocusedId(null);
             }}
           >
-            <option value="storage">Storage</option>
-            <option value="provenance">Provenance</option>
+            <option value="storage">{t("Storage")}</option>
+            <option value="provenance">{t("Provenance")}</option>
           </Select>
         </label>
         <label className="min-w-[16rem] flex-1 space-y-1 text-xs">
-          <span>Search this loaded tree</span>
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Folder, producer, agent, run, or artifact" />
+          <span>{t("Search this loaded tree")}</span>
+          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("Folder, producer, agent, run, or artifact")} />
         </label>
         <div className="flex items-end gap-2">
           <button
@@ -278,7 +280,7 @@ export function GkbHierarchyView({ data }: { data: GkbVisualizationResponse }) {
               }))
             }
           >
-            Expand all
+            {t("Expand all")}
           </button>
           <button
             type="button"
@@ -290,19 +292,19 @@ export function GkbHierarchyView({ data }: { data: GkbVisualizationResponse }) {
               }))
             }
           >
-            Collapse all
+            {t("Collapse all")}
           </button>
         </div>
       </div>
       {!data.capabilities[mode === "storage" ? "storage_hierarchy" : "provenance_hierarchy"] ? (
         <p className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">
-          This hierarchy is unavailable for the current access path.
+          {t("This hierarchy is unavailable for the current access path.")}
         </p>
       ) : visible.length ? (
         <div
           ref={treeRef}
           role="tree"
-          aria-label={`${mode === "storage" ? "Storage" : "Provenance"} hierarchy for loaded GKB artifacts`}
+          aria-label={t("{p1} hierarchy for loaded GKB artifacts", { p1: mode === "storage" ? "Storage" : "Provenance" })}
           className="max-h-[38rem] overflow-auto rounded-lg border border-border p-2"
         >
           {visible.map((node, index) => {
@@ -393,16 +395,16 @@ export function GkbHierarchyView({ data }: { data: GkbVisualizationResponse }) {
                 ) : (
                   <span className="min-w-0 truncate">{node.label}</span>
                 )}
-                {node.type !== "artifact" && <Badge className="ml-auto shrink-0">{node.count} artifacts</Badge>}
-                {node.artifact?.locator.kind === "pack_range" && <Badge className="ml-auto shrink-0">pack range</Badge>}
-                {node.artifact?.locator.kind === "loose_file" && <Badge className="ml-auto shrink-0">loose file</Badge>}
+                {node.type !== "artifact" && <Badge className="ml-auto shrink-0">{t("{p1} artifacts", { p1: node.count })}</Badge>}
+                {node.artifact?.locator.kind === "pack_range" && <Badge className="ml-auto shrink-0">{t("pack range")}</Badge>}
+                {node.artifact?.locator.kind === "loose_file" && <Badge className="ml-auto shrink-0">{t("loose file")}</Badge>}
               </div>
             );
           })}
         </div>
       ) : (
         <p className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">
-          No hierarchy entries match this search.
+          {t("No hierarchy entries match this search.")}
         </p>
       )}
     </section>

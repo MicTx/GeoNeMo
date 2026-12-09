@@ -3,6 +3,8 @@
 
 "use client";
 
+import { message, type LocalMessage, type LocaleFormat, type MessageKey } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -95,7 +97,7 @@ type GkbView = "catalog" | "graph" | "hierarchy" | "timeline" | "map";
 
 const views: Array<{
   value: GkbView;
-  label: string;
+  label: MessageKey;
   icon: typeof List;
 }> = [
   { value: "catalog", label: "Catalog", icon: List },
@@ -105,7 +107,7 @@ const views: Array<{
   { value: "map", label: "Map", icon: Map },
 ];
 
-const columns: Array<{ key: ColumnKey; label: string; optional?: boolean }> = [
+const columns: Array<{ key: ColumnKey; label: MessageKey; optional?: boolean }> = [
   { key: "title", label: "Title / Summary" },
   { key: "project", label: "Project" },
   { key: "type", label: "Type / Kind" },
@@ -205,12 +207,12 @@ function urlGraphNode(): string | null {
   return value?.trim() || null;
 }
 
-function compactIso(value: string) {
+function compactIso(value: string, intlLocale: string) {
   if (!value) return "—";
   const parsed = new Date(value);
   return Number.isNaN(parsed.valueOf())
     ? value
-    : parsed.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    : parsed.toLocaleString(intlLocale, { dateStyle: "medium", timeStyle: "short" });
 }
 
 function toRequest(state: CatalogState): GkbCatalogQuery {
@@ -235,7 +237,7 @@ function toRequest(state: CatalogState): GkbCatalogQuery {
   };
 }
 
-function inputError(state: CatalogState) {
+function inputError(state: CatalogState): MessageKey | null {
   if (!state.bbox.some((value) => value.trim() !== "")) return null;
   if (!state.bbox.every((value) => value.trim() !== "")) {
     return "Complete all four bounding-box coordinates before applying the filter.";
@@ -280,6 +282,7 @@ function columnValue(
   row: GkbArtifactSummary,
   key: ColumnKey,
   capabilities: GkbCatalogCapabilities | undefined,
+  { t, intlLocale, list, number }: LocaleFormat,
 ) {
   switch (key) {
     case "title":
@@ -294,13 +297,13 @@ function columnValue(
             {row.title || row.artifact_id}
             {row.title_truncated && (
               <span className="ml-1 text-[10px] text-muted-foreground">
-                (title truncated)
+                {t("(title truncated)")}
               </span>
             )}
           </a>
           <p className="line-clamp-2 text-xs text-muted-foreground">
             {row.summary}
-            {row.summary_truncated && " (summary truncated)"}
+            {row.summary_truncated && (" " + t("(summary truncated)"))}
           </p>
         </div>
       );
@@ -318,25 +321,25 @@ function columnValue(
     case "producer":
       return (
         <span>
-          {row.source.name || "Unknown"}
+          {row.source.name || t("Unknown")}
           {row.source.name_truncated && (
             <span className="block text-[10px] text-muted-foreground">
-              Producer truncated
+              {t("Producer truncated")}
             </span>
           )}
         </span>
       );
     case "created":
-      return compactIso(row.created_at);
+      return compactIso(row.created_at, intlLocale);
     case "activity":
       return row.latest_activity ? (
         <div>
-          <div>{compactIso(row.latest_activity.at)}</div>
+          <div>{compactIso(row.latest_activity.at, intlLocale)}</div>
           <div className="text-xs text-muted-foreground">{row.latest_activity.kind}</div>
         </div>
-      ) : "Unavailable";
+      ) : t("Unavailable");
     case "confidence":
-      return `${Math.round(row.confidence * 100)}%`;
+      return number(row.confidence, { style: "percent" });
     case "review":
       return <Badge>{row.review_state}</Badge>;
     case "visibility":
@@ -344,34 +347,34 @@ function columnValue(
     case "artifact_id":
       return <code className="text-xs">{row.artifact_id}</code>;
     case "committed":
-      return compactIso(row.committed_at ?? "");
+      return compactIso(row.committed_at ?? "", intlLocale);
     case "valid_time":
       return `${row.valid_time.from ?? "…"} → ${row.valid_time.to ?? "…"}`;
     case "places":
       return row.place_count
-        ? `${row.place_preview.join(", ")}${row.place_count > 3 ? ` +${row.place_count - 3}` : ""}`
+        ? `${list(row.place_preview, { type: "unit" })}${row.place_count > 3 ? ` +${row.place_count - 3}` : ""}`
         : "—";
     case "tags":
       return row.tag_count
-        ? `${row.tag_preview.join(", ")}${row.tag_count > 3 ? ` +${row.tag_count - 3}` : ""}`
+        ? `${list(row.tag_preview, { type: "unit" })}${row.tag_count > 3 ? ` +${row.tag_count - 3}` : ""}`
         : "—";
     case "geometry":
-      return row.has_geometry ? "Present" : "None";
+      return t(row.has_geometry ? "Present" : "None");
     case "evidence_count":
       return row.evidence_count;
     case "relation_count":
       return capabilities?.relations
         ? `${row.incoming_relation_count} in / ${row.outgoing_relation_count} out`
-        : "Unavailable";
+        : t("Unavailable");
     case "review_count":
-      return capabilities?.reviews ? row.review_count : "Unavailable";
+      return capabilities?.reviews ? row.review_count : t("Unavailable");
     case "relevance":
       return row.relevance == null ? "—" : row.relevance.toFixed(4);
     case "source_version":
       return (
         <span>
           {row.source.version ?? "—"}
-          {row.source.version_truncated && " (truncated)"}
+          {row.source.version_truncated && (" " + t("(truncated)"))}
         </span>
       );
     case "open":
@@ -382,19 +385,21 @@ function columnValue(
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open <ExternalLink className="h-3.5 w-3.5" />
+          {t("Open")} <ExternalLink className="h-3.5 w-3.5" />
         </a>
       );
   }
 }
 
 export function GkbCatalog() {
+  const locale = useLocale();
+  const { t, text: localText } = locale;
   const [query, setQuery] = useState<CatalogState>(defaultState);
   const [view, setView] = useState<GkbView>("catalog");
   const [graphNode, setGraphNode] = useState<string | null>(null);
   const [projects, setProjects] = useState<string[]>([]);
   const [projectCursor, setProjectCursor] = useState<string | null>(null);
-  const [projectWarning, setProjectWarning] = useState<string | null>(null);
+  const [projectWarning, setProjectWarning] = useState<string | null | LocalMessage>(null);
   const [preferences, setPreferences] =
     useState<ColumnPreferences>(defaultPreferences);
   const [hydrated, setHydrated] = useState(false);
@@ -438,7 +443,8 @@ export function GkbCatalog() {
   useEffect(() => {if (browse.data && !browse.isPlaceholderData) lastPage.current = {session,data:browse.data};}, [browse.data,browse.isPlaceholderData,session]);
   const result = browse.data ?? (browse.isError && lastPage.current?.session === session ? lastPage.current.data : null);
   const loading = !valid || browse.isPending;
-  const error = inputError(query) ? new Error(inputError(query)!) : browse.error;
+  const invalidInput = inputError(query);
+  const error = invalidInput ? new Error(t(invalidInput)) : browse.error;
   const identities = result?.rows.map(row => row.artifact_id) ?? [];
   const edges = useQuery({
     queryKey: ["gkb", session, "edges-v1", request.project_id, identities,
@@ -489,7 +495,7 @@ export function GkbCatalog() {
       setProjectCursor(suggestions.data.next_cursor);
       setProjectWarning(suggestions.data.warnings[0] ?? null);
     } else if (suggestions.error) {
-      setProjectWarning("Project suggestions are unavailable; enter a project ID directly.");
+      setProjectWarning(message("Project suggestions are unavailable; enter a project ID directly."));
     }
   }, [suggestions.data, suggestions.error]);
 
@@ -582,29 +588,29 @@ export function GkbCatalog() {
     query.bbox.some(Boolean) && ["Bounding box", query.bbox.join(", "), () => change({ bbox: ["", "", "", ""] })],
     query.whenFrom && ["Valid from", query.whenFrom, () => change({ whenFrom: "" })],
     query.whenTo && ["Valid to", query.whenTo, () => change({ whenTo: "" })],
-  ].filter(Boolean) as Array<[string, string, () => void]>;
+  ].filter(Boolean) as Array<[MessageKey, string, () => void]>;
 
   return (
     <PageShell
-      title="GKB knowledge explorer"
-      description="Explore bounded immutable artifacts as a catalog, relationship graph, hierarchy, timeline, or map."
+      title={t("GKB knowledge explorer")}
+      description={t("Explore bounded immutable artifacts as a catalog, relationship graph, hierarchy, timeline, or map.")}
       actions={
         <>
           <Badge>
             {view === "catalog"
-              ? `${result?.rows.length ?? 0} on this page`
-              : view === "map" ? "Viewport results" : view === "timeline" ? "Timeline results" : `${scopedVisualization?.selected_count ?? 0} loaded`}
+              ? t("{p1} on this page", { p1: result?.rows.length ?? 0 })
+              : view === "map" ? t("Viewport results") : view === "timeline" ? t("Timeline results") : t("{p1} loaded", { p1: scopedVisualization?.selected_count ?? 0 })}
           </Badge>
           <Badge>
             {view === "catalog"
-              ? result?.access_path ?? "loading"
-              : scopedVisualization?.access_path ?? "loading"}
+              ? result?.access_path ?? t("loading")
+              : scopedVisualization?.access_path ?? t("loading")}
           </Badge>
         </>
       }
     >
       <div className="space-y-4">
-        <nav aria-label="GKB explorer views" className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-muted/30 p-1">
+        <nav aria-label={t("GKB explorer views")} className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-muted/30 p-1">
           {views.map((item) => {
             const Icon = item.icon;
             return (
@@ -621,15 +627,15 @@ export function GkbCatalog() {
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
-                {item.label}
+                {t(item.label)}
               </button>
             );
           })}
         </nav>
-        <section aria-label="Catalog filters" className="space-y-3 rounded-lg border border-border p-3">
+        <section aria-label={t("Catalog filters")} className="space-y-3 rounded-lg border border-border p-3">
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <label className="space-y-1 text-xs">
-              <span className="text-muted-foreground">Full text</span>
+              <span className="text-muted-foreground">{t("Full text")}</span>
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -637,12 +643,12 @@ export function GkbCatalog() {
                   value={query.text}
                   disabled={Boolean(query.artifactId)}
                   onChange={(event) => change({ text: event.target.value, sort: "auto", artifactId: "" })}
-                  placeholder="Search canonical text"
+                  placeholder={t("Search canonical text")}
                 />
               </div>
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-muted-foreground">Exact artifact ID</span>
+              <span className="text-muted-foreground">{t("Exact artifact ID")}</span>
               <Input
                 value={query.artifactId}
                 onChange={(event) => setExactArtifact(event.target.value)}
@@ -650,7 +656,7 @@ export function GkbCatalog() {
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-muted-foreground">Project</span>
+              <span className="text-muted-foreground">{t("Project")}</span>
               <Input
                 list="gkb-project-options"
                 value={query.projectId}
@@ -664,7 +670,7 @@ export function GkbCatalog() {
                     artifactId: "",
                   })
                 }
-                placeholder="All projects"
+                placeholder={t("All projects")}
               />
               <datalist id="gkb-project-options">
                 {projects.map((project) => (
@@ -673,30 +679,30 @@ export function GkbCatalog() {
               </datalist>
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-muted-foreground">Sort</span>
+              <span className="text-muted-foreground">{t("Sort")}</span>
               <Select
                 value={query.sort}
                 disabled={Boolean(query.artifactId || query.text)}
                 onChange={(event) => change({ sort: event.target.value as GkbCatalogSort })}
               >
-                <option value="auto">Automatic indexed order</option>
+                <option value="auto">{t("Automatic indexed order")}</option>
                 {query.projectId ? (
                   <>
-                    <option value="created_desc">Created: newest first</option>
-                    <option value="created_asc">Created: oldest first</option>
+                    <option value="created_desc">{t("Created: newest first")}</option>
+                    <option value="created_asc">{t("Created: oldest first")}</option>
                   </>
                 ) : (
-                  <option value="project_created_desc">Project, then newest</option>
+                  <option value="project_created_desc">{t("Project, then newest")}</option>
                 )}
               </Select>
             </label>
           </div>
 
           <details>
-            <summary className="cursor-pointer text-sm font-medium">Spatial and temporal filters</summary>
+            <summary className="cursor-pointer text-sm font-medium">{t("Spatial and temporal filters")}</summary>
             <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <label className="space-y-1 text-xs">
-                <span className="text-muted-foreground">Created from (UTC)</span>
+                <span className="text-muted-foreground">{t("Created from (UTC)")}</span>
                 <Input
                   type="datetime-local"
                   disabled={!query.projectId || Boolean(query.artifactId)}
@@ -705,7 +711,7 @@ export function GkbCatalog() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="text-muted-foreground">Created to (UTC)</span>
+                <span className="text-muted-foreground">{t("Created to (UTC)")}</span>
                 <Input
                   type="datetime-local"
                   disabled={!query.projectId || Boolean(query.artifactId)}
@@ -714,7 +720,7 @@ export function GkbCatalog() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="text-muted-foreground">Valid from (UTC)</span>
+                <span className="text-muted-foreground">{t("Valid from (UTC)")}</span>
                 <Input
                   type="datetime-local"
                   disabled={Boolean(query.artifactId)}
@@ -723,7 +729,7 @@ export function GkbCatalog() {
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="text-muted-foreground">Valid to (UTC)</span>
+                <span className="text-muted-foreground">{t("Valid to (UTC)")}</span>
                 <Input
                   type="datetime-local"
                   disabled={Boolean(query.artifactId)}
@@ -733,16 +739,16 @@ export function GkbCatalog() {
               </label>
             </div>
             <fieldset className="mt-3">
-              <legend className="text-xs text-muted-foreground">Bounding box (WGS84)</legend>
+              <legend className="text-xs text-muted-foreground">{t("Bounding box (WGS84)")}</legend>
               <div className="mt-1 grid grid-cols-2 gap-2 md:grid-cols-4">
-                {["Min longitude", "Min latitude", "Max longitude", "Max latitude"].map((label, index) => (
+                {(["Min longitude", "Min latitude", "Max longitude", "Max latitude"] as const).map((label, index) => (
                   <Input
                     key={label}
                     type="number"
                     step="any"
-                    aria-label={label}
+                    aria-label={t(label)}
                     disabled={Boolean(query.artifactId)}
-                    placeholder={label}
+                    placeholder={t(label)}
                     value={query.bbox[index]}
                     onChange={(event) => {
                       const bbox = [...query.bbox] as CatalogState["bbox"];
@@ -758,17 +764,17 @@ export function GkbCatalog() {
           <div className="flex flex-wrap items-center gap-2">
             {filters.map(([label, value, remove]) => (
               <Badge key={label} className="gap-1">
-                {label}: {value}
-                <button type="button" onClick={remove} aria-label={`Remove ${label} filter`}>
+                {t(label)}: {value}
+                <button type="button" onClick={remove} aria-label={t("Remove {p1} filter", { p1: t(label) })}>
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
             ))}
             {filters.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={clearAll}>Clear all</Button>
+              <Button variant="ghost" size="sm" onClick={clearAll}>{t("Clear all")}</Button>
             )}
             <label className="ml-auto flex items-center gap-2 text-xs">
-              Page size
+              {t("Page size")}
               <Select
                 className="w-20"
                 value={query.limit}
@@ -781,11 +787,11 @@ export function GkbCatalog() {
             </label>
             {view === "catalog" && <details className="relative">
               <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-md border border-border px-3 text-sm">
-                <Settings2 className="h-4 w-4" /> Columns
+                <Settings2 className="h-4 w-4" />{" " + t("Columns")}
               </summary>
               <div className="absolute right-0 z-30 mt-2 max-h-[32rem] w-80 overflow-auto rounded-lg border border-border bg-card p-3 shadow-xl">
                 <label className="mb-3 flex items-center justify-between text-xs">
-                  Density
+                  {t("Density")}
                   <Select
                     className="w-32"
                     value={preferences.density}
@@ -796,8 +802,8 @@ export function GkbCatalog() {
                       }))
                     }
                   >
-                    <option value="comfortable">Comfortable</option>
-                    <option value="compact">Compact</option>
+                    <option value="comfortable">{t("Comfortable")}</option>
+                    <option value="compact">{t("Compact")}</option>
                   </Select>
                 </label>
                 <div className="space-y-1">
@@ -817,13 +823,13 @@ export function GkbCatalog() {
                               }))
                             }
                           />
-                          <span className="truncate">{column.label}</span>
+                          <span className="truncate">{t(column.label)}</span>
                         </label>
                         <button
                           type="button"
                           aria-label={`${
-                            preferences.pinned.includes(key) ? "Unpin" : "Pin"
-                          } ${column.label}`}
+                            t(preferences.pinned.includes(key) ? "Unpin" : "Pin")
+                          } ${t(column.label)}`}
                           aria-pressed={preferences.pinned.includes(key)}
                           className={cn("text-[10px]", preferences.pinned.includes(key) && "font-bold text-primary")}
                           onClick={() =>
@@ -835,11 +841,11 @@ export function GkbCatalog() {
                             }))
                           }
                         >
-                          {preferences.pinned.includes(key) ? "Unpin" : "Pin"}
+                          {preferences.pinned.includes(key) ? t("Unpin") : t("Pin")}
                         </button>
                         <button
                           type="button"
-                          aria-label={`Move ${column.label} left`}
+                          aria-label={t("Move {p1} left", { p1: t(column.label) })}
                           disabled={index === 0}
                           onClick={() =>
                             setPreferences((current) => {
@@ -853,7 +859,7 @@ export function GkbCatalog() {
                         </button>
                         <button
                           type="button"
-                          aria-label={`Move ${column.label} right`}
+                          aria-label={t("Move {p1} right", { p1: t(column.label) })}
                           disabled={index === preferences.order.length - 1}
                           onClick={() =>
                             setPreferences((current) => {
@@ -866,10 +872,10 @@ export function GkbCatalog() {
                           <ArrowDown className="h-3 w-3" />
                         </button>
                         <label className="col-span-4 flex items-center gap-2 text-[10px] text-muted-foreground">
-                          Width
+                          {t("Width")}
                           <input
                             type="range"
-                            aria-label={`${column.label} width`}
+                            aria-label={t("{p1} width", { p1: t(column.label) })}
                             min={100}
                             max={480}
                             step={20}
@@ -921,7 +927,7 @@ export function GkbCatalog() {
             />
             {!visualizationLoading && !scopedVisualizationError && scopedVisualization?.artifacts.length === 0 && (
               <div className="rounded-lg border border-border p-12 text-center text-sm text-muted-foreground">
-                No artifacts match these indexed filters. Adjust the shared scope to populate this view.
+                {t("No artifacts match these indexed filters. Adjust the shared scope to populate this view.")}
               </div>
             )}
             {scopedVisualization && scopedVisualization.artifacts.length > 0 && (
@@ -929,14 +935,14 @@ export function GkbCatalog() {
                 {view === "hierarchy" && <GkbHierarchyView data={scopedVisualization} />}
 
                 <p className="text-center text-xs text-muted-foreground">
-                  Current viewer page · up to {query.limit} records and 500 explicit relations
+                  {t("Current viewer page · up to {p1} records and 500 explicit relations", { p1: query.limit })}
                 </p>
               </>
             )}
           </>
         ) : (
           <>
-        {browse.isPlaceholderData && <p role="status">Updating scope; the previous page remains visible.</p>}
+        {browse.isPlaceholderData && <p role="status">{t("Updating scope; the previous page remains visible.")}</p>}
         {result?.warnings.map((warning) => (
           <div role="status" key={warning} className="rounded-md border border-amber-400/50 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
             {warning}
@@ -944,37 +950,36 @@ export function GkbCatalog() {
         ))}
         {projectWarning && (
           <div role="status" className="rounded-md border border-amber-400/50 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
-            {projectWarning}
+            {localText(projectWarning)}
           </div>
         )}
         {result && !result.capabilities.complete && (
           <div role="status" className="rounded-md border border-amber-400/50 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
-            <strong>Degraded catalog.</strong>{" "}
+            <strong>{t("Degraded catalog.")}</strong>{" "}
             {result.access_path === "filesystem_fallback"
-              ? "This is an incomplete filesystem sample; projection-derived counts and pagination may be unavailable."
-              : "The PostgreSQL projection is incomplete or stale; derived values may be unavailable."}
+              ? t("This is an incomplete filesystem sample; projection-derived counts and pagination may be unavailable.")
+              : t("The PostgreSQL projection is incomplete or stale; derived values may be unavailable.")}
           </div>
         )}
         {error && (
           <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             {(error as Error & { code?: string }).code === "gkb_catalog_projection_required" ? (
               <>
-                <strong>PostgreSQL catalog projection required.</strong>{" "}
-                This indexed catalog request cannot use the filesystem fallback.
+                <strong>{t("PostgreSQL catalog projection required.")}</strong>{" " + t("This indexed catalog request cannot use the filesystem fallback.")}
               </>
             ) : (
               error.message
             )}{" "}
             {result
-              ? "The last usable page remains visible."
-              : "No catalog page has loaded yet."}
+              ? t("The last usable page remains visible.")
+              : t("No catalog page has loaded yet.")}
           </div>
         )}
 
         <div className="relative overflow-auto rounded-lg border border-border">
           {loading && (
             <div role="status" className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 bg-background/90 px-3 py-2 text-xs">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading catalog…
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />{" " + t("Loading catalog…")}
             </div>
           )}
           <table className="w-full border-collapse text-left text-sm">
@@ -1000,14 +1005,12 @@ export function GkbCatalog() {
                       preferences.pinned.includes(column.key) && "sticky z-10 bg-muted",
                     )}
                   >
-                    {column.label}
+                    {t(column.label)}
                     {column.key === "created" && query.projectId && !query.text ? (
                       <button
                         type="button"
                         className="ml-1"
-                        aria-label={`Toggle created-time sort. Currently ${
-                          query.sort === "created_asc" ? "ascending" : "descending"
-                        }.`}
+                        aria-label={t("Toggle created-time sort. Currently {p1}.", { p1: query.sort === "created_asc" ? "ascending" : "descending" })}
                         onClick={() =>
                           change({
                             sort: query.sort === "created_asc" ? "created_desc" : "created_asc",
@@ -1037,7 +1040,7 @@ export function GkbCatalog() {
                         preferences.pinned.includes(column.key) && "sticky z-[5] bg-background",
                       )}
                     >
-                      {columnValue(row, column.key, result?.capabilities)}
+                      {columnValue(row, column.key, result?.capabilities, locale)}
                     </td>
                   ))}
                 </tr>
@@ -1045,7 +1048,7 @@ export function GkbCatalog() {
               {!loading && result && result.rows.length === 0 && (
                 <tr>
                   <td colSpan={displayedColumns.length} className="px-4 py-12 text-center text-muted-foreground">
-                    No artifacts match these indexed filters.
+                    {t("No artifacts match these indexed filters.")}
                   </td>
                 </tr>
               )}
@@ -1069,12 +1072,12 @@ export function GkbCatalog() {
                 })
                 .catch(() =>
                   setProjectWarning(
-                    "More project suggestions could not be loaded; existing options remain usable.",
+                    message("More project suggestions could not be loaded; existing options remain usable."),
                   ),
                 )
             }
           >
-            Load more project options
+            {t("Load more project options")}
           </Button>
         )}
           </>

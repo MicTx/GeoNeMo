@@ -20,6 +20,7 @@ export const shipFindings: ConsolePlugin = {
   gkbArtifactViews: [{
     id: "ship-findings",
     title: "Ship findings",
+    titleKey: "Ship findings",
     extension: SHIP_DETECTION_EXTENSION,
     load: () => import("./ShipFindingView").then((module) => module.ShipFindingView),
   }],

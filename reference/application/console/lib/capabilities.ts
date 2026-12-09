@@ -24,7 +24,9 @@ export const CAPABILITY = {
   vesselDetection: "vessel_detection",
 } as const;
 
-const LABELS: Record<string, string> = {
+import { english, type MessageKey, type Translator } from "@/lib/i18n/messages";
+
+const LABELS: Readonly<Partial<Record<string, MessageKey>>> = {
   [CAPABILITY.gkb]: "GKB",
   [CAPABILITY.catalog]: "catalog",
   [CAPABILITY.retrieval]: "embedding retrieval",
@@ -36,8 +38,9 @@ const LABELS: Record<string, string> = {
   [CAPABILITY.vesselDetection]: "maritime pack (vessel detection)",
 };
 
-export function capabilityLabel(name: string): string {
-  return LABELS[name] ?? name;
+export function capabilityLabel(name: string, t: Translator = english.t): string {
+  const key = Object.hasOwn(LABELS, name) ? LABELS[name] : undefined;
+  return key ? t(key) : name;
 }
 
 /** The names of the capabilities a discovery document lists as available. */

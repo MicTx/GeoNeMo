@@ -3,6 +3,8 @@
 
 "use client";
 
+import { message, type LocalMessage } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
@@ -15,6 +17,7 @@ import type {
   GkbReferenceDescriptor,
 } from "@/lib/types";
 import { usePageAvailable } from "@/components/capability-gate";
+import type { LocaleFormat } from "@/lib/i18n/messages";
 import { PageShell } from "@/components/PageShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,12 +28,12 @@ import { MeasureGrid } from "./MeasureGrid";
 import { GkbPluginViews } from "./GkbPluginViews";
 import { SafeMarkdown } from "./SafeMarkdown";
 
-function date(value: unknown) {
-  if (typeof value !== "string" || !value) return "Unavailable";
+function date(value: unknown, { t, intlLocale }: LocaleFormat) {
+  if (typeof value !== "string" || !value) return t("Unavailable");
   const parsed = new Date(value);
   return Number.isNaN(parsed.valueOf())
     ? value
-    : parsed.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "long" });
+    : parsed.toLocaleString(intlLocale, { dateStyle: "medium", timeStyle: "long" });
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -68,12 +71,14 @@ function download(filename: string, content: string, type: string) {
 }
 
 function CopyValue({ label, value }: { label: string; value: string }) {
+  const locale = useLocale();
+  const { t } = locale;
   return (
     <Button
       variant="ghost"
       size="icon"
-      title={`Copy ${label}`}
-      aria-label={`Copy ${label}`}
+      title={t("Copy {p1}", { p1: label })}
+      aria-label={t("Copy {p1}", { p1: label })}
       onClick={() => navigator.clipboard.writeText(value)}
     >
       <Copy className="h-3.5 w-3.5" />
@@ -100,11 +105,13 @@ function Property({
 }
 
 function ActivityRow({ item }: { item: GkbActivityItem }) {
+  const locale = useLocale();
+  const { t } = locale;
   return (
     <li className="rounded border border-border p-2 text-xs">
       <div className="flex items-center gap-2">
         <Badge>{item.kind}</Badge>
-        <span className="text-muted-foreground">{date(item.at)}</span>
+        <span className="text-muted-foreground">{date(item.at, locale)}</span>
       </div>
       {item.available ? (
         <a
@@ -120,16 +127,16 @@ function ActivityRow({ item }: { item: GkbActivityItem }) {
       ) : (
         <div className="mt-1 flex items-start gap-1">
           <span className="break-all">{item.related_artifact_id}</span>
-          <Badge>Missing target</Badge>
+          <Badge>{t("Missing target")}</Badge>
           <CopyValue
-            label="missing activity target"
+            label={t("missing activity target")}
             value={item.related_artifact_id}
           />
         </div>
       )}
       <div className="mt-1 text-muted-foreground">
         {item.kind === "relation"
-          ? `${item.relation_type} · confidence ${item.confidence ?? "unknown"}`
+          ? t("{p1} · confidence {p2}", { p1: item.relation_type, p2: item.confidence ?? "unknown" })
           : `${item.review_state} · ${item.reviewer ?? "unknown reviewer"}`}
       </div>
     </li>
@@ -143,6 +150,8 @@ function ReferenceValue({
   reference: GkbReferenceDescriptor | undefined;
   value: string;
 }) {
+  const locale = useLocale();
+  const { t } = locale;
   if (!reference?.available) {
     return <span>{value}</span>;
   }
@@ -159,7 +168,7 @@ function ReferenceValue({
     >
       {displayValue}
       {reference.external && (
-        <span className="text-[10px] font-medium uppercase">External</span>
+        <span className="text-[10px] font-medium uppercase">{t("External")}</span>
       )}
       <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
     </a>
@@ -167,6 +176,8 @@ function ReferenceValue({
 }
 
 export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
+  const locale = useLocale();
+  const { t, text: localText } = locale;
   const session = useGkbSession();
   const detailQuery = useQuery({queryKey: ["gkb", session, "detail-v1", artifactId],
     queryFn: ({signal}) => api.getGkbArtifact(artifactId, signal), staleTime: 30_000, gcTime: 300_000, enabled: session !== "pending"});
@@ -178,7 +189,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
   const [activity, setActivity] = useState<GkbActivityItem[]>([]);
   const [activityCursor, setActivityCursor] = useState<string | null>(null);
   const [activityLoading, setActivityLoading] = useState(false);
-  const [activityError, setActivityError] = useState<string | null>(null);
+  const [activityError, setActivityError] = useState<string | null | LocalMessage>(null);
   const currentArtifactId = useRef(artifactId);
   const activityRequestSequence = useRef(0);
   currentArtifactId.current = artifactId;
@@ -353,7 +364,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
         setActivityError(
           caught instanceof Error
             ? caught.message
-            : "More activity could not be loaded.",
+            : message("More activity could not be loaded."),
         );
       })
       .finally(() => {
@@ -368,18 +379,18 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
 
   if (loading) {
     return (
-      <PageShell title="GKB artifact" description={artifactId}>
+      <PageShell title={t("GKB artifact")} description={artifactId}>
         <div role="status" className="flex items-center gap-2 text-sm">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading canonical artifact…
+          <Loader2 className="h-4 w-4 animate-spin" />{" " + t("Loading canonical artifact…")}
         </div>
       </PageShell>
     );
   }
   if (error || !detail) {
     return (
-      <PageShell title="GKB artifact" description={artifactId}>
+      <PageShell title={t("GKB artifact")} description={artifactId}>
         <div role="alert" className="rounded border border-destructive/40 bg-destructive/10 p-4 text-destructive">
-          {error ?? "Artifact not found."}
+          {error ?? t("Artifact not found.")}
         </div>
       </PageShell>
     );
@@ -413,7 +424,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
               )
             }
           >
-            <Download className="h-4 w-4" /> Metadata
+            <Download className="h-4 w-4" />{" " + t("Metadata")}
           </Button>
         </>
       }
@@ -430,7 +441,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
             className="min-w-0 space-y-5"
           >
             <Card>
-              <CardHeader><CardTitle>Finding</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Finding")}</CardTitle></CardHeader>
               <CardContent>
                 {detail.sections.finding.trim() ? (
                   <SafeMarkdown
@@ -441,7 +452,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                   </SafeMarkdown>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No Finding content is present.
+                    {t("No Finding content is present.")}
                   </p>
                 )}
               </CardContent>
@@ -450,7 +461,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
             <GkbPluginViews artifactId={artifactId} contentHash={detail.content_hash} metadata={metadata} />
 
             <Card data-testid="gkb-evidence">
-              <CardHeader><CardTitle>Evidence</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Evidence")}</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 {evidence.length > 0 && (
                   <ul className="divide-y divide-border rounded border border-border">
@@ -477,14 +488,14 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                               href={imageReference.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              aria-label={`Open image for ${role}`}
+                              aria-label={t("Open image for {p1}", { p1: role })}
                               className="block w-fit overflow-hidden rounded border border-border bg-muted/30 hover:border-ring"
                             >
                               {/* The API emitted this URL only after the current media allowlist resolved it. */}
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={imageReference.href}
-                                alt={`Image evidence for ${role}`}
+                                alt={t("Image evidence for {p1}", { p1: role })}
                                 className="max-h-64 max-w-full object-contain"
                               />
                             </a>
@@ -497,7 +508,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                           </div>
                           {Boolean(item.media_type) && (
                             <div className="text-[11px] text-muted-foreground">
-                              Media type: {String(item.media_type)}
+                              {t("Media type: {p1}", { p1: String(item.media_type) })}
                             </div>
                           )}
                         </li>
@@ -514,13 +525,13 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                   </SafeMarkdown>
                 ) : evidence.length === 0 && referenceImages.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    No evidence is present.
+                    {t("No evidence is present.")}
                   </p>
                 ) : null}
                 {unassociatedReferenceImages.length > 0 && (
                   <div className="space-y-2">
                     <div className="text-xs font-medium">
-                      Additional referenced images
+                      {t("Additional referenced images")}
                     </div>
                     <div className="flex flex-wrap gap-3">
                       {unassociatedReferenceImages.map((reference) => (
@@ -529,14 +540,14 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                           href={reference.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`Open referenced image at ${reference.path}`}
+                          aria-label={t("Open referenced image at {p1}", { p1: reference.path })}
                           className="block w-fit overflow-hidden rounded border border-border bg-muted/30 hover:border-ring"
                         >
                           {/* The API emitted this URL only after the current media allowlist resolved it. */}
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={reference.href}
-                            alt={`Referenced artifact image at ${reference.path}`}
+                            alt={t("Referenced artifact image at {p1}", { p1: reference.path })}
                             className="max-h-64 max-w-full object-contain"
                           />
                         </a>
@@ -548,7 +559,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
             </Card>
 
             <Card className="border-amber-400/60 bg-amber-500/5">
-              <CardHeader><CardTitle>Limitations</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Limitations")}</CardTitle></CardHeader>
               <CardContent>
                 {detail.sections.limitations.trim() ? (
                   <SafeMarkdown
@@ -559,64 +570,64 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                   </SafeMarkdown>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No limitations are recorded.
+                    {t("No limitations are recorded.")}
                   </p>
                 )}
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Measures</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Measures")}</CardTitle></CardHeader>
               <CardContent>
                 <MeasureGrid measures={measures} />
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Spatial context</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Spatial context")}</CardTitle></CardHeader>
               <CardContent>
                 {metadata.geometry ? (
                   <GeoJsonMap geometry={metadata.geometry} />
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No geometry is present.
+                    {t("No geometry is present.")}
                   </p>
                 )}
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Temporal context</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Temporal context")}</CardTitle></CardHeader>
               <CardContent>
                 {Boolean(validTime.from || validTime.to) ? (
                   <dl>
-                    <Property label="Valid from" copy={String(validTime.from ?? "")}>
-                      {date(validTime.from)}
+                    <Property label={t("Valid from")} copy={String(validTime.from ?? "")}>
+                      {date(validTime.from, locale)}
                     </Property>
-                    <Property label="Valid to" copy={String(validTime.to ?? "")}>
-                      {date(validTime.to)}
+                    <Property label={t("Valid to")} copy={String(validTime.to ?? "")}>
+                      {date(validTime.to, locale)}
                     </Property>
                   </dl>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No valid-time bounds are present.
+                    {t("No valid-time bounds are present.")}
                   </p>
                 )}
               </CardContent>
             </Card>
 
             <Card data-testid="gkb-arbitrary-data">
-              <CardHeader><CardTitle>Arbitrary data</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Arbitrary data")}</CardTitle></CardHeader>
               <CardContent>
                 <details onToggle={event => setMetadataOpen(event.currentTarget.open)}>
-                  <summary className="cursor-pointer">Explore complete metadata</summary>
+                  <summary className="cursor-pointer">{t("Explore complete metadata")}</summary>
                   {metadataOpen && <ArbitraryDataExplorer data={detail.metadata} references={references} />}
                 </details>
               </CardContent>
             </Card>
 
             <details className="rounded-lg border border-border" onToggle={event => setMarkdownOpen(event.currentTarget.open)}>
-              <summary className="cursor-pointer p-4 text-sm font-semibold">Raw canonical Markdown</summary>
+              <summary className="cursor-pointer p-4 text-sm font-semibold">{t("Raw canonical Markdown")}</summary>
               {markdownOpen && <pre className="max-h-[42rem] overflow-auto whitespace-pre-wrap border-t border-border bg-muted p-4 text-xs">
                 {detail.canonical_markdown}
               </pre>}
@@ -628,68 +639,68 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
             className="min-w-0 space-y-4 xl:sticky xl:top-0"
           >
             <Card>
-              <CardHeader><CardTitle>Properties</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Properties")}</CardTitle></CardHeader>
               <CardContent>
                 <dl>
-                  <Property label="Artifact ID" copy={detail.artifact_id}>
+                  <Property label={t("Artifact ID")} copy={detail.artifact_id}>
                     <code>{detail.artifact_id}</code>
                   </Property>
-                  <Property label="Project" copy={String(metadata.project_id ?? "")}>
+                  <Property label={t("Project")} copy={String(metadata.project_id ?? "")}>
                     {String(metadata.project_id ?? "")}
                   </Property>
-                  <Property label="Type">{String(metadata.document_type ?? "")}</Property>
-                  <Property label="Kind">{String(metadata.kind ?? "")}</Property>
-                  <Property label="Visibility">{String(metadata.visibility ?? "")}</Property>
-                  <Property label="Confidence">{String(metadata.confidence ?? "")}</Property>
-                  <Property label="Subject" copy={String(metadata.subject ?? "")}>
+                  <Property label={t("Type")}>{String(metadata.document_type ?? "")}</Property>
+                  <Property label={t("Kind")}>{String(metadata.kind ?? "")}</Property>
+                  <Property label={t("Visibility")}>{String(metadata.visibility ?? "")}</Property>
+                  <Property label={t("Confidence")}>{String(metadata.confidence ?? "")}</Property>
+                  <Property label={t("Subject")} copy={String(metadata.subject ?? "")}>
                     {String(metadata.subject ?? "Unavailable")}
                   </Property>
-                  <Property label="Places" copy={placeNames.join(", ")}>
-                    {placeNames.length > 0 ? placeNames.join(", ") : "None"}
+                  <Property label={t("Places")} copy={placeNames.join(", ")}>
+                    {placeNames.length > 0 ? placeNames.join(", ") : t("None")}
                   </Property>
-                  <Property label="Tags" copy={tags.join(", ")}>
-                    {tags.length > 0 ? tags.join(", ") : "None"}
+                  <Property label={t("Tags")} copy={tags.join(", ")}>
+                    {tags.length > 0 ? tags.join(", ") : t("None")}
                   </Property>
-                  <Property label="Created" copy={String(metadata.created_at ?? "")}>
-                    {date(metadata.created_at)}
+                  <Property label={t("Created")} copy={String(metadata.created_at ?? "")}>
+                    {date(metadata.created_at, locale)}
                   </Property>
-                  <Property label="Committed" copy={detail.committed_at ?? ""}>
-                    {date(detail.committed_at)}
+                  <Property label={t("Committed")} copy={detail.committed_at ?? ""}>
+                    {date(detail.committed_at, locale)}
                   </Property>
-                  <Property label="Latest activity">
+                  <Property label={t("Latest activity")}>
                     {detail.latest_activity
-                      ? `${date(detail.latest_activity.at)} · ${detail.latest_activity.kind}`
-                      : "Unavailable"}
+                      ? `${date(detail.latest_activity.at, locale)} · ${detail.latest_activity.kind}`
+                      : t("Unavailable")}
                   </Property>
-                  <Property label="Schema">{detail.schema_version}</Property>
-                  <Property label="Locator">{detail.physical_locator_kind}</Property>
-                  <Property label="Content hash" copy={detail.content_hash}>
+                  <Property label={t("Schema")}>{detail.schema_version}</Property>
+                  <Property label={t("Locator")}>{detail.physical_locator_kind}</Property>
+                  <Property label={t("Content hash")} copy={detail.content_hash}>
                     <code>{detail.content_hash}</code>
                   </Property>
                   <Property
-                    label="Page link"
+                    label={t("Page link")}
                     copy={typeof window === "undefined" ? "" : window.location.href}
                   >
-                    Current URL
+                    {t("Current URL")}
                   </Property>
                 </dl>
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Producer and provenance</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Producer and provenance")}</CardTitle></CardHeader>
               <CardContent>
                 <dl>
-                  <Property label="Producer" copy={String(source.name ?? "")}>
+                  <Property label={t("Producer")} copy={String(source.name ?? "")}>
                     {String(source.name ?? "Unknown")}
                   </Property>
-                  <Property label="Version" copy={String(source.version ?? "")}>
+                  <Property label={t("Version")} copy={String(source.version ?? "")}>
                     {String(source.version ?? "Unavailable")}
                   </Property>
                   {Object.entries(run).map(([name, value]) => (
                     <Property
                       key={name}
-                      label={`Run ${name}`}
+                      label={t("Run {p1}", { p1: name })}
                       copy={typeof value === "string" ? value : JSON.stringify(value)}
                     >
                       {typeof value === "string" ? value : JSON.stringify(value)}
@@ -710,7 +721,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                           {reference.value}
                           {reference.external && (
                             <span className="text-[10px] font-medium uppercase">
-                              External
+                              {t("External")}
                             </span>
                           )}
                           <ExternalLink aria-hidden="true" className="h-3 w-3" />
@@ -718,9 +729,9 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                       ) : (
                         <div className="flex items-start gap-1">
                           <span className="break-all">{reference.value}</span>
-                          {!reference.notInDeployment && <Badge>Missing target</Badge>}
+                          {!reference.notInDeployment && <Badge>{t("Missing target")}</Badge>}
                           <CopyValue
-                            label={`reference at ${reference.path}`}
+                            label={t("reference at {p1}", { p1: reference.path })}
                             value={reference.value}
                           />
                         </div>
@@ -728,14 +739,14 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                     </div>
                   ))}
                   {references.length === 0 && (
-                    <p className="text-xs text-muted-foreground">No explicit supported references.</p>
+                    <p className="text-xs text-muted-foreground">{t("No explicit supported references.")}</p>
                   )}
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Lifecycle and outgoing relations</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Lifecycle and outgoing relations")}</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex gap-2">
                   <Badge>{detail.lifecycle_state}</Badge>
@@ -749,18 +760,18 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                         rel="noopener noreferrer"
                         className="text-xs text-primary hover:underline"
                       >
-                        Superseded by{" "}
+                        {t("Superseded by") + " "}
                         {detail.superseding_artifact_title ??
                           detail.superseding_artifact_id}
                       </a>
                     ) : (
                       <div className="flex items-start gap-1 text-xs">
                         <span className="break-all">
-                          Superseded by {detail.superseding_artifact_id}
+                          {t("Superseded by {p1}", { p1: detail.superseding_artifact_id })}
                         </span>
-                        <Badge>Missing target</Badge>
+                        <Badge>{t("Missing target")}</Badge>
                         <CopyValue
-                          label="missing superseder target"
+                          label={t("missing superseder target")}
                           value={detail.superseding_artifact_id}
                         />
                       </div>
@@ -768,7 +779,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                 </div>
                 {!detail.capabilities.currentness && (
                   <p className="text-xs text-amber-700">
-                    Currentness and superseder information are unavailable.
+                    {t("Currentness and superseder information are unavailable.")}
                   </p>
                 )}
                 <ul className="space-y-2">
@@ -789,34 +800,34 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                       ) : (
                         <div className="mt-1 flex items-start gap-1">
                           <span className="break-all">{relation.target_artifact_id}</span>
-                          <Badge>Missing target</Badge>
+                          <Badge>{t("Missing target")}</Badge>
                           <CopyValue
-                            label="missing relation target"
+                            label={t("missing relation target")}
                             value={relation.target_artifact_id}
                           />
                         </div>
                       )}
-                      <span className="text-muted-foreground">Confidence {relation.confidence}</span>
+                      <span className="text-muted-foreground">{t("Confidence {p1}", { p1: relation.confidence })}</span>
                     </li>
                   ))}
                   {detail.outgoing_relations.length === 0 && (
-                    <li className="text-xs text-muted-foreground">No outgoing canonical relations.</li>
+                    <li className="text-xs text-muted-foreground">{t("No outgoing canonical relations.")}</li>
                   )}
                 </ul>
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Incoming relations and review activity</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Incoming relations and review activity")}</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 <p className="text-xs text-muted-foreground">
                   {detail.capabilities.incoming_relations
-                    ? `${detail.activity.counts.relations} relations`
-                    : "Relations unavailable"}{" "}
+                    ? t("{p1} relations", { p1: detail.activity.counts.relations })
+                    : t("Relations unavailable")}{" "}
                   ·{" "}
                   {detail.capabilities.reviews
-                    ? `${detail.activity.counts.reviews} reviews`
-                    : "Reviews unavailable"}
+                    ? t("{p1} reviews", { p1: detail.activity.counts.reviews })
+                    : t("Reviews unavailable")}
                 </p>
                 <ul className="space-y-2">
                   {activity.map((item, index) => (
@@ -827,18 +838,18 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                   (detail.capabilities.incoming_relations ||
                     detail.capabilities.reviews) && (
                     <p className="text-xs text-muted-foreground">
-                      No persisted incoming relations or reviews.
+                      {t("No persisted incoming relations or reviews.")}
                     </p>
                   )}
                 {(!detail.capabilities.incoming_relations ||
                   !detail.capabilities.reviews) && (
                   <p className="text-xs text-amber-700">
-                    Some projection-derived activity is unavailable.
+                    {t("Some projection-derived activity is unavailable.")}
                   </p>
                 )}
                 {activityError && (
                   <p role="alert" className="text-xs text-destructive">
-                    {activityError}
+                    {localText(activityError)}
                   </p>
                 )}
                 {activityCursor &&
@@ -851,27 +862,27 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                     onClick={loadMoreActivity}
                   >
                     {activityLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                    Load more activity
+                    {t("Load more activity")}
                   </Button>
                 )}
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Projection diagnostics</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{t("Projection diagnostics")}</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-xs">
                 {detail.catalog_status ? (
                   <>
                     <dl>
-                      <Property label="Outbox">{detail.catalog_status.outbox_state}</Property>
-                      <Property label="Sequence">
-                        {detail.catalog_status.commit_sequence ?? "Unavailable"}
+                      <Property label={t("Outbox")}>{detail.catalog_status.outbox_state}</Property>
+                      <Property label={t("Sequence")}>
+                        {detail.catalog_status.commit_sequence ?? t("Unavailable")}
                       </Property>
                     </dl>
                     {detail.catalog_status.projections.map((projection) => (
                       <div key={projection.projection} className="rounded border border-border p-2">
                         <div className="font-medium">{projection.projection} · {projection.status}</div>
-                        <div className="text-muted-foreground">v{projection.version} · {date(projection.indexed_at)}</div>
+                        <div className="text-muted-foreground">v{projection.version} · {date(projection.indexed_at, locale)}</div>
                         {projection.error && <div className="text-destructive">{projection.error}</div>}
                       </div>
                     ))}
@@ -883,7 +894,7 @@ export function GkbArtifactWorkspace({ artifactId }: { artifactId: string }) {
                     ))}
                   </>
                 ) : (
-                  <p className="text-muted-foreground">Diagnostics are unavailable in canonical fallback mode.</p>
+                  <p className="text-muted-foreground">{t("Diagnostics are unavailable in canonical fallback mode.")}</p>
                 )}
               </CardContent>
             </Card>

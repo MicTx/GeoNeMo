@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useState } from "react";
 import { retrievalApi } from "@/lib/retrieval-api";
 import { Button } from "@/components/ui/button";
@@ -55,21 +56,21 @@ export function DatasetScopePicker({
 }: {
   scope: ReturnType<typeof useDatasetScope>;
 }) {
+  const { t } = useLocale();
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm">Vector datasets</legend>
+      <legend className="text-sm">{t("Vector datasets")}</legend>
       <p className="text-xs text-muted-foreground">
-        Select up to 32 registered datasets this agent may read. This permission
-        is fixed at launch.
+        {t("Select up to 32 registered datasets this agent may read. This permission is fixed at launch.")}
       </p>
       {scope.loading && (
         <p role="status" className="text-xs">
-          Loading datasets…
+          {t("Loading datasets…")}
         </p>
       )}
       {scope.error && <p className="text-xs text-destructive">{scope.error}</p>}
       {!scope.loading && !scope.error && !scope.available.length && (
-        <p className="text-xs">No vector datasets are registered.</p>
+        <p className="text-xs">{t("No vector datasets are registered.")}</p>
       )}
       {[...new Set([...scope.available, ...scope.selected])].map((id) => (
         <label key={id} className="flex gap-2 text-sm">
@@ -91,7 +92,7 @@ export function DatasetScopePicker({
           />
           {id}
           {!scope.loading && !scope.available.includes(id)
-            ? " (unavailable)"
+            ? " " + t("(unavailable)")
             : ""}
         </label>
       ))}
@@ -102,7 +103,7 @@ export function DatasetScopePicker({
         disabled={scope.loading}
         onClick={scope.refresh}
       >
-        Refresh datasets
+        {t("Refresh datasets")}
       </Button>
     </fieldset>
   );

@@ -3,6 +3,8 @@
 
 "use client";
 
+import { message, type LocalMessage, type MessageKey, type Translator } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Grid2X2,
@@ -42,7 +44,7 @@ export type CatalogQueryCriteria = {
   sort: { field: string; direction: "asc" | "desc" };
 };
 
-function operators(type: MetadataField["type"]): Array<[CollectionFilterOperator, string]> {
+function operators(type: MetadataField["type"]): Array<[CollectionFilterOperator, MessageKey]> {
   if (type === "number" || type === "date") {
     return [
       ["eq", "equals"],
@@ -71,12 +73,14 @@ function operators(type: MetadataField["type"]): Array<[CollectionFilterOperator
   ];
 }
 
-function filterLabel(filter: CollectionFilter) {
+function filterLabel(filter: CollectionFilter, t: Translator) {
   const value = Array.isArray(filter.value) ? filter.value.join(", ") : String(filter.value ?? "");
-  return `${filter.field} ${filter.op.replace("_", " ")}${value ? ` ${value}` : ""}`;
+  const label = [...operators("number"), ...operators("string")].find(([op]) => op === filter.op)?.[1];
+  return `${filter.field} ${label ? t(label) : filter.op}${value ? ` ${value}` : ""}`;
 }
 
 export default function CollectionPage() {
+  const { t, intlLocale, text: localText } = useLocale();
   const [info, setInfo] = useState<CollectionInfo | null>(null);
   const [records, setRecords] = useState<CollectionRecord[]>([]);
   const [fields, setFields] = useState<MetadataField[]>([]);
@@ -98,7 +102,7 @@ export default function CollectionPage() {
   const [fieldsLoading, setFieldsLoading] = useState(false);
   const [bootstrapping, setBootstrapping] = useState(true);
   const [slowPath, setSlowPath] = useState(false);
-  const [sourceError, setSourceError] = useState<string | null>(null);
+  const [sourceError, setSourceError] = useState<string | null | LocalMessage>(null);
   const [view, setView] = useState<"gallery" | "globe">("gallery");
   const [appliedCriteria, setAppliedCriteria] = useState<CatalogQueryCriteria>({
     query: "",
@@ -185,7 +189,7 @@ export default function CollectionPage() {
             );
           } catch {
             setSourceError(
-              `Collection source ${sourceId} was not found. The collection browser remains available.`,
+              message("Collection source {p1} was not found. The collection browser remains available.", { p1: sourceId }),
             );
           }
         }
@@ -317,15 +321,15 @@ export default function CollectionPage() {
 
   return (
     <PageShell
-      title="Collection"
-      description="Browse collection layers, inspect records, and explore source imagery and metadata."
+      title={t("Collection")}
+      description={t("Browse collection layers, inspect records, and explore source imagery and metadata.")}
       actions={
         <Badge>
           {totalState === "calculating"
-            ? "Calculating total…"
+            ? t("Calculating total…")
             : total === null
-              ? "Total unavailable"
-              : `${total.toLocaleString()} matching`}
+              ? t("Total unavailable")
+              : t("{p1} matching", { p1: total.toLocaleString(intlLocale) })}
         </Badge>
       }
       className="p-0"
@@ -342,7 +346,7 @@ export default function CollectionPage() {
             <CollectionLayers key={info?.active ?? ""} collectionId={info?.active ?? ""} />
             <div className="flex flex-wrap items-end gap-2">
               <div>
-                <label className="mb-1 block text-xs text-muted-foreground">Collection</label>
+                <label className="mb-1 block text-xs text-muted-foreground">{t("Collection")}</label>
                 <Select
                   value={info?.active ?? ""}
                   onChange={(event) => switchCollection(event.target.value)}
@@ -360,14 +364,14 @@ export default function CollectionPage() {
               </div>
               <div className="min-w-56 flex-1">
                 <label className="mb-1 block text-xs text-muted-foreground">
-                  Search all metadata
+                  {t("Search all metadata")}
                 </label>
                 <div className="flex">
                   <Input
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={(event) => event.key === "Enter" && load(true)}
-                    placeholder="Filename, sensor, location, nested metadata…"
+                    placeholder={t("Filename, sensor, location, nested metadata…")}
                     className="rounded-r-none"
                   />
                   <Button className="rounded-l-none" onClick={() => load(true)} disabled={loading}>
@@ -387,9 +391,9 @@ export default function CollectionPage() {
                 }}
               >
                 <Settings2 className="h-4 w-4" />
-                Filters {filters.length ? `(${filters.length})` : ""}
+                {t("Filters") + " "}{filters.length ? `(${filters.length})` : ""}
               </Button>
-              <Button variant="outline" size="icon" onClick={refreshCollection} title="Refresh">
+              <Button variant="outline" size="icon" onClick={refreshCollection} title={t("Refresh")}>
                 <RefreshCw className="h-4 w-4" />
               </Button>
             </div>
@@ -399,11 +403,11 @@ export default function CollectionPage() {
                 {fieldsLoading && (
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Discovering metadata fields…
+                    {t("Discovering metadata fields…")}
                   </div>
                 )}
                 <div className="min-w-48 flex-1">
-                  <label className="mb-1 block text-xs text-muted-foreground">Metadata field</label>
+                  <label className="mb-1 block text-xs text-muted-foreground">{t("Metadata field")}</label>
                   <Select
                     value={draftField}
                     onChange={(event) => {
@@ -433,7 +437,7 @@ export default function CollectionPage() {
                   <Input
                     value={draftValue}
                     onChange={(event) => setDraftValue(event.target.value)}
-                    placeholder={draftOp === "between" ? "comma-separated" : "value"}
+                    placeholder={draftOp === "between" ? t("comma-separated") : t("value")}
                     list="metadata-values"
                     className="w-48"
                   />
@@ -445,7 +449,7 @@ export default function CollectionPage() {
                 </datalist>
                 <Button variant="outline" onClick={addFilter}>
                   <Plus className="h-4 w-4" />
-                  Add
+                  {t("Add")}
                 </Button>
               </div>
             )}
@@ -460,30 +464,30 @@ export default function CollectionPage() {
                     }
                     className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-1 text-xs"
                   >
-                    {filterLabel(filter)}
+                    {filterLabel(filter, t)}
                     <X className="h-3 w-3" />
                   </button>
                 ))}
                 <Button variant="ghost" size="sm" onClick={() => setFilters([])}>
-                  Clear all
+                  {t("Clear all")}
                 </Button>
                 <Button size="sm" onClick={() => load(true)}>
-                  Apply filters
+                  {t("Apply filters")}
                 </Button>
               </div>
             )}
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-muted-foreground">Sort</span>
+              <span className="text-xs text-muted-foreground">{t("Sort")}</span>
               <Select
                 value={sortField}
                 onFocus={() => void loadFields()}
                 onChange={(event) => setSortField(event.target.value)}
                 className="w-44"
               >
-                <option value="source_id">Source ID</option>
-                <option value="acquired_start">Acquired</option>
-                <option value="updated_at">Updated</option>
+                <option value="source_id">{t("Source ID")}</option>
+                <option value="acquired_start">{t("Acquired")}</option>
+                <option value="updated_at">{t("Updated")}</option>
                 {fields.map((field) => (
                   <option key={field.name} value={field.name}>
                     {field.name}
@@ -495,23 +499,23 @@ export default function CollectionPage() {
                 onChange={(event) => setSortDirection(event.target.value as "asc" | "desc")}
                 className="w-28"
               >
-                <option value="asc">Ascending</option>
-                <option value="desc">Descending</option>
+                <option value="asc">{t("Ascending")}</option>
+                <option value="desc">{t("Descending")}</option>
               </Select>
               <Button variant="outline" size="sm" onClick={() => load(true)}>
-                Apply sort
+                {t("Apply sort")}
               </Button>
               {(sortField !== "source_id" || sortDirection === "desc") && (
-                <span className="text-xs text-amber-500">This sort may take longer.</span>
+                <span className="text-xs text-amber-500">{t("This sort may take longer.")}</span>
               )}
-              <div className="ml-auto flex rounded-md border border-border p-0.5" aria-label="Catalog view">
+              <div className="ml-auto flex rounded-md border border-border p-0.5" aria-label={t("Catalog view")}>
                 <Button
                   variant={view === "gallery" ? "secondary" : "ghost"}
                   size="sm"
                   onClick={() => changeView("gallery")}
                 >
                   <Images className="h-4 w-4" />
-                  Gallery
+                  {t("Gallery")}
                 </Button>
                 <Button
                   variant={view === "globe" ? "secondary" : "ghost"}
@@ -519,7 +523,7 @@ export default function CollectionPage() {
                   onClick={() => changeView("globe")}
                 >
                   <Globe2 className="h-4 w-4" />
-                  Globe
+                  {t("Globe")}
                 </Button>
               </div>
               {view === "gallery" && <div className="flex">
@@ -527,7 +531,7 @@ export default function CollectionPage() {
                   variant={density === "grid" ? "secondary" : "ghost"}
                   size="icon"
                   onClick={() => setDensity("grid")}
-                  title="Grid"
+                  title={t("Grid")}
                 >
                   <Grid2X2 className="h-4 w-4" />
                 </Button>
@@ -535,7 +539,7 @@ export default function CollectionPage() {
                   variant={density === "compact" ? "secondary" : "ghost"}
                   size="icon"
                   onClick={() => setDensity("compact")}
-                  title="Compact grid"
+                  title={t("Compact grid")}
                 >
                   <Grid2X2 className="h-3 w-3" />
                 </Button>
@@ -543,7 +547,7 @@ export default function CollectionPage() {
                   variant={density === "list" ? "secondary" : "ghost"}
                   size="icon"
                   onClick={() => setDensity("list")}
-                  title="List"
+                  title={t("List")}
                 >
                   <List className="h-4 w-4" />
                 </Button>
@@ -555,12 +559,12 @@ export default function CollectionPage() {
                 role="alert"
                 className="rounded border border-amber-400/50 bg-amber-500/10 p-3 text-sm"
               >
-                {sourceError}
+                {localText(sourceError)}
               </div>
             )}
 
             {view === "gallery" && (bootstrapping ? (
-              <div className={`grid gap-2 ${columns}`} aria-label="Loading collection">
+              <div className={`grid gap-2 ${columns}`} aria-label={t("Loading collection")}>
                 {Array.from({ length: PAGE }).map((_, index) => (
                   <div key={index} className="overflow-hidden rounded-md border border-border">
                     <div className="h-32 animate-pulse bg-muted" />
@@ -580,20 +584,20 @@ export default function CollectionPage() {
                 onClick={(item) =>
                   setInspected(records.find((record) => record.id === item.id) ?? null)
                 }
-                empty="No records match the current search and filters."
+                empty={t("No records match the current search and filters.")}
               />
             ))}
 
             {view === "gallery" && slowPath && (
               <p className="text-center text-xs text-muted-foreground">
-                This query used the compatibility scan to preserve exact results.
+                {t("This query used the compatibility scan to preserve exact results.")}
               </p>
             )}
 
             {view === "gallery" && nextCursor && (
               <div className="flex justify-center">
                 <Button variant="outline" onClick={() => load(false)} disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load more"}
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("Load more")}
                 </Button>
               </div>
             )}

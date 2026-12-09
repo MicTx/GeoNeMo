@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { Component, lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { useDeployment } from "@/components/capability-gate";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,7 @@ function PluginView({ view, ...props }: GkbArtifactViewProps & { view: GkbArtifa
  * Keeps a plugin view that fails to load or render from taking the artifact down with it,
  * and lets the reader try it again.
  */
-class PluginViewBoundary extends Component<{ view: GkbArtifactView; children: ReactNode }, { failed: boolean }> {
+class PluginViewBoundary extends Component<{ view: GkbArtifactView; failureLabel: string; retryLabel: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -66,9 +67,9 @@ class PluginViewBoundary extends Component<{ view: GkbArtifactView; children: Re
     if (!this.state.failed) return this.props.children;
     return (
       <div role="alert" className="flex items-center justify-between gap-3 rounded border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-        <p>{this.props.view.title} could not be shown.</p>
+        <p>{this.props.failureLabel}</p>
         <Button type="button" variant="outline" size="sm" onClick={() => this.setState({ failed: false })}>
-          Try again
+          {this.props.retryLabel}
         </Button>
       </div>
     );
@@ -82,13 +83,17 @@ class PluginViewBoundary extends Component<{ view: GkbArtifactView; children: Re
 export function GkbPluginViews({ plugins = CONSOLE_PLUGINS, ...props }: GkbArtifactViewProps & {
   plugins?: readonly ConsolePlugin[];
 }) {
+  const { t } = useLocale();
   const deployment = useDeployment();
   if (deployment.status !== "ready") return null;
-  return gkbArtifactViews(deployment.capabilities, props.metadata, plugins).map(({ key, view }) => (
-    <PluginViewBoundary key={`${props.artifactId}/${props.contentHash}/${key}`} view={view}>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading {view.title}…</p>}>
-        <PluginView view={view} {...props} />
-      </Suspense>
-    </PluginViewBoundary>
-  ));
+  return gkbArtifactViews(deployment.capabilities, props.metadata, plugins).map(({ key, view }) => {
+    const title = view.titleKey ? t(view.titleKey) : view.title;
+    return (
+      <PluginViewBoundary key={`${props.artifactId}/${props.contentHash}/${key}`} view={view} failureLabel={t("{p1} could not be shown.", { p1: title })} retryLabel={t("Try again")}>
+        <Suspense fallback={<p className="text-sm text-muted-foreground">{t("Loading {p1}…", { p1: title })}</p>}>
+          <PluginView view={view} {...props} />
+        </Suspense>
+      </PluginViewBoundary>
+    );
+  });
 }

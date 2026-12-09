@@ -3,6 +3,8 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ServiceApiError } from './api';
+import { english, type LocalMessage } from '@/lib/i18n/messages';
+const englishText = (copy: LocalMessage) => english.t(copy.key, copy.values);
 import { previewCollections, previewError, previewTarget, resolvePreviewImage, resolvePreviewSource, type PreviewSource } from './embedding-previews';
 import { fixtureArtifact } from '@/components/embeddings/workspace-fixtures';
 
@@ -45,9 +47,9 @@ describe('embedding source preview resolution', () => {
   it('reports denied access and service errors without treating them as missing imagery', async () => {
     vi.mocked(api).mockRejectedValue(new ServiceApiError('private error detail', 403));
     await expect(resolvePreviewSource({ kind: 'product', filename: 'scene.SAFE' }, ['imagery'], signal())).rejects.toThrow('Preview access denied');
-    expect(previewError(new ServiceApiError('private path',503))).toBe('Preview temporarily unavailable.');
-    expect(previewError(new ServiceApiError('private path',403))).toBe('Preview access denied.');
-    expect(previewError(new Error('private path'))).toBe('Preview temporarily unavailable.');
+    expect(englishText(previewError(new ServiceApiError('private path',503)))).toBe('Preview temporarily unavailable.');
+    expect(englishText(previewError(new ServiceApiError('private path',403)))).toBe('Preview access denied.');
+    expect(englishText(previewError(new Error('private path')))).toBe('Preview temporarily unavailable.');
   });
   it.each([false, true])('does not select an accessible match when another collection denies the identity check (denied first: %s)', async deniedFirst => {
     const denied = () => Promise.reject(new ServiceApiError('private error detail', 403));
@@ -93,10 +95,10 @@ describe('source chip geometry', () => {
   });
   it.each([{chip_size:1024},{gsd:20},{chip_row:-1},{center_lat:NaN},{chip_col:500}])('labels a bounded scene fallback when the chip contract is invalid: %j', async changes => {
     const result=await resolvePreviewImage(source(),{...locator,...changes},signal());
-    expect(result.kind).toBe('scene');expect(result.label).toContain('alignment unavailable');expect(api).not.toHaveBeenCalled();
+    expect(result.kind).toBe('scene');expect(english.t(result.label.key, result.label.values)).toContain('alignment unavailable');expect(api).not.toHaveBeenCalled();
   });
   it('rejects a plausible pixel window whose georeferenced center belongs elsewhere', async () => {
     vi.mocked(api).mockResolvedValue({lonlat:[0,0]});
-    const result=await resolvePreviewImage(source(),locator,signal());expect(result.kind).toBe('scene');expect(result.label).toContain('alignment unavailable');
+    const result=await resolvePreviewImage(source(),locator,signal());expect(result.kind).toBe('scene');expect(english.t(result.label.key, result.label.values)).toContain('alignment unavailable');
   });
 });

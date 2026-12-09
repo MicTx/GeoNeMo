@@ -3,6 +3,7 @@
 
 import { availableCapabilities } from "@/lib/capabilities";
 import { serviceBaseUrl } from "@/lib/runtime";
+import { withoutLocaleCookie } from "@/lib/i18n/locale";
 
 const REMEMBER_MS = 30_000;
 let remembered: { until: number; capabilities: ReadonlySet<string> } | null = null;
@@ -19,7 +20,7 @@ export async function deploymentCapabilities(request: Request): Promise<Readonly
   const upstream = new URL("v1/console/discovery", `${serviceBaseUrl().toString().replace(/\/$/, "")}/`);
   try {
     const response = await fetch(upstream, {
-      headers: { cookie: request.headers.get("cookie") ?? "" },
+      headers: { cookie: withoutLocaleCookie(request.headers.get("cookie")) },
       cache: "no-store",
       redirect: "manual",
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(5000)]),

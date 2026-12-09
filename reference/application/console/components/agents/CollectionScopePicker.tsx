@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useId, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,7 @@ export function CollectionScopePicker({ scope, label = "Collections" }: {
   scope: ReturnType<typeof useCollectionScope>;
   label?: string;
 }) {
+  const { t } = useLocale();
   const id = useId();
   const remaining = scope.available.filter((name) => !scope.selected.includes(name));
   return <div className="space-y-2">
@@ -84,18 +86,18 @@ export function CollectionScopePicker({ scope, label = "Collections" }: {
         if (remaining.includes(name)) scope.setSelected([...scope.selected, name]);
       }}
     >
-      <option value="">{scope.loading ? "Loading collections…" : scope.error ? "Collections unavailable" : !scope.available.length ? "No collections available" : !remaining.length ? "All collections selected" : "Choose a collection…"}</option>
+      <option value="">{scope.loading ? t("Loading collections…") : scope.error ? t("Collections unavailable") : !scope.available.length ? t("No collections available") : !remaining.length ? t("All collections selected") : t("Choose a collection…")}</option>
       {remaining.map((name) => <option key={name} value={name}>{name}</option>)}
     </Select>
     <div className="flex flex-wrap gap-2">
       {scope.selected.map((name) => <span key={name} className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs">
-        {name}{!scope.loading && !scope.error && !scope.available.includes(name) && " (unavailable)"}
-        <Button type="button" variant="ghost" size="icon" className="h-5 w-5" aria-label={`Remove ${name}`} onClick={() => scope.setSelected(scope.selected.filter((value) => value !== name))}><X className="h-3 w-3" /></Button>
+        {name}{!scope.loading && !scope.error && !scope.available.includes(name) && " " + t("(unavailable)")}
+        <Button type="button" variant="ghost" size="icon" className="h-5 w-5" aria-label={t("Remove {p1}", { p1: name })} onClick={() => scope.setSelected(scope.selected.filter((value) => value !== name))}><X className="h-3 w-3" /></Button>
       </span>)}
     </div>
-    <p id={`${id}-help`} className="text-xs text-muted-foreground">Selected collections fix this agent’s collection authority at launch.</p>
+    <p id={`${id}-help`} className="text-xs text-muted-foreground">{t("Selected collections fix this agent’s collection authority at launch.")}</p>
     {scope.error && <p role="alert" className="text-xs text-destructive">{scope.error}</p>}
-    {!scope.loading && !scope.error && !scope.available.length && <p role="status" className="text-xs text-muted-foreground">No collections are available on the service.</p>}
-    <Button type="button" variant="outline" size="sm" disabled={scope.loading} onClick={scope.refresh}>{scope.error ? "Retry collections" : "Refresh collections"}</Button>
+    {!scope.loading && !scope.error && !scope.available.length && <p role="status" className="text-xs text-muted-foreground">{t("No collections are available on the service.")}</p>}
+    <Button type="button" variant="outline" size="sm" disabled={scope.loading} onClick={scope.refresh}>{scope.error ? t("Retry collections") : t("Refresh collections")}</Button>
   </div>;
 }

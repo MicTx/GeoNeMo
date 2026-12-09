@@ -3,6 +3,9 @@
 
 "use client";
 
+import { issue, LocalError, message, type LocalMessage, type MessageKey } from "@/lib/i18n/messages";
+import { stateLabel } from "@/lib/i18n/states";
+import { useLocale } from "@/components/locale-provider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { components } from "@/lib/generated/schema";
@@ -44,10 +47,11 @@ function validTileSource(source: TileSource, artifactId: string, contentHash: st
 }
 
 export function ShipFindingView({ artifactId, contentHash, metadata }: GkbArtifactViewProps) {
+  const { t, text: localText } = useLocale();
   const extension = (metadata.extensions as Record<string, unknown> | undefined)?.[SHIP_DETECTION_EXTENSION] as Detection | undefined;
   const [job, setJob] = useState<Job | null>(null);
   const [tileSource, setTileSource] = useState<TileSource | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null | LocalMessage>(null);
   const [verified, setVerified] = useState(false);
   const [filter, setFilter] = useState("");
   const [scrollTop, setScrollTop] = useState(0);
@@ -68,16 +72,16 @@ export function ShipFindingView({ artifactId, contentHash, metadata }: GkbArtifa
       try {
         const result = await api<Job>(base, { method: queue ? "POST" : "GET", signal: controller.signal }, String(metadata.project_id));
         if (!active) return;
-        if (result.artifact_id !== artifactId || result.content_hash !== contentHash) throw new Error("Saved finding identity mismatch");
+        if (result.artifact_id !== artifactId || result.content_hash !== contentHash) throw new LocalError(message("Saved finding identity mismatch"));
         if (result.status === "ready") {
           const source = await api<TileSource>(`${base}/tile-source`, {signal: controller.signal}, String(metadata.project_id));
           if (!active) return;
-          if (!validTileSource(source, artifactId, contentHash, result.renderer_revision, base, extension!)) throw new Error("Verified image tiles are unavailable or do not match the saved finding");
+          if (!validTileSource(source, artifactId, contentHash, result.renderer_revision, base, extension!)) throw new LocalError(message("Verified image tiles are unavailable or do not match the saved finding"));
           setTileSource(source);
         }
         setJob(result);
         if (result.status === "queued" || result.status === "running") timer = setTimeout(() => poll(), 2000);
-      } catch (cause) { if (active) setError(cause instanceof Error ? cause.message : "Visualization failed"); }
+      } catch (cause) { if (active) setError(cause instanceof Error ? issue(cause) : message("Visualization failed")); }
     }
     void poll(true);
     return () => { active = false; clearTimeout(timer); controller.abort(); };
@@ -96,29 +100,29 @@ export function ShipFindingView({ artifactId, contentHash, metadata }: GkbArtifa
   const visible = rows.slice(first, first + 22);
   if (!extension || !Array.isArray(candidates)) return null;
   const measures = metadata.measures as Record<string, { value: unknown }> | undefined;
-  const metrics: [string, unknown][] = [
-    ["Retained candidates", extension.total], ["Result completeness", "Verified"],
+  const metrics: [MessageKey, unknown][] = [
+    ["Retained candidates", extension.total], ["Result completeness", t("Verified")],
     ["Score minimum", scores[0]], ["Score median", scores.length ? (scores[Math.floor((scores.length-1)/2)] + scores[Math.floor(scores.length/2)]) / 2 : undefined],
     ["Score mean", scores.length ? scores.reduce((a,b) => a+b, 0)/scores.length : undefined], ["Score maximum", scores.at(-1)],
     ["Catalog cloud cover (%)", measures?.catalog_cloud_cover?.value], ["Accuracy", undefined], ["Calibrated probabilities", undefined], ["Vessel lengths", undefined], ["Observable coverage", undefined],
   ];
   return <Card>
-    <CardHeader><CardTitle>Ship findings</CardTitle></CardHeader>
+    <CardHeader><CardTitle>{t("Ship findings")}</CardTitle></CardHeader>
     <CardContent className="space-y-4">
-      <p>Scores are uncalibrated detector scores. Geometry describes the source footprint.</p>
-      <dl className="grid grid-cols-2 gap-2 text-sm">{metrics.map(([label,value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd>{typeof value === "number" ? Number(value.toFixed(6)) : value == null ? "Unavailable" : String(value)}</dd></div>)}</dl>
-      <p role="status">Visualization {verified ? "complete" : "incomplete"}{!verified && job ? ` · ${job.status}` : ""}</p>
-      {error || job?.error ? <p role="alert">{error ?? job?.error?.message}</p> : null}
-      {(error || job?.status === "failed") && <Button onClick={() => setAttempt(value => value+1)}>Retry visualization</Button>}
+      <p>{t("Scores are uncalibrated detector scores. Geometry describes the source footprint.")}</p>
+      <dl className="grid grid-cols-2 gap-2 text-sm">{metrics.map(([label,value]) => <div key={label}><dt className="text-muted-foreground">{t(label)}</dt><dd>{typeof value === "number" ? Number(value.toFixed(6)) : value == null ? t("Unavailable") : String(value)}</dd></div>)}</dl>
+      <p role="status">{t("Visualization") + " "}{verified ? t("complete") : t("incomplete")}{!verified && job ? ` · ${stateLabel(job.status, t)}` : ""}</p>
+      {error || job?.error ? <p role="alert">{localText(error) ?? job?.error?.message}</p> : null}
+      {(error || job?.status === "failed") && <Button onClick={() => setAttempt(value => value+1)}>{t("Retry visualization")}</Button>}
       {job?.status === "ready" && tileSource && <ShipImageViewer source={tileSource} pixel={pixel} onReady={setVerified} />}
-      {job?.status === "ready" && <a href={`/api/services${base}/artifacts/overview.png`} download>Download full-resolution PNG</a>}
+      {job?.status === "ready" && <a href={`/api/services${base}/artifacts/overview.png`} download>{t("Download full-resolution PNG")}</a>}
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => save(artifactId, candidates, "csv")}>Export all CSV</Button><Button onClick={() => save(artifactId, candidates, "geojson")}>Export all GeoJSON</Button>
-        <input aria-label="Search ship findings" placeholder="Search candidates" value={filter} onChange={event => setFilter(event.target.value)} className="border p-2" />
-        <Button onClick={() => setSort(value => !value)}>{sort ? "Restore result order" : "Sort scores descending"}</Button>
+        <Button onClick={() => save(artifactId, candidates, "csv")}>{t("Export all CSV")}</Button><Button onClick={() => save(artifactId, candidates, "geojson")}>{t("Export all GeoJSON")}</Button>
+        <input aria-label={t("Search ship findings")} placeholder={t("Search candidates")} value={filter} onChange={event => setFilter(event.target.value)} className="border p-2" />
+        <Button onClick={() => setSort(value => !value)}>{sort ? t("Restore result order") : t("Sort scores descending")}</Button>
       </div>
-      <p>{rows.length} of {candidates.length} candidates</p>
-      <div ref={candidateScroll} className="max-h-96 overflow-auto" onScroll={event => setScrollTop(event.currentTarget.scrollTop)}><table className="w-full whitespace-nowrap text-sm"><thead><tr><th>Candidate ID</th><th>Longitude</th><th>Latitude</th><th>Score</th><th>Score type</th></tr></thead><tbody>{first > 0 && <tr aria-hidden="true"><td colSpan={5} style={{height: first * 32}} /></tr>}{visible.map(item => <tr key={item.id} style={{height: 32}}><td><button className="underline" disabled={!tileSource?.candidate_pixels[item.id]} onClick={() => setPixel(tileSource?.candidate_pixels[item.id] ?? null)}>{item.id}</button></td><td>{item.geometry.coordinates[0]}</td><td>{item.geometry.coordinates[1]}</td><td>{item.confidence}</td><td>{item.score_type}</td></tr>)}{first + visible.length < rows.length && <tr aria-hidden="true"><td colSpan={5} style={{height: (rows.length - first - visible.length) * 32}} /></tr>}</tbody></table></div>
+      <p>{t("{p1} of {p2} candidates", { p1: rows.length, p2: candidates.length })}</p>
+      <div ref={candidateScroll} className="max-h-96 overflow-auto" onScroll={event => setScrollTop(event.currentTarget.scrollTop)}><table className="w-full whitespace-nowrap text-sm"><thead><tr><th>{t("Candidate ID")}</th><th>{t("Longitude")}</th><th>{t("Latitude")}</th><th>{t("Score")}</th><th>{t("Score type")}</th></tr></thead><tbody>{first > 0 && <tr aria-hidden="true"><td colSpan={5} style={{height: first * 32}} /></tr>}{visible.map(item => <tr key={item.id} style={{height: 32}}><td><button className="underline" disabled={!tileSource?.candidate_pixels[item.id]} onClick={() => setPixel(tileSource?.candidate_pixels[item.id] ?? null)}>{item.id}</button></td><td>{item.geometry.coordinates[0]}</td><td>{item.geometry.coordinates[1]}</td><td>{item.confidence}</td><td>{item.score_type}</td></tr>)}{first + visible.length < rows.length && <tr aria-hidden="true"><td colSpan={5} style={{height: (rows.length - first - visible.length) * 32}} /></tr>}</tbody></table></div>
     </CardContent>
   </Card>;
 }

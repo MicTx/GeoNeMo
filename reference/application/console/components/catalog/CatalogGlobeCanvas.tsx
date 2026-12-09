@@ -3,6 +3,9 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
+import { issue, LocalError, message, type LocalMessage } from "@/lib/i18n/messages";
+
 import {
   forwardRef,
   useEffect,
@@ -177,8 +180,8 @@ function overlayLayerId(id: string): string {
   return `catalog-image-layer-${encodeURIComponent(id)}`;
 }
 
-function asError(caught: unknown, fallback: string): Error {
-  return caught instanceof Error ? caught : new Error(fallback);
+function asError(caught: unknown, fallback: LocalMessage): Error {
+  return caught instanceof Error ? caught : new LocalError(fallback);
 }
 
 function browserSupportsWebGl(): boolean {
@@ -240,8 +243,8 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
       className = "h-[38rem] min-h-[24rem] w-full",
       startAtWorld = false,
       featureColors = false,
-      ariaLabel = "Interactive catalog footprint globe",
-      fallbackDetails = "Footprint details remain available in the catalog list.",
+      ariaLabel,
+      fallbackDetails,
       onSelect,
       onRendererStatusChange,
       onOverlayError,
@@ -250,6 +253,7 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
     },
     forwardedRef,
   ) {
+    const { t, text: localText } = useLocale();
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<MapLibreMap | null>(null);
     const readyRef = useRef(false);
@@ -264,7 +268,7 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
     const reducedMotionRef = useRef(reducedMotion);
     const overlayIdsRef = useRef<string[]>([]);
     const didAutoFitRef = useRef(false);
-    const [failure, setFailure] = useState<string | null>(null);
+    const [failure, setFailure] = useState<string | LocalMessage | null>(null);
 
     useEffect(() => {
       const map = mapRef.current;
@@ -348,7 +352,7 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
         } catch (caught) {
           onOverlayErrorRef.current?.(
             overlay.id,
-            asError(caught, `Unable to add image overlay ${overlay.id}.`),
+            asError(caught, message("Unable to add image overlay {p1}.", { p1: overlay.id })),
           );
         }
       });
@@ -418,12 +422,12 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
         if (mapRef.current === failedMap) mapRef.current = null;
         failedMap?.remove();
         container.replaceChildren();
-        setFailure(error.message);
+        setFailure(issue(error));
         onStatusRef.current?.("error", error);
       };
       const onContextLost = (event: Event) => {
         event.preventDefault();
-        finishWithError(new Error("The globe's WebGL rendering context was lost."));
+        finishWithError(new LocalError(message("The globe's WebGL rendering context was lost.")));
       };
       const onMapError = (event: MapLibreErrorEvent) => {
         const sourceId = (event as MapLibreErrorEvent & { sourceId?: string }).sourceId;
@@ -435,11 +439,11 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
           overlayIdsRef.current = overlayIdsRef.current.filter((id) => id !== overlayId);
           onOverlayErrorRef.current?.(
             overlayId,
-            asError(event.error, `Unable to load image overlay ${overlayId}.`),
+            asError(event.error, message("Unable to load image overlay {p1}.", { p1: overlayId })),
           );
           return;
         }
-        finishWithError(asError(event.error, "The globe renderer failed."));
+        finishWithError(asError(event.error, message("The globe renderer failed.")));
       };
       const onFootprintClick = (event: MapLayerMouseEvent) => {
         const recordId = event.features?.[0]?.properties?.recordId;
@@ -450,7 +454,7 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
       didAutoFitRef.current = false;
       onStatusRef.current?.("initializing");
       if (!browserSupportsWebGl()) {
-        finishWithError(new Error("WebGL is unavailable in this browser."));
+        finishWithError(new LocalError(message("WebGL is unavailable in this browser.")));
         return;
       }
 
@@ -482,7 +486,7 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
             // their tile indexes before the globe renderer starts consuming them.
             createdMap.setProjection({ type: "vertical-perspective" });
           } catch (caught) {
-            finishWithError(asError(caught, "The globe projection could not be initialized."));
+            finishWithError(asError(caught, message("The globe projection could not be initialized.")));
           }
         });
         createdMap.on("moveend", emitViewport);
@@ -509,7 +513,7 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
         resizeObserver = new ResizeObserver(() => map?.resize());
         resizeObserver.observe(container);
       } catch (caught) {
-        finishWithError(asError(caught, "The globe renderer could not be initialized."));
+        finishWithError(asError(caught, message("The globe renderer could not be initialized.")));
       }
 
       return () => {
@@ -531,14 +535,14 @@ export const CatalogGlobeCanvas = forwardRef<CatalogGlobeCanvasHandle, Props>(
           className={className}
           data-testid="catalog-globe-canvas"
           role="application"
-          aria-label={ariaLabel}
+          aria-label={ariaLabel ?? t("Interactive catalog footprint globe")}
         />
         {failure && (
           <div
             className="absolute inset-0 flex items-center justify-center bg-muted p-6 text-center text-sm text-muted-foreground"
             role="alert"
           >
-            The interactive globe is unavailable. {failure} {fallbackDetails}
+            {t("The interactive globe is unavailable.")} {localText(failure)} {fallbackDetails ?? t("Footprint details remain available in the catalog list.")}
           </div>
         )}
       </div>

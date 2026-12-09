@@ -25,7 +25,7 @@ Supply the locked toolchain image, client wheel, and skills snapshot separately.
 1. Copy the example environment and set its values:
 
    ```bash
-   cp .env.development.example .env.development
+   cp development.env.example .env.development
    chmod 600 .env.development
    ```
 

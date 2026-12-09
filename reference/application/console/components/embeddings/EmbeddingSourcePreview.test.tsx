@@ -12,7 +12,7 @@ import { ServiceApiError } from '@/lib/api';
 vi.mock('@/lib/embedding-previews', async original => ({ ...await original<typeof import('@/lib/embedding-previews')>(), previewCollections: vi.fn(), resolvePreviewSource: vi.fn(), resolvePreviewImage: vi.fn() }));
 const item = { ...fixtureArtifact, locator: { product_name: 'scene.SAFE', chip_col: 0, chip_row: 0, chip_size: 128 } };
 const source = { base: '/v1/media/records/imagery/scene', asset: 'rgb' } as PreviewSource;
-const image = { kind: 'chip' as const, label: 'RGB chip preview · 128 × 128 pixels', tiles: [{url:'/api/services/v1/media/records/imagery/scene/tiles/1/0/0',left:0,top:0,width:200,height:200}] };
+const image = { kind: 'chip' as const, label: { key: 'RGB chip preview · {p1} × {p2} pixels' as const, values: { p1: 128, p2: 128 } }, tiles: [{url:'/api/services/v1/media/records/imagery/scene/tiles/1/0/0',left:0,top:0,width:200,height:200}] };
 let client: QueryClient;
 let intersections: IntersectionObserverCallback[];
 beforeEach(()=>{
@@ -30,7 +30,7 @@ function view(children:React.ReactNode){return render(<QueryClientProvider clien
 it('does not request previews until visible and shares product resolution across cards',async()=>{
   view(<><EmbeddingSourcePreview item={item} layout="grid"/><EmbeddingSourcePreview item={{...item,locator:{...item.locator,chip_col:128}}} layout="grid"/></>);
   expect(previewCollections).not.toHaveBeenCalled();expect(resolvePreviewSource).not.toHaveBeenCalled();
-  show();await waitFor(()=>expect(screen.getAllByRole('img',{name:image.label})).toHaveLength(2));
+  show();await waitFor(()=>expect(screen.getAllByRole('img',{name:'RGB chip preview · 128 × 128 pixels'})).toHaveLength(2));
   expect(previewCollections).toHaveBeenCalledTimes(1);expect(resolvePreviewSource).toHaveBeenCalledTimes(1);expect(resolvePreviewImage).toHaveBeenCalledTimes(2);
 });
 it('keeps document and vector-only fallbacks without making requests',()=>{
@@ -44,7 +44,7 @@ it('shows denied access instead of a static unavailable label',async()=>{
 });
 it('replaces failed image tiles with a useful fallback',async()=>{
   const {container}=view(<EmbeddingSourcePreview item={item} layout="grid"/>);show();
-  await screen.findByRole('img',{name:image.label});fireEvent.error(container.querySelector('img')!);
+  await screen.findByRole('img',{name:'RGB chip preview · 128 × 128 pixels'});fireEvent.error(container.querySelector('img')!);
   expect(screen.getByText('Source image could not be loaded.')).toBeVisible();expect(screen.queryByRole('img')).toBeNull();
 });
 it('cancels source discovery on unmount and never resolves an obsolete chip',async()=>{

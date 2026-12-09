@@ -3,6 +3,8 @@
 
 "use client";
 
+import { message, type LocalMessage, type MessageKey } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, CheckCircle2, FileCode2, Loader2, RefreshCw, Wrench } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
@@ -26,7 +28,7 @@ function Schema({ label, value }: { label: string; value?: Record<string, unknow
 
 function annotationLabels(annotations?: McpToolAnnotations | null) {
   if (!annotations) return [];
-  const labels: string[] = [];
+  const labels: MessageKey[] = [];
   if (annotations.readOnlyHint) labels.push("read only");
   if (annotations.idempotentHint) labels.push("idempotent");
   if (annotations.destructiveHint) labels.push("destructive");
@@ -46,9 +48,10 @@ function CountCard({ label, value, icon: Icon }: { label: string; value: number;
 }
 
 export default function SkillsToolsPage() {
+  const { t, text: localText } = useLocale();
   const [catalog, setCatalog] = useState<McpCatalog | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null | LocalMessage>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -56,7 +59,7 @@ export default function SkillsToolsPage() {
       setCatalog(await api<McpCatalog>("/v1/console/mcp/catalog"));
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "MCP catalog is unavailable");
+      setError(cause instanceof Error ? cause.message : message("MCP catalog is unavailable"));
     } finally {
       setLoading(false);
     }
@@ -66,31 +69,31 @@ export default function SkillsToolsPage() {
 
   return (
     <PageShell
-      eyebrow="MCP inventory"
-      title="Skills & Tools"
-      description="Live capabilities registered by the deployed MCP server. This view follows the catalog automatically as skills and tools are published."
-      actions={<Button variant="outline" size="sm" onClick={() => void refresh()} disabled={loading}>{loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}Refresh</Button>}
+      eyebrow={t("MCP inventory")}
+      title={t("Skills & Tools")}
+      description={t("Live capabilities registered by the deployed MCP server. This view follows the catalog automatically as skills and tools are published.")}
+      actions={<Button variant="outline" size="sm" onClick={() => void refresh()} disabled={loading}>{loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}{t("Refresh")}</Button>}
     >
-      {error && <div role="alert" className="mb-4 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
-      {!catalog && loading && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading live MCP inventory…</div>}
+      {error && <div role="alert" className="mb-4 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">{localText(error)}</div>}
+      {!catalog && loading && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t("Loading live MCP inventory…")}</div>}
       {catalog && (
         <div className="space-y-6">
           <div className="grid gap-3 sm:grid-cols-3">
-            <CountCard label="Skill resources" value={catalog.resources.length} icon={BookOpen} />
-            <CountCard label="Tools" value={catalog.tools.length} icon={Wrench} />
-            <CountCard label="Resource templates" value={catalog.resource_templates.length} icon={FileCode2} />
+            <CountCard label={t("Skill resources")} value={catalog.resources.length} icon={BookOpen} />
+            <CountCard label={t("Tools")} value={catalog.tools.length} icon={Wrench} />
+            <CountCard label={t("Resource templates")} value={catalog.resource_templates.length} icon={FileCode2} />
           </div>
 
           <Card>
             <CardContent className="flex flex-wrap items-center gap-3 pt-4 text-sm">
               <Badge className="border-green-500/40 text-green-600 dark:text-green-400"><CheckCircle2 className="mr-1 h-3 w-3" />{catalog.status}</Badge>
-              <span className="text-muted-foreground">Catalog digest</span>
+              <span className="text-muted-foreground">{t("Catalog digest")}</span>
               <code className="min-w-0 break-all text-xs">{catalog.catalog.digest}</code>
             </CardContent>
           </Card>
 
           <section aria-labelledby="skills-heading">
-            <h2 id="skills-heading" className="mb-3 text-base font-semibold">Skill resources</h2>
+            <h2 id="skills-heading" className="mb-3 text-base font-semibold">{t("Skill resources")}</h2>
             <div className="grid gap-3 lg:grid-cols-2">
               {catalog.resources.map((resource) => (
                 <Card key={resource.uri}>
@@ -102,34 +105,34 @@ export default function SkillsToolsPage() {
                   </CardContent>
                 </Card>
               ))}
-              {!catalog.resources.length && <p className="text-sm text-muted-foreground">No skill resources are registered.</p>}
+              {!catalog.resources.length && <p className="text-sm text-muted-foreground">{t("No skill resources are registered.")}</p>}
             </div>
           </section>
 
           <section aria-labelledby="tools-heading">
-            <h2 id="tools-heading" className="mb-3 text-base font-semibold">Tools</h2>
+            <h2 id="tools-heading" className="mb-3 text-base font-semibold">{t("Tools")}</h2>
             <div className="grid gap-3">
               {catalog.tools.map((tool) => (
                 <Card key={tool.name}>
                   <CardHeader>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <CardTitle>{tool.title || tool.name}</CardTitle>
-                      <div className="flex flex-wrap gap-1">{annotationLabels(tool.annotations).map((label) => <Badge key={label}>{label}</Badge>)}</div>
+                      <div className="flex flex-wrap gap-1">{annotationLabels(tool.annotations).map((label) => <Badge key={label}>{t(label)}</Badge>)}</div>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <code className="text-xs text-primary">{tool.name}</code>
                     {tool.description && <p className="text-sm text-muted-foreground">{tool.description}</p>}
-                    <div className="grid gap-2 lg:grid-cols-2"><Schema label="Input schema" value={tool.inputSchema} /><Schema label="Output schema" value={tool.outputSchema} /></div>
+                    <div className="grid gap-2 lg:grid-cols-2"><Schema label={t("Input schema")} value={tool.inputSchema} /><Schema label={t("Output schema")} value={tool.outputSchema} /></div>
                   </CardContent>
                 </Card>
               ))}
-              {!catalog.tools.length && <p className="text-sm text-muted-foreground">No tools are registered.</p>}
+              {!catalog.tools.length && <p className="text-sm text-muted-foreground">{t("No tools are registered.")}</p>}
             </div>
           </section>
 
           <section aria-labelledby="templates-heading">
-            <h2 id="templates-heading" className="mb-3 text-base font-semibold">Resource templates</h2>
+            <h2 id="templates-heading" className="mb-3 text-base font-semibold">{t("Resource templates")}</h2>
             <div className="grid gap-3">
               {catalog.resource_templates.map((template) => (
                 <Card key={template.uriTemplate}>
@@ -140,7 +143,7 @@ export default function SkillsToolsPage() {
                   </CardContent>
                 </Card>
               ))}
-              {!catalog.resource_templates.length && <p className="text-sm text-muted-foreground">No resource templates are registered.</p>}
+              {!catalog.resource_templates.length && <p className="text-sm text-muted-foreground">{t("No resource templates are registered.")}</p>}
             </div>
           </section>
         </div>

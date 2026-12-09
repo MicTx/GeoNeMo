@@ -3,6 +3,8 @@
 
 "use client";
 
+import { message, type LocalMessage } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { embeddingApi, type EmbeddingSetup } from "@/lib/embedding-api";
 import {
@@ -36,6 +38,7 @@ export function RetrievalWorkbench({
   mode?: "all" | "configuration" | "activity";
   canExecute?: boolean;
 }) {
+  const { t, text: localText } = useLocale();
   const [spaceId, setSpaceId] = useState(contracts.spaces[0]?.id ?? "");
   const [sourceKey, setSourceKey] = useState("");
   const [sources, setSources] = useState<SourcePage>({ items: [] });
@@ -45,7 +48,7 @@ export function RetrievalWorkbench({
   const [setupId, setSetupId] = useState("");
   const [setupError, setSetupError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<string | LocalMessage>("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [original, setOriginal] = useState<Original | null>(null);
@@ -143,7 +146,7 @@ export function RetrievalWorkbench({
         execution_setup_id: setup.id,
         idempotency_key: requestId.current,
       });
-      setNotice(`Embedding request accepted: ${job.id}`);
+      setNotice(message("Embedding request accepted: {p1}", { p1: job.id }));
       setRequestSubmitted(true);
       await reload();
     });
@@ -180,7 +183,7 @@ export function RetrievalWorkbench({
       )}
       {notice && (
         <p role="status" className="break-all">
-          {notice}
+          {localText(notice)}
         </p>
       )}
       {mode !== "activity" && <Card>
@@ -189,14 +192,13 @@ export function RetrievalWorkbench({
         </CardHeader>
         <CardContent className="space-y-3">
           <p>
-            {corpus.counts.sources ?? 0} captured sources · revision{" "}
-            {corpus.revision} ·{" "}
-            {corpus.maintained ? "Maintained membership" : "Fixed membership"}
+            {corpus.counts.sources ?? 0}{" " + t("captured sources · revision {p1} ·", { p1: corpus.revision }) + " "}
+            {corpus.maintained ? t("Maintained membership") : t("Fixed membership")}
           </p>
           <label className="block text-sm">
-            {mode === "configuration" ? "Generation space" : "Embedding space"}
+            {mode === "configuration" ? t("Generation space") : t("Embedding space")}
             <Select
-              aria-label={mode === "configuration" ? "Generation space" : "Embedding space"}
+              aria-label={mode === "configuration" ? t("Generation space") : t("Embedding space")}
               disabled={busy}
               value={spaceId}
               onChange={(event) => {
@@ -206,21 +208,20 @@ export function RetrievalWorkbench({
             >
               {contracts.spaces.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.model} · {item.dimension} dimensions ·{" "}
-                  {item.id.slice(-8)}
+                  {t("{p1} · {p2} dimensions · {p3}", { p1: item.model, p2: item.dimension, p3: item.id.slice(-8) })}
                 </option>
               ))}
             </Select>
           </label>
           <label className="block text-sm">
-            Source
+            {t("Source")}
             <Select
-              aria-label="Corpus source"
+              aria-label={t("Corpus source")}
               value={sourceKey}
               disabled={busy || loading}
               onChange={(event) => setSourceKey(event.target.value)}
             >
-              <option value="">All sources (browse)</option>
+              <option value="">{t("All sources (browse)")}</option>
               {sources.items.map((item) => (
                 <option key={item.source_key} value={item.source_key}>
                   {sourceLabel(item.source)}
@@ -234,20 +235,20 @@ export function RetrievalWorkbench({
               variant="outline"
               onClick={() => void more("sources")}
             >
-              Load more sources
+              {t("Load more sources")}
             </Button>
           )}
           {space?.encoding_enabled && canExecute ? (
             <>
               <label className="block text-sm">
-                Execution setup
+                {t("Execution setup")}
                 <Select
-                  aria-label="Execution setup"
+                  aria-label={t("Execution setup")}
                   value={setupId}
                   disabled={busy}
                   onChange={(event) => setSetupId(event.target.value)}
                 >
-                  <option value="">Choose a setup</option>
+                  <option value="">{t("Choose a setup")}</option>
                   {compatible.map((item) => (
                     <option
                       key={item.id}
@@ -255,7 +256,7 @@ export function RetrievalWorkbench({
                       disabled={!item.available}
                     >
                       {item.name}
-                      {!item.available ? " (unavailable)" : ""}
+                      {!item.available ? " " + t("(unavailable)") : ""}
                     </option>
                   ))}
                 </Select>
@@ -263,27 +264,27 @@ export function RetrievalWorkbench({
               {setup && (
                 <p className="text-sm text-muted-foreground">
                   {setup.profile_name} ·{" "}
-                  {setup.connection_name ?? "Service hosted"}
+                  {setup.connection_name ?? t("Service hosted")}
                   {setup.gateway_name ? ` · ${setup.gateway_name}` : ""}
                 </p>
               )}
               {setupError && (
                 <p className="text-sm">
-                  Execution setups unavailable: {setupError}
+                  {t("Execution setups unavailable:") + " "}{setupError}
                 </p>
               )}
               <PageLink
                 href="/settings/connections#embedding-setups"
                 className="block text-sm underline"
               >
-                Configure execution setups
+                {t("Configure execution setups")}
               </PageLink>
               <div className="flex flex-wrap gap-2">
                 <Button
                   disabled={busy || !sourceKey || !setup?.available}
                   onClick={() => void generate()}
                 >
-                  Generate embedding
+                  {t("Generate embedding")}
                 </Button>
                 {requestSubmitted && (
                   <Button
@@ -292,17 +293,17 @@ export function RetrievalWorkbench({
                     onClick={() => {
                       requestId.current = "";
                       setRequestSubmitted(false);
-                      setNotice("A new request will run the model again.");
+                      setNotice(message("A new request will run the model again."));
                     }}
                   >
-                    Start another request
+                    {t("Start another request")}
                   </Button>
                 )}
               </div>
             </>
           ) : (
             <p className="text-sm">
-              {canExecute ? "This space contains precomputed vectors. Browse and search them without an execution setup." : "Embedding generation is unavailable with read-only access."}
+              {canExecute ? t("This space contains precomputed vectors. Browse and search them without an execution setup.") : t("Embedding generation is unavailable with read-only access.")}
             </p>
           )}
           <Button
@@ -310,27 +311,26 @@ export function RetrievalWorkbench({
             disabled={busy}
             onClick={() => void operate(reload)}
           >
-            Refresh
+            {t("Refresh")}
           </Button>
         </CardContent>
       </Card>}
       {mode !== "configuration" && <Card>
         <CardHeader>
-          <CardTitle>My embedding jobs</CardTitle>
+          <CardTitle>{t("My embedding jobs")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Use Refresh to update job progress and retained artifacts.
+            {t("Use Refresh to update job progress and retained artifacts.")}
           </p>
           {!jobs.items.length && (
-            <p>No jobs owned by this account on this page.</p>
+            <p>{t("No jobs owned by this account on this page.")}</p>
           )}
           {jobs.items.map((job) => (
             <div className="rounded border p-3 text-sm" key={job.id}>
               <p className="break-all">{job.id}</p>
               <p>
-                {job.state} · {job.stage} · {job.artifact_ids?.length ?? 0}{" "}
-                retained artifacts{job.error ? ` · ${job.error}` : ""}
+                {job.state} · {job.stage} · {job.artifact_ids?.length ?? 0}{" " + t("retained artifacts")}{job.error ? ` · ${job.error}` : ""}
               </p>
               {canExecute && <div className="mt-2 flex gap-2">
                 {(job.state === "queued" || job.state === "running") && (
@@ -344,7 +344,7 @@ export function RetrievalWorkbench({
                       })
                     }
                   >
-                    Pause
+                    {t("Pause")}
                   </Button>
                 )}
                 {job.state === "paused" && (
@@ -364,8 +364,8 @@ export function RetrievalWorkbench({
                     }
                   >
                     {job.error === "AMBIGUOUS_PROVIDER_OUTCOME"
-                      ? "Retry inference"
-                      : "Resume"}
+                      ? t("Retry inference")
+                      : t("Resume")}
                   </Button>
                 )}
                 {!["completed", "cancelled", "failed"].includes(job.state) && (
@@ -379,7 +379,7 @@ export function RetrievalWorkbench({
                       })
                     }
                   >
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                 )}
               </div>}
@@ -391,25 +391,25 @@ export function RetrievalWorkbench({
               variant="outline"
               onClick={() => void more("jobs")}
             >
-              Load more job records
+              {t("Load more job records")}
             </Button>
           )}
         </CardContent>
       </Card>}
       {mode === "all" && <Card>
         <CardHeader>
-          <CardTitle>Retained originals</CardTitle>
+          <CardTitle>{t("Retained originals")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {loading ? (
-            <p role="status">Loading corpus…</p>
+            <p role="status">{t("Loading corpus…")}</p>
           ) : (
             !visibleArtifacts.length && (
-              <p>No retained artifacts in this space on the current page.</p>
+              <p>{t("No retained artifacts in this space on the current page.")}</p>
             )
           )}
           <p className="text-sm text-muted-foreground">
-            Retained originals are readable before indexing completes.
+            {t("Retained originals are readable before indexing completes.")}
           </p>
           {visibleArtifacts.map((artifact) => (
             <div
@@ -418,8 +418,8 @@ export function RetrievalWorkbench({
             >
               <p>{sourceLabel(artifact.source)}</p>
               <p>
-                {artifact.origin === "external" ? "Imported" : "Generated"} ·{" "}
-                {artifact.dimension ?? space?.dimension} dimensions
+                {artifact.origin === "external" ? t("Imported") : t("Generated")} ·{" "}
+                {artifact.dimension ?? space?.dimension}{" " + t("dimensions")}
               </p>
               <p className="break-all text-xs">{artifact.artifact_id}</p>
               <Button
@@ -436,7 +436,7 @@ export function RetrievalWorkbench({
                   })
                 }
               >
-                Inspect original
+                {t("Inspect original")}
               </Button>
             </div>
           ))}
@@ -446,20 +446,19 @@ export function RetrievalWorkbench({
               variant="outline"
               onClick={() => void more("artifacts")}
             >
-              Load more artifacts
+              {t("Load more artifacts")}
             </Button>
           )}
           {original && (
             <details open>
-              <summary>Original vector and provenance</summary>
+              <summary>{t("Original vector and provenance")}</summary>
               <p className="text-sm">
-                {original.values.length} components · norm{" "}
-                {Math.sqrt(
+                {t("{p1} components · norm {p2}", { p1: original.values.length, p2: Math.sqrt(
                   original.values.reduce(
                     (sum, value) => sum + value * value,
                     0,
                   ),
-                ).toFixed(6)}
+                ).toFixed(6) })}
               </p>
               <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs">
                 {JSON.stringify(original, null, 2)}

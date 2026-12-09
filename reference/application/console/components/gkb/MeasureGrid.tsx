@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -95,17 +96,18 @@ function exactMeasure(value: unknown) {
 }
 
 export function MeasureGrid({ measures }: { measures: Record<string, unknown> }) {
+  const { t } = useLocale();
   const entries = Object.entries(measures);
   if (entries.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">No measures are recorded.</p>
+      <p className="text-sm text-muted-foreground">{t("No measures are recorded.")}</p>
     );
   }
 
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        Canonical producer-recorded measurements and their methods.
+        {t("Canonical producer-recorded measurements and their methods.")}
       </p>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {entries.map(([name, value]) => {
@@ -128,8 +130,8 @@ export function MeasureGrid({ measures }: { measures: Record<string, unknown> })
                 <Button
                   variant="ghost"
                   size="icon"
-                  title={`Copy ${label}`}
-                  aria-label={`Copy ${label}`}
+                  title={t("Copy {p1}", { p1: label })}
+                  aria-label={t("Copy {p1}", { p1: label })}
                   onClick={() =>
                     navigator.clipboard.writeText(exactMeasure(value))
                   }
@@ -154,7 +156,7 @@ export function MeasureGrid({ measures }: { measures: Record<string, unknown> })
               ) : null}
               {display.method ? (
                 <div className="mt-2 break-words text-[11px] leading-relaxed text-muted-foreground">
-                  <span className="font-medium">Method</span> · {display.method}
+                  <span className="font-medium">{t("Method")}</span> · {display.method}
                 </div>
               ) : null}
             </li>

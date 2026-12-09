@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { statusTelemetryApi as api } from "@/lib/status-telemetry-api";
@@ -16,6 +17,8 @@ import type {
   StatusWindow,
 } from "@/lib/types";
 import { PageLink } from "@/components/capability-gate";
+import { stateLabel } from "@/lib/i18n/states";
+import type { LocaleFormat } from "@/lib/i18n/messages";
 import { PageShell } from "@/components/PageShell";
 import { GpuPanel } from "@/components/status/GpuPanel";
 import { Badge } from "@/components/ui/badge";
@@ -78,8 +81,8 @@ function writeCachedSummary(namespace: string, window: StatusWindow, summary: St
   sessionStorage.setItem(cacheKey(namespace, window), JSON.stringify(value));
 }
 
-function percent(value: number | null) {
-  return value == null ? "—" : `${Math.round(value * 1000) / 10}%`;
+function percent(value: number | null, number: LocaleFormat["number"]) {
+  return value == null ? "—" : number(value, { style: "percent", maximumFractionDigits: 1 });
 }
 
 function StateIcon({ state }: { state: ServiceHealthState }) {
@@ -89,8 +92,9 @@ function StateIcon({ state }: { state: ServiceHealthState }) {
   return <CircleHelp className="h-4 w-4 text-muted-foreground" />;
 }
 
-function stateBadge(state: ServiceHealthState) {
-  return <Badge className={stateStyles[state]}>{state}</Badge>;
+function StateBadge({ state }: { state: ServiceHealthState }) {
+  const { t } = useLocale();
+  return <Badge className={stateStyles[state]}>{stateLabel(state, t)}</Badge>;
 }
 
 function logsHref(
@@ -118,22 +122,23 @@ function ServiceButton({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const { t } = useLocale();
   const state = service.enabled ? service.state : "disabled";
   return (
     <button
-      aria-label={`${service.display_name}: ${state}`}
+      aria-label={t("{p1}: {p2}", { p1: service.display_name, p2: stateLabel(state, t) })}
       className={`flex min-w-0 items-center gap-1.5 rounded-md border px-2 py-1.5 text-left text-xs transition-colors ${
         selected
           ? "border-primary bg-accent text-accent-foreground"
           : "border-border bg-background hover:bg-accent/50"
       }`}
-      title={`${service.display_name} · ${state} · ${service.detail}`}
+      title={t("{p1} · {p2} · {p3}", { p1: service.display_name, p2: stateLabel(state, t), p3: service.detail })}
       type="button"
       onClick={onSelect}
     >
       <StateIcon state={state} />
       <span className="min-w-0 flex-1 truncate font-medium">{service.display_name}</span>
-      <span className="shrink-0 text-[10px] uppercase text-muted-foreground">{state}</span>
+      <span className="shrink-0 text-[10px] uppercase text-muted-foreground">{stateLabel(state, t)}</span>
     </button>
   );
 }
@@ -147,6 +152,7 @@ function ServiceGroup({
   selectedService: string;
   onSelect: (serviceId: string) => void;
 }) {
+  const { t } = useLocale();
   return (
     <section
       className="min-w-0 rounded-md border border-border p-2"
@@ -155,7 +161,7 @@ function ServiceGroup({
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <p className="truncate text-xs font-semibold">{container.display_name}</p>
         <span className={`text-[10px] uppercase ${stateStyles[container.state]}`}>
-          {container.state}
+          {stateLabel(container.state, t)}
         </span>
       </div>
       <div className="grid gap-1">
@@ -173,8 +179,9 @@ function ServiceGroup({
 }
 
 function Timeline({ history }: { history: StatusServiceHistory }) {
+  const { t, intlLocale, number } = useLocale();
   if (!history.timeline.length) {
-    return <p className="text-sm text-muted-foreground">No observations in this window.</p>;
+    return <p className="text-sm text-muted-foreground">{t("No observations in this window.")}</p>;
   }
   const windowStart = Math.min(...history.timeline.map((segment) => Date.parse(segment.start)));
   const windowEnd = Math.max(...history.timeline.map((segment) => Date.parse(segment.end)));
@@ -183,7 +190,7 @@ function Timeline({ history }: { history: StatusServiceHistory }) {
   return (
     <div>
       <div
-        aria-label={`${history.service_id} health timeline`}
+        aria-label={t("{p1} health timeline", { p1: history.service_id })}
         className="flex h-5 overflow-hidden rounded bg-muted"
       >
         {history.timeline.map((segment, index) => {
@@ -196,7 +203,7 @@ function Timeline({ history }: { history: StatusServiceHistory }) {
               key={`${segment.start}-${index}`}
               className={segmentStyles[segment.state]}
               style={{ width: `${width}%` }}
-              title={`${segment.state}: ${new Date(segment.start).toLocaleString()} – ${new Date(segment.end).toLocaleString()}`}
+              title={t("{p1}: {p2} – {p3}", { p1: stateLabel(segment.state, t), p2: new Date(segment.start).toLocaleString(intlLocale), p3: new Date(segment.end).toLocaleString(intlLocale) })}
             />
           );
         })}
@@ -205,7 +212,7 @@ function Timeline({ history }: { history: StatusServiceHistory }) {
         {(["ready", "degraded", "failed", "unknown", "disabled"] as ServiceHealthState[]).map((state) => (
           <span key={state} className="flex items-center gap-1">
             <span className={`h-2 w-2 rounded-full ${segmentStyles[state]}`} />
-            {state} {percent(history.proportions[state])}
+            {stateLabel(state, t)} {percent(history.proportions[state], number)}
           </span>
         ))}
       </div>
@@ -214,6 +221,7 @@ function Timeline({ history }: { history: StatusServiceHistory }) {
 }
 
 export default function StatusPage() {
+  const { t, intlLocale, number } = useLocale();
   const [statusWindow, setStatusWindow] = useState<StatusWindow>("24h");
   const [summary, setSummary] = useState<StatusSummary | null>(null);
   const [selectedService, setSelectedService] = useState("");
@@ -333,8 +341,8 @@ export default function StatusPage() {
 
   return (
     <PageShell
-      title="Status"
-      description="Observed service health, availability, and incident history."
+      title={t("Status")}
+      description={t("Observed service health, availability, and incident history.")}
       actions={
         <>
           <div className="flex rounded-md border border-border p-0.5">
@@ -355,7 +363,7 @@ export default function StatusPage() {
             ) : (
               <RefreshCw className="h-4 w-4" />
             )}
-            Refresh
+            {t("Refresh")}
           </Button>
         </>
       }
@@ -367,8 +375,7 @@ export default function StatusPage() {
             <p>{error}</p>
             {cachedAt && (
               <p className="mt-1 text-xs">
-                Showing the last saved view from {new Date(cachedAt).toLocaleString()}; it is not
-                current.
+                {t("Showing the last saved view from {p1}; it is not current.", { p1: new Date(cachedAt).toLocaleString(intlLocale) })}
               </p>
             )}
           </div>
@@ -379,31 +386,31 @@ export default function StatusPage() {
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
               <Card>
                 <CardHeader className="p-3 pb-1">
-                  <CardTitle className="text-xs">Environment</CardTitle>
+                  <CardTitle className="text-xs">{t("Environment")}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-3 pt-0">
-                  {stateBadge(summary.environment_state)}
+                  <StateBadge state={summary.environment_state} />
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="p-3 pb-1">
-                  <CardTitle className="text-xs">Availability</CardTitle>
+                  <CardTitle className="text-xs">{t("Availability")}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-3 pt-0 text-lg font-semibold">
-                  {percent(summary.availability)}
+                  {percent(summary.availability, number)}
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="p-3 pb-1">
-                  <CardTitle className="text-xs">Coverage</CardTitle>
+                  <CardTitle className="text-xs">{t("Coverage")}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-3 pt-0 text-lg font-semibold">
-                  {percent(summary.coverage)}
+                  {percent(summary.coverage, number)}
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="p-3 pb-1">
-                  <CardTitle className="text-xs">Services</CardTitle>
+                  <CardTitle className="text-xs">{t("Services")}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-3 pt-0 text-lg font-semibold">
                   {serviceCount}
@@ -411,14 +418,14 @@ export default function StatusPage() {
               </Card>
               <Card>
                 <CardHeader className="p-3 pb-1">
-                  <CardTitle className="text-xs">Monitor</CardTitle>
+                  <CardTitle className="text-xs">{t("Monitor")}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex items-center gap-2 p-3 pt-0">
-                  {stateBadge(summary.monitor.stale ? "unknown" : summary.monitor.state)}
+                  <StateBadge state={summary.monitor.stale ? "unknown" : summary.monitor.state} />
                   <p className="text-xs text-muted-foreground">
                     {summary.monitor.last_cycle_at
-                      ? `${summary.monitor.stale ? "Stale" : "Sampled"} ${new Date(summary.monitor.last_cycle_at).toLocaleTimeString()}`
-                      : "No completed cycle"}
+                      ? `${t(summary.monitor.stale ? "Stale" : "Sampled")} ${new Date(summary.monitor.last_cycle_at).toLocaleTimeString(intlLocale)}`
+                      : t("No completed cycle")}
                   </p>
                 </CardContent>
               </Card>
@@ -426,9 +433,9 @@ export default function StatusPage() {
 
             <Card>
               <CardContent className="flex flex-col gap-2 p-3 lg:flex-row lg:items-center">
-                <p className="shrink-0 text-xs font-medium">State distribution</p>
+                <p className="shrink-0 text-xs font-medium">{t("State distribution")}</p>
                 <div
-                  aria-label="Environment state distribution"
+                  aria-label={t("Environment state distribution")}
                   className="flex h-2 flex-1 overflow-hidden rounded bg-muted"
                 >
                   {(["ready", "degraded", "failed", "unknown", "disabled"] as ServiceHealthState[]).map(
@@ -438,7 +445,7 @@ export default function StatusPage() {
                           key={state}
                           className={segmentStyles[state]}
                           style={{ width: `${summary.proportions[state] * 100}%` }}
-                          title={`${state}: ${percent(summary.proportions[state])}`}
+                          title={t("{p1}: {p2}", { p1: stateLabel(state, t), p2: percent(summary.proportions[state], number) })}
                         />
                       ),
                   )}
@@ -448,7 +455,7 @@ export default function StatusPage() {
                     (state) => (
                       <span key={state} className="flex items-center gap-1">
                         <span className={`h-2 w-2 rounded-full ${segmentStyles[state]}`} />
-                        {state} {percent(summary.proportions[state])}
+                        {stateLabel(state, t)} {percent(summary.proportions[state], number)}
                       </span>
                     ),
                   )}
@@ -459,9 +466,9 @@ export default function StatusPage() {
             <Card>
               <CardHeader className="flex-row items-center justify-between p-3 pb-2">
                 <div>
-                  <CardTitle>Live services</CardTitle>
+                  <CardTitle>{t("Live services")}</CardTitle>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Select a service for details and history.
+                    {t("Select a service for details and history.")}
                   </p>
                 </div>
                 <Badge>{serviceCount}</Badge>
@@ -491,21 +498,18 @@ export default function StatusPage() {
                 <CardHeader className="flex-row items-start justify-between">
                   <div>
                     <CardTitle>
-                      {selectedServiceDefinition?.display_name ?? "Service history"}
+                      {selectedServiceDefinition?.display_name ?? t("Service history")}
                     </CardTitle>
                     {selectedServiceDefinition && (
                       <p className="mt-1 font-mono text-xs text-muted-foreground">
                         {selectedServiceDefinition.service_id} ·{" "}
-                        {selectedServiceDefinition.required ? "required" : "optional"}
+                        {selectedServiceDefinition.required ? t("required") : t("optional")}
                       </p>
                     )}
                   </div>
-                  {selectedServiceDefinition &&
-                    stateBadge(
-                      selectedServiceDefinition.enabled
-                        ? selectedServiceDefinition.state
-                        : "disabled",
-                    )}
+                  {selectedServiceDefinition && (
+                    <StateBadge state={selectedServiceDefinition.enabled ? selectedServiceDefinition.state : "disabled"} />
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {selectedServiceDefinition && (
@@ -513,10 +517,10 @@ export default function StatusPage() {
                       <p>{selectedServiceDefinition.detail}</p>
                       <p className="text-xs text-muted-foreground">
                         {selectedServiceDefinition.observed_at
-                          ? `Observed ${new Date(selectedServiceDefinition.observed_at).toLocaleString()}`
-                          : "Not yet observed"}
+                          ? t("Observed {p1}", { p1: new Date(selectedServiceDefinition.observed_at).toLocaleString(intlLocale) })
+                          : t("Not yet observed")}
                         {selectedServiceDefinition.latency_ms != null
-                          ? ` · ${Math.round(selectedServiceDefinition.latency_ms)} ms`
+                          ? t("· {p1} ms", { p1: Math.round(selectedServiceDefinition.latency_ms) })
                           : ""}
                       </p>
                       {selectedServiceDefinition.logs_service_id && (
@@ -528,7 +532,7 @@ export default function StatusPage() {
                             investigationRange,
                           )}
                         >
-                          View related telemetry
+                          {t("View related telemetry")}
                         </PageLink>
                       )}
                     </div>
@@ -536,19 +540,19 @@ export default function StatusPage() {
                   {history ? (
                     <>
                       <div className="flex gap-4 text-sm">
-                        <span>Availability: {percent(history.availability)}</span>
-                        <span>Coverage: {percent(history.coverage)}</span>
+                        <span>{t("Availability:") + " "}{percent(history.availability, number)}</span>
+                        <span>{t("Coverage:") + " "}{percent(history.coverage, number)}</span>
                       </div>
                       <Timeline history={history} />
                       {history.events.length > 0 && (
                         <div>
                           <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-                            Operational events
+                            {t("Operational events")}
                           </h3>
                           <ul className="space-y-2 text-xs">
                             {history.events.map((event, index) => (
                               <li key={event.id || `${event.occurred_at}-${index}`}>
-                                {new Date(event.occurred_at).toLocaleString()} · {event.event_type}
+                                {new Date(event.occurred_at).toLocaleString(intlLocale)} · {event.event_type}
                                 {event.outcome ? ` · ${event.outcome}` : ""}
                               </li>
                             ))}
@@ -558,7 +562,7 @@ export default function StatusPage() {
                     </>
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      {selectedService ? "History unavailable." : "Select a service."}
+                      {selectedService ? t("History unavailable.") : t("Select a service.")}
                     </p>
                   )}
                 </CardContent>
@@ -566,7 +570,7 @@ export default function StatusPage() {
 
               <div className="space-y-4">
                 <Card>
-                  <CardHeader><CardTitle>Recent incidents</CardTitle></CardHeader>
+                  <CardHeader><CardTitle>{t("Recent incidents")}</CardTitle></CardHeader>
                   <CardContent>
                     {incidents.length ? (
                       <ul className="space-y-3 text-sm">
@@ -579,16 +583,16 @@ export default function StatusPage() {
                               </Badge>
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
-                              Opened {new Date(incident.opened_at).toLocaleString()}
+                              {t("Opened {p1}", { p1: new Date(incident.opened_at).toLocaleString(intlLocale) })}
                               {incident.recovered_at
-                                ? ` · recovered ${new Date(incident.recovered_at).toLocaleString()}`
+                                ? t("· recovered {p1}", { p1: new Date(incident.recovered_at).toLocaleString(intlLocale) })
                                 : ""}
                             </p>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-muted-foreground">No incidents found.</p>
+                      <p className="text-sm text-muted-foreground">{t("No incidents found.")}</p>
                     )}
                   </CardContent>
                 </Card>
@@ -598,7 +602,7 @@ export default function StatusPage() {
         ) : (
           <Card>
             <CardContent className="pt-4 text-sm text-muted-foreground">
-              {loading ? "Loading service health…" : "No service health is available."}
+              {loading ? t("Loading service health…") : t("No service health is available.")}
             </CardContent>
           </Card>
         )}

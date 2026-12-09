@@ -3,6 +3,8 @@
 
 "use client";
 
+import { issue, LocalError, message, type LocalMessage } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Eye, EyeOff, Focus, ImagePlus, Loader2, PanelRightOpen, RotateCcw, Trash2 } from "lucide-react";
@@ -26,13 +28,18 @@ const CatalogGlobeCanvas = dynamic(
   () => import("./CatalogGlobeCanvas").then((module) => module.CatalogGlobeCanvas),
   {
     ssr: false,
-    loading: () => (
-      <div className="flex h-[38rem] min-h-[24rem] items-center justify-center rounded-md bg-slate-950 text-sm text-slate-300">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Preparing globe…
-      </div>
-    ),
+    loading: GlobeLoading,
   },
 );
+
+function GlobeLoading() {
+  const { t } = useLocale();
+  return (
+    <div className="flex h-[38rem] min-h-[24rem] items-center justify-center rounded-md bg-slate-950 text-sm text-slate-300">
+      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("Preparing globe…")}
+    </div>
+  );
+}
 
 const SERVICE_PAGE_SIZE = 500;
 const SIDEBAR_PAGE_SIZE = 100;
@@ -113,8 +120,8 @@ function footprintGeoJson(records: readonly CollectionRecord[]) {
   return { collection, bounds, unusableCount: normalized.unusableCount };
 }
 
-function message(error: unknown) {
-  return error instanceof Error ? error.message : "The request failed.";
+function failureText(error: unknown) {
+  return error instanceof Error ? issue(error) : message("The request failed.");
 }
 
 function mapImageCoordinates(coordinates: NonNullable<ReturnType<typeof validateClockwiseImageCorners>>) {
@@ -127,18 +134,19 @@ function mapImageCoordinates(coordinates: NonNullable<ReturnType<typeof validate
 }
 
 export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDetails }: Props) {
+  const { t, intlLocale, text: localText } = useLocale();
   const [records, setRecords] = useState<CollectionRecord[]>([]);
   const [total, setTotal] = useState<number | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("idle");
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | LocalMessage | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [listPage, setListPage] = useState(0);
   const [focusToken, setFocusToken] = useState(0);
   const [rendererStatus, setRendererStatus] = useState<CatalogGlobeRendererStatus>("initializing");
-  const [rendererError, setRendererError] = useState<string | null>(null);
+  const [rendererError, setRendererError] = useState<string | LocalMessage | null>(null);
   const [overlays, setOverlays] = useState<LoadedOverlay[]>([]);
   const [previewLoadingId, setPreviewLoadingId] = useState<string | null>(null);
-  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<string | null | LocalMessage>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const criteriaKey = JSON.stringify(criteria);
   const previousCollection = useRef(collection);
@@ -191,13 +199,13 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
           setRecords(loaded);
           setTotal(response.total);
           cursor = response.next_cursor;
-          if (cursor && seenCursors.has(cursor)) throw new Error("The catalog returned a repeated page cursor.");
+          if (cursor && seenCursors.has(cursor)) throw new LocalError(message("The catalog returned a repeated page cursor."));
           if (cursor) seenCursors.add(cursor);
         } while (cursor);
         setLoadState("complete");
       } catch (error) {
         if (!live || controller.signal.aborted) return;
-        setLoadError(message(error));
+        setLoadError(failureText(error));
         setLoadState(loaded.length ? "partial" : "error");
       }
     };
@@ -220,7 +228,7 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
 
   async function loadPreview(record: CollectionRecord, requestedAsset?: string | null) {
     if (overlays.every((overlay) => overlay.id !== record.id) && overlays.length >= MAX_OVERLAYS) {
-      setPreviewError(`Remove an image before loading another; at most ${MAX_OVERLAYS} can be shown.`);
+      setPreviewError(message("Remove an image before loading another; at most {p1} can be shown.", { p1: MAX_OVERLAYS }));
       return;
     }
     const controller = new AbortController();
@@ -228,7 +236,7 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
     setPreviewError(null);
     try {
       const capability = await api.getMediaCapability(controller.signal);
-      if (capability === "unavailable") throw new Error("Media previews are not available from this service.");
+      if (capability === "unavailable") throw new LocalError(message("Media previews are not available from this service."));
       const source = await api.inspectCollectionMedia(record.id, requestedAsset, controller.signal);
       const assetId = requestedAsset ?? source.default_inspection_asset_id ?? source.preview_asset_id ?? source.assets[0]?.id ?? null;
       const corners = await api.inspectCollectionCornerPixels(
@@ -245,7 +253,7 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
         corners.bottomLeft.lonlat,
       ]);
       if (!coordinates) {
-        throw new Error("This image does not expose four valid geographic corner coordinates, so it cannot be placed accurately.");
+        throw new LocalError(message("This image does not expose four valid geographic corner coordinates, so it cannot be placed accurately."));
       }
       const overlay: LoadedOverlay = {
         id: record.id,
@@ -258,7 +266,7 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
       };
       setOverlays((current) => [...current.filter((item) => item.id !== record.id), overlay]);
     } catch (error) {
-      setPreviewError(message(error));
+      setPreviewError(failureText(error));
     } finally {
       setPreviewLoadingId(null);
     }
@@ -267,25 +275,25 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
   const selectedOverlay = selectedId ? overlays.find((overlay) => overlay.id === selectedId) : undefined;
   const focusRequest = selectedBounds ? { bounds: selectedBounds, token: focusToken } : null;
 
-  if (!active) return <section className="hidden" aria-label="Catalog globe explorer" />;
+  if (!active) return <section className="hidden" aria-label={t("Catalog globe explorer")} />;
 
   return (
-    <section aria-label="Catalog globe explorer">
+    <section aria-label={t("Catalog globe explorer")}>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Badge>{records.length.toLocaleString()} loaded</Badge>
-        {total !== null && <span>of {total.toLocaleString()}</span>}
-        <span>{spatial.bounds.size.toLocaleString()} mapped</span>
-        <span>{spatial.collection.features.length.toLocaleString()} footprint boxes</span>
-        {spatial.unusableCount > 0 && <span>{spatial.unusableCount.toLocaleString()} unmapped</span>}
-        {loadState === "loading" && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-label="Loading entire catalog" />}
-        {loadState === "complete" && <span className="text-emerald-500">Entire matching catalog loaded</span>}
+        <Badge>{t("{p1} loaded", { p1: records.length.toLocaleString(intlLocale) })}</Badge>
+        {total !== null && <span>{t("of {p1}", { p1: total.toLocaleString(intlLocale) })}</span>}
+        <span>{t("{p1} mapped", { p1: spatial.bounds.size.toLocaleString(intlLocale) })}</span>
+        <span>{t("{p1} footprint boxes", { p1: spatial.collection.features.length.toLocaleString(intlLocale) })}</span>
+        {spatial.unusableCount > 0 && <span>{t("{p1} unmapped", { p1: spatial.unusableCount.toLocaleString(intlLocale) })}</span>}
+        {loadState === "loading" && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-label={t("Loading entire catalog")} />}
+        {loadState === "complete" && <span className="text-emerald-500">{t("Entire matching catalog loaded")}</span>}
       </div>
 
       {(loadState === "partial" || loadState === "error") && (
         <div role="alert" className="mb-2 flex items-center justify-between gap-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-2 text-sm">
-          <span>Loading stopped after {records.length.toLocaleString()} records: {loadError}</span>
+          <span>{t("Loading stopped after {p1} records:", { p1: records.length.toLocaleString(intlLocale) }) + " "}{localText(loadError)}</span>
           <Button size="sm" variant="outline" onClick={() => setReloadToken((token) => token + 1)}>
-            <RotateCcw className="h-4 w-4" /> Retry search
+            <RotateCcw className="h-4 w-4" />{" " + t("Retry search")}
           </Button>
         </div>
       )}
@@ -300,21 +308,21 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
             onSelect={selectRecord}
             onRendererStatusChange={(status, error) => {
               setRendererStatus(status);
-              setRendererError(error?.message ?? null);
+              setRendererError(error ? issue(error) : null);
             }}
-            onOverlayError={(_id, error) => setPreviewError(error.message)}
+            onOverlayError={(_id, error) => setPreviewError(issue(error))}
           />
           {rendererStatus === "error" && (
             <div role="alert" className="absolute inset-x-4 top-4 rounded-md border border-amber-500/60 bg-slate-950/95 p-3 text-sm text-slate-100">
-              Globe rendering is unavailable{rendererError ? `: ${rendererError}` : "."} The footprint list and details remain usable.
+              {t("Globe rendering is unavailable")}{rendererError ? `: ${localText(rendererError)}` : "."}{" " + t("The footprint list and details remain usable.")}
             </div>
           )}
         </div>
 
-        <aside className="flex min-h-0 flex-col border-l border-border bg-background" aria-label="Footprint details">
+        <aside className="flex min-h-0 flex-col border-l border-border bg-background" aria-label={t("Footprint details")}>
           <div className="border-b border-border p-3">
-            <h2 className="font-medium">Footprints</h2>
-            <p className="text-xs text-muted-foreground">Bounding boxes load by default. Image data loads only when requested.</p>
+            <h2 className="font-medium">{t("Footprints")}</h2>
+            <p className="text-xs text-muted-foreground">{t("Bounding boxes load by default. Image data loads only when requested.")}</p>
           </div>
 
           {selected ? (
@@ -325,15 +333,15 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" disabled={!selectedBounds} onClick={() => setFocusToken((token) => token + 1)}>
-                  <Focus className="h-4 w-4" /> Focus
+                  <Focus className="h-4 w-4" />{" " + t("Focus")}
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => onOpenDetails(selected)}>
-                  <PanelRightOpen className="h-4 w-4" /> Details
+                  <PanelRightOpen className="h-4 w-4" />{" " + t("Details")}
                 </Button>
                 {!selectedOverlay && (
                   <Button size="sm" onClick={() => void loadPreview(selected)} disabled={previewLoadingId === selected.id}>
                     {previewLoadingId === selected.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
-                    Load data
+                    {t("Load data")}
                   </Button>
                 )}
               </div>
@@ -346,7 +354,7 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
                     </Select>
                   )}
                   <label className="block text-xs">
-                    Opacity {Math.round((selectedOverlay.opacity ?? 0.75) * 100)}%
+                    {t("Opacity") + " "}{Math.round((selectedOverlay.opacity ?? 0.75) * 100)}%
                     <input
                       className="mt-1 w-full"
                       type="range"
@@ -360,18 +368,18 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
                   <div className="flex gap-2">
                     <Button size="sm" variant="outline" onClick={() => setOverlays((current) => current.map((item) => item.id === selected.id ? { ...item, visible: item.visible === false } : item))}>
                       {selectedOverlay.visible === false ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-                      {selectedOverlay.visible === false ? "Show" : "Hide"}
+                      {selectedOverlay.visible === false ? t("Show") : t("Hide")}
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => setOverlays((current) => current.filter((item) => item.id !== selected.id))}>
-                      <Trash2 className="h-4 w-4" /> Remove
+                      <Trash2 className="h-4 w-4" />{" " + t("Remove")}
                     </Button>
                   </div>
                 </div>
               )}
-              {previewError && <p role="alert" className="text-xs text-amber-500">{previewError}</p>}
+              {previewError && <p role="alert" className="text-xs text-amber-500">{localText(previewError)}</p>}
             </div>
           ) : (
-            <p className="border-b border-border p-3 text-sm text-muted-foreground">Select a footprint on the globe or in the list.</p>
+            <p className="border-b border-border p-3 text-sm text-muted-foreground">{t("Select a footprint on the globe or in the list.")}</p>
           )}
 
           <div className="min-h-0 flex-1 overflow-y-auto">
@@ -385,15 +393,15 @@ export function CatalogGlobeWorkspace({ active, collection, criteria, onOpenDeta
                   className={`block w-full border-b border-border px-3 py-2 text-left hover:bg-muted/60 ${selectedId === record.id ? "bg-secondary" : ""}`}
                 >
                   <span className="block truncate text-sm">{record.caption || record.filename}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{mapped ? "Mapped footprint" : "No usable footprint"} · {record.id}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{mapped ? t("Mapped footprint") : t("No usable footprint")} · {record.id}</span>
                 </button>
               );
             })}
           </div>
           <div className="flex items-center justify-between border-t border-border p-2 text-xs">
-            <Button size="sm" variant="ghost" disabled={listPage === 0} onClick={() => setListPage((page) => page - 1)}>Previous</Button>
-            <span>Page {listPage + 1} of {pageCount}</span>
-            <Button size="sm" variant="ghost" disabled={listPage >= pageCount - 1} onClick={() => setListPage((page) => page + 1)}>Next</Button>
+            <Button size="sm" variant="ghost" disabled={listPage === 0} onClick={() => setListPage((page) => page - 1)}>{t("Previous")}</Button>
+            <span>{t("Page") + " "}{listPage + 1}{" " + t("of") + " "}{pageCount}</span>
+            <Button size="sm" variant="ghost" disabled={listPage >= pageCount - 1} onClick={() => setListPage((page) => page + 1)}>{t("Next")}</Button>
           </div>
         </aside>
       </div>

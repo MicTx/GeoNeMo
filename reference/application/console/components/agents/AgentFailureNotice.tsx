@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { useState } from "react";
 import { AlertTriangle, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ export function AgentFailureNotice({ failure, instanceId, deploymentId, current 
   deploymentId: string;
   current?: boolean;
 }) {
+  const { t, intlLocale } = useLocale();
   const [copyStatus, setCopyStatus] = useState("");
   const diagnostics = [
     `Reason: ${failure.summary}`,
@@ -35,13 +37,13 @@ export function AgentFailureNotice({ failure, instanceId, deploymentId, current 
     }
   }
 
-  return <section role={current ? "alert" : undefined} aria-label="Failure explanation" className="space-y-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
-    <div className="flex items-center gap-2 font-semibold text-destructive"><AlertTriangle aria-hidden="true" className="h-4 w-4" />{current ? "Agent needs attention" : "Task failure"}</div>
+  return <section role={current ? "alert" : undefined} aria-label={t("Failure explanation")} className="space-y-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
+    <div className="flex items-center gap-2 font-semibold text-destructive"><AlertTriangle aria-hidden="true" className="h-4 w-4" />{current ? t("Agent needs attention") : t("Task failure")}</div>
     <p className="font-medium">{failure.summary}</p>
-    <p><span className="font-medium">Next step: </span>{failure.recovery}</p>
-    <p className="text-xs text-muted-foreground">Failed stage: {failure.stage}{failure.occurred_at && <> · <time dateTime={failure.occurred_at}>{new Date(failure.occurred_at).toLocaleString()}</time></>}</p>
-    <Button type="button" variant="outline" size="sm" onClick={() => void copyDiagnostics()}><Copy aria-hidden="true" className="h-3.5 w-3.5" />Copy diagnostics</Button>
+    <p><span className="font-medium">{t("Next step:") + " "}</span>{failure.recovery}</p>
+    <p className="text-xs text-muted-foreground">{t("Failed stage: {p1}", { p1: failure.stage })}{failure.occurred_at && <> · <time dateTime={failure.occurred_at}>{new Date(failure.occurred_at).toLocaleString(intlLocale)}</time></>}</p>
+    <Button type="button" variant="outline" size="sm" onClick={() => void copyDiagnostics()}><Copy aria-hidden="true" className="h-3.5 w-3.5" />{t("Copy diagnostics")}</Button>
     {copyStatus && <p role="status" className="text-xs">{copyStatus}</p>}
-    <details><summary className="cursor-pointer text-xs font-medium">Diagnostic details</summary><pre className="mt-2 whitespace-pre-wrap break-all text-xs text-muted-foreground">{diagnostics}</pre></details>
+    <details><summary className="cursor-pointer text-xs font-medium">{t("Diagnostic details")}</summary><pre className="mt-2 whitespace-pre-wrap break-all text-xs text-muted-foreground">{diagnostics}</pre></details>
   </section>;
 }

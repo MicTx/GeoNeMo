@@ -5,6 +5,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # GeoNeMo Toolkit
 
+English · [简体中文](README.zh-CN.md)
+
 **Make your agent a Geospatial Agent.**
 
 The GeoNeMo Toolkit turns general-purpose AI agents into Geospatial Agents. It gives them
@@ -25,7 +27,10 @@ and work at scale.
 ## See it in the Agent Console
 
 The Agent Console is the reference application for working with Geospatial Agents: launch
-and observe agents, and browse the knowledge and reports they produce.
+and observe agents, and browse the knowledge and reports they produce. Use the language selector in the
+sidebar on desktop or in the header on mobile to switch between English and Simplified
+Chinese. Your choice is saved in the browser; it does not translate records or change
+requests in progress.
 
 <p align="center">
   <a href="https://nvidia.github.io/GeoNeMo/use/gkb.html"><img src="docs/_static/screenshots/console-gkb-map.png" width="100%" alt="The Agent Console's GKB map: the footprints of findings over the San Francisco Bay Area, colored by the agent that produced them"></a>
@@ -130,4 +135,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report security vulnerabilities as descr
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE); see also [NOTICE](NOTICE). [LICENSING.md](LICENSING.md) lists the licenses and notices of vendored third-party material.
+The upstream GeoNeMo Toolkit remains licensed under the [Apache License 2.0](LICENSE);
+see [NOTICE](NOTICE). [LICENSING.md](LICENSING.md) explains the separate
+[PolyForm Noncommercial 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.txt) grant for the
+publisher’s original localization additions and lists third-party notices.

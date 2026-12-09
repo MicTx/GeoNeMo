@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import Link from "next/link";
 import { createContext, useCallback, useContext, type ComponentProps, type ReactNode } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
@@ -58,11 +59,6 @@ export function PageLink({ href, fallback = null, ...props }: ComponentProps<typ
   return available(href) ? <Link href={href} {...props} /> : <>{fallback}</>;
 }
 
-function list(names: readonly string[]) {
-  const labels = names.map(capabilityLabel);
-  return labels.length < 2 ? labels.join("") : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
-}
-
 /**
  * Renders the page at `pathname` only when the deployment provides what it needs, so a
  * page reached directly for an absent capability says so instead of failing.
@@ -73,23 +69,25 @@ export function CapabilityGate({ pathname, deployment, onRetry, children }: {
   onRetry: () => void;
   children: React.ReactNode;
 }) {
+  const { t, list } = useLocale();
+  const labels = (names: readonly string[]) => list(names.map((name) => capabilityLabel(name, t)));
   const requires = pageRequirements(pathname);
   if (requires.length === 0) return <>{children}</>;
   if (deployment.status === "loading") {
     return (
-      <PageShell title="Checking this deployment">
+      <PageShell title={t("Checking this deployment")}>
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Checking what this deployment provides…
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t("Checking what this deployment provides…")}
         </p>
       </PageShell>
     );
   }
   if (deployment.status === "unavailable") {
     return (
-      <PageShell title="Availability unknown" description="The console could not read what this deployment provides.">
+      <PageShell title={t("Availability unknown")} description={t("The console could not read what this deployment provides.")}>
         <div role="alert" className="space-y-3 text-sm">
-          <p>This page needs the {list(requires)}. Service discovery is unavailable, so the console cannot confirm that this deployment provides it.</p>
-          <Button variant="outline" size="sm" onClick={onRetry}><RefreshCw className="h-4 w-4" />Retry</Button>
+          <p>{t("This page needs the {p1}. Service discovery is unavailable, so the console cannot confirm that this deployment provides it.", { p1: labels(requires) })}</p>
+          <Button variant="outline" size="sm" onClick={onRetry}><RefreshCw className="h-4 w-4" />{t("Retry")}</Button>
         </div>
       </PageShell>
     );
@@ -97,10 +95,10 @@ export function CapabilityGate({ pathname, deployment, onRetry, children }: {
   const missing = missingCapabilities(deployment.capabilities, requires);
   if (missing.length === 0) return <>{children}</>;
   return (
-    <PageShell title="Not available in this deployment">
+    <PageShell title={t("Not available in this deployment")}>
       <div className="space-y-3 text-sm">
-        <p>This page needs the {list(missing)}, which this deployment does not provide.</p>
-        <Link href="/" className="text-primary hover:underline">Go to the overview</Link>
+        <p>{t("This page needs the {p1}, which this deployment does not provide.", { p1: labels(missing) })}</p>
+        <Link href="/" className="text-primary hover:underline">{t("Go to the overview")}</Link>
       </div>
     </PageShell>
   );

@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { useMemo, useState } from "react";
 import { Copy, ExternalLink } from "lucide-react";
 import type { GkbReferenceDescriptor } from "@/lib/types";
@@ -104,8 +105,9 @@ function TreeNode({
   pages: Record<string, number>;
   setPages: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 }) {
+  const { t } = useLocale();
   if (depth > MAX_DEPTH) {
-    return <div className="text-xs text-amber-700">Depth limit reached at {path}.</div>;
+    return <div className="text-xs text-amber-700">{t("Depth limit reached at") + " "}{path}.</div>;
   }
   const reference = references.get(path);
   if (Array.isArray(value)) {
@@ -114,13 +116,13 @@ function TreeNode({
       <details open={depth < 2} className="border-l border-border pl-3">
         <summary className="cursor-pointer py-1 text-xs font-medium">
           <span className="inline-flex items-center gap-2">
-            Array({value.length}){" "}
+            {t("Array({p1})", { p1: value.length }) + " "}
             <code className="text-[10px] text-muted-foreground">{path}</code>
             <CopyButton
-              label={`Copy subtree at ${path}`}
+              label={t("Copy subtree at {p1}", { p1: path })}
               value={() => JSON.stringify(value, null, 2)}
             />
-            <CopyButton label={`Copy JSON path ${path}`} value={path} />
+            <CopyButton label={t("Copy JSON path {p1}", { p1: path })} value={path} />
           </span>
         </summary>
         <div className="space-y-1">
@@ -145,7 +147,7 @@ function TreeNode({
                 setPages((current) => ({ ...current, [path]: count + ARRAY_PAGE }))
               }
             >
-              Show next {Math.min(ARRAY_PAGE, value.length - count)}
+              {t("Show next") + " "}{Math.min(ARRAY_PAGE, value.length - count)}
             </Button>
           )}
         </div>
@@ -157,13 +159,13 @@ function TreeNode({
       <details open={depth < 2} className="border-l border-border pl-3">
         <summary className="cursor-pointer py-1 text-xs font-medium">
           <span className="inline-flex items-center gap-2">
-            Object({Object.keys(value as Record<string, unknown>).length}){" "}
+            {t("Object({p1})", { p1: Object.keys(value as Record<string, unknown>).length }) + " "}
             <code className="text-[10px] text-muted-foreground">{path}</code>
             <CopyButton
-              label={`Copy subtree at ${path}`}
+              label={t("Copy subtree at {p1}", { p1: path })}
               value={() => JSON.stringify(value, null, 2)}
             />
-            <CopyButton label={`Copy JSON path ${path}`} value={path} />
+            <CopyButton label={t("Copy JSON path {p1}", { p1: path })} value={path} />
           </span>
         </summary>
         <dl className="space-y-1">
@@ -197,25 +199,26 @@ function TreeNode({
           rel={reference.external ? "noopener noreferrer" : undefined}
           className="inline-flex shrink-0 items-center gap-1 text-primary hover:underline"
         >
-          Open
+          {t("Open")}
           {reference.external && (
-            <span className="text-[10px] font-medium uppercase">External</span>
+            <span className="text-[10px] font-medium uppercase">{t("External")}</span>
           )}
           <ExternalLink aria-hidden="true" className="h-3 w-3" />
         </a>
       ) : null}
-      <CopyButton label={`Copy value at ${path}`} value={text} />
-      <CopyButton label={`Copy JSON path ${path}`} value={path} />
+      <CopyButton label={t("Copy value at {p1}", { p1: path })} value={text} />
+      <CopyButton label={t("Copy JSON path {p1}", { p1: path })} value={path} />
     </div>
   );
 }
 
 function RawJsonFallback({ data }: { data: unknown }) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   return (
     <details onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary className="cursor-pointer text-xs text-muted-foreground">
-        Raw JSON fallback
+        {t("Raw JSON fallback")}
       </summary>
       {open && (
         <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded bg-muted p-3 text-xs">
@@ -233,6 +236,7 @@ export function ArbitraryDataExplorer({
   data: unknown;
   references: GkbReferenceDescriptor[];
 }) {
+  const { t, intlLocale } = useLocale();
   const [search, setSearch] = useState("");
   const [pages, setPages] = useState<Record<string, number>>({});
   const inspection = useMemo(() => inspectTree(data), [data]);
@@ -258,25 +262,24 @@ export function ArbitraryDataExplorer({
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search keys, values, or JSON paths"
-          aria-label="Search arbitrary artifact data"
+          placeholder={t("Search keys, values, or JSON paths")}
+          aria-label={t("Search arbitrary artifact data")}
         />
         <Button
           variant="outline"
           size="icon"
-          title="Copy complete metadata JSON"
+          title={t("Copy complete metadata JSON")}
           onClick={() => navigator.clipboard.writeText(JSON.stringify(data, null, 2))}
         >
           <Copy className="h-4 w-4" />
         </Button>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        {inspection.nodes.toLocaleString()} interactive nodes · arrays page by {ARRAY_PAGE}
+        {t("{p1} interactive nodes · arrays page by", { p1: inspection.nodes.toLocaleString(intlLocale) }) + " "}{ARRAY_PAGE}
       </p>
       {inspection.exceeded && (
         <div className="rounded border border-amber-400/50 bg-amber-500/10 p-2 text-xs">
-          Interactive traversal stopped at depth {MAX_DEPTH} or {MAX_NODES.toLocaleString()} nodes.
-          The raw JSON and download remain complete.
+          {t("Interactive traversal stopped at depth") + " "}{MAX_DEPTH}{" " + t("or {p1} nodes. The raw JSON and download remain complete.", { p1: MAX_NODES.toLocaleString(intlLocale) })}
         </div>
       )}
       {search ? (
@@ -287,12 +290,11 @@ export function ArbitraryDataExplorer({
               <div className="break-all">{searchValueText(value)}</div>
             </div>
           ))}
-          {filtered.length === 0 && <p className="text-xs text-muted-foreground">No matches.</p>}
+          {filtered.length === 0 && <p className="text-xs text-muted-foreground">{t("No matches.")}</p>}
         </div>
       ) : inspection.exceeded ? (
         <p className="text-xs text-muted-foreground">
-          Interactive tree unavailable within the bounded explorer limits. Use search, raw JSON,
-          copy, or the metadata download.
+          {t("Interactive tree unavailable within the bounded explorer limits. Use search, raw JSON, copy, or the metadata download.")}
         </p>
       ) : (
         <div className="max-h-[42rem] overflow-auto">

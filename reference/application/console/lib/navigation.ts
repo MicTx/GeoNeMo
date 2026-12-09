@@ -4,9 +4,10 @@
 import { Activity, Bot, BookOpen, Boxes, CircleGauge, Database, FileJson, LockKeyhole, MessagesSquare, Radar, Route, Upload, Wrench, type LucideIcon } from "lucide-react";
 import { CAPABILITY, availableCapabilities, missingCapabilities } from "@/lib/capabilities";
 import type { Discovery } from "@/lib/types";
+import { english, type MessageKey, type Translator } from "@/lib/i18n/messages";
 import { CONSOLE_PLUGINS, enabledPlugins, type ConsolePlugin } from "@/plugins/registry";
 
-export interface NavItem { href: string; label: string; icon: LucideIcon; external?: boolean }
+export interface NavItem { href: string; label: string; icon: LucideIcon; external?: boolean; messageKey?: MessageKey }
 export interface NavGroup { title: string; items: NavItem[] }
 
 interface PageRequirement { path: string; requires: readonly string[] }
@@ -29,7 +30,7 @@ const PAGES: readonly PageRequirement[] = [
   { path: "/settings/connections", requires: [CAPABILITY.inferenceConnections] },
 ];
 
-const GROUPS: readonly NavGroup[] = [
+const GROUPS = [
   { title: "Service plane", items: [
     { href: "/", label: "Overview", icon: CircleGauge },
     { href: "/status", label: "Status", icon: Activity },
@@ -48,7 +49,7 @@ const GROUPS: readonly NavGroup[] = [
     { href: "/agents/monitoring", label: "Monitoring", icon: Activity },
     { href: "/agents/chat", label: "Chat", icon: MessagesSquare },
   ] },
-];
+] satisfies { title: MessageKey; items: (Omit<NavItem, "label"> & { label: MessageKey })[] }[];
 
 function within(pathname: string, path: string) {
   return pathname === path || pathname.startsWith(`${path}/`);
@@ -95,9 +96,14 @@ export function hrefAvailable(
 export function navigationFor(
   capabilities: ReadonlySet<string>,
   plugins: readonly ConsolePlugin[] = CONSOLE_PLUGINS,
+  t: Translator = english.t,
 ): NavGroup[] {
   const useCases = enabledPlugins(capabilities, plugins).flatMap((plugin) => plugin.navigation ?? []);
-  return [...GROUPS, { title: "Use cases", items: useCases }]
+  const groups = GROUPS.map((group) => ({
+    title: t(group.title),
+    items: group.items.map((item) => ({ ...item, label: t(item.label) })),
+  }));
+  return [...groups, { title: t("Use cases"), items: useCases.map((item) => item.messageKey ? { ...item, label: t(item.messageKey) } : item) }]
     .map((group) => ({
       title: group.title,
       items: group.items.filter((item) => pageAvailable(item.href, capabilities, plugins)),
@@ -123,12 +129,12 @@ function publicHttpUrl(endpoint: string | null | undefined) {
 }
 
 /** Account settings and the browser UIs discovery advertises. */
-export function serviceNavigation(discovery: Discovery | null): NavItem[] {
+export function serviceNavigation(discovery: Discovery | null, t: Translator = english.t): NavItem[] {
   const items: NavItem[] = [];
   if (availableCapabilities(discovery).has(CAPABILITY.inferenceConnections)) {
-    items.push({ href: "/settings/connections", label: "My connections", icon: Route });
+    items.push({ href: "/settings/connections", label: t("My connections"), icon: Route });
   }
-  items.push({ href: "/settings/access", label: "External access", icon: LockKeyhole });
+  items.push({ href: "/settings/access", label: t("External access"), icon: LockKeyhole });
   const phoenixEndpoint = discovery?.endpoints.phoenix;
   const phoenix = publicHttpUrl(phoenixEndpoint);
   if (phoenix) {
@@ -139,6 +145,6 @@ export function serviceNavigation(discovery: Discovery | null): NavItem[] {
       external: true,
     });
   }
-  items.push({ href: "/api/services/openapi.json", label: "OpenAPI schema", icon: FileJson, external: true });
+  items.push({ href: "/api/services/openapi.json", label: t("OpenAPI schema"), icon: FileJson, external: true });
   return items;
 }

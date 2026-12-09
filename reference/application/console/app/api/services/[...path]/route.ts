@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { serviceBaseUrl } from "@/lib/runtime";
+import { withoutLocaleCookie } from "@/lib/i18n/locale";
 import {
   FORWARDED_RESPONSE_HEADERS,
   isAllowed,
@@ -58,7 +59,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   upstream.search = request.nextUrl.search;
   const headers = new Headers();
   for (const name of FORWARDED_HEADERS) {
-    const value = request.headers.get(name);
+    const value = name === "cookie" ? withoutLocaleCookie(request.headers.get(name)) : request.headers.get(name);
     if (value) headers.set(name, value);
   }
   const correlationId = request.headers.get("x-correlation-id") || randomUUID();

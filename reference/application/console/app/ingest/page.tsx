@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import { useState } from "react";
 import Link from "next/link";
 import { Loader2, Upload } from "lucide-react";
@@ -28,6 +29,7 @@ type IngestEvent =
   | { type: "error"; error: string };
 
 export default function IngestPage() {
+  const { t } = useLocale();
   const pageAvailable = usePageAvailable();
   const [path, setPath] = useState("");
   const [batchSize, setBatchSize] = useState(16);
@@ -66,13 +68,13 @@ export default function IngestPage() {
 
   return (
     <PageShell
-      title="Ingest"
-      description="Register image records from a server directory in the catalog."
+      title={t("Ingest")}
+      description={t("Register image records from a server directory in the catalog.")}
     >
       <div className="mx-auto max-w-2xl space-y-4">
         <div className="space-y-2">
-          <label className="block text-sm text-muted-foreground">Directory path (on the server)</label>
-          <Input
+          <label htmlFor="ingest-directory" className="block text-sm text-muted-foreground">{t("Directory path (on the server)")}</label>
+          <Input id="ingest-directory"
             value={path}
             onChange={(event) => setPath(event.target.value)}
             placeholder="data/images"
@@ -80,8 +82,8 @@ export default function IngestPage() {
         </div>
         <div className="flex items-end gap-4">
           <div>
-            <label className="mb-1 block text-sm text-muted-foreground">Batch size</label>
-            <Input
+            <label htmlFor="ingest-batch-size" className="mb-1 block text-sm text-muted-foreground">{t("Batch size")}</label>
+            <Input id="ingest-batch-size"
               type="number"
               min={1}
               max={64}
@@ -92,20 +94,20 @@ export default function IngestPage() {
           </div>
           <label className="flex items-center gap-2 pb-2 text-sm">
             <input type="checkbox" checked={replaceExisting} onChange={(event) => setReplaceExisting(event.target.checked)} />
-            Replace existing catalog records
+            {t("Replace existing catalog records")}
           </label>
           <Button onClick={run} disabled={running || !path.trim()} className="ml-auto">
             {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            Ingest
+            {t("Ingest")}
           </Button>
         </div>
 
         <p className="text-sm text-muted-foreground">
-          Ingest records catalog facts.
+          {t("Ingest records catalog facts.")}
           {pageAvailable("/embeddings") && (
             <>
-              {" "}Generate and search embeddings in{" "}
-              <Link href="/embeddings" className="underline">Embeddings</Link>.
+              {" " + t("Generate and search embeddings in") + " "}
+              <Link href="/embeddings" className="underline">{t("Embeddings")}</Link>.
             </>
           )}
         </p>
@@ -121,19 +123,19 @@ export default function IngestPage() {
           </div>
         )}
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <div role="alert" className="space-y-1 text-sm text-destructive"><p className="font-medium">{t("Ingest failed")}</p><p>{error}</p></div>}
 
         {stats && (
           <Card>
-            <CardHeader><CardTitle>Ingest complete</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t("Ingest complete")}</CardTitle></CardHeader>
             <CardContent>
               <dl className="grid grid-cols-2 gap-2 text-sm">
-                <dt className="text-muted-foreground">Discovered</dt><dd>{stats.discovered}</dd>
-                <dt className="text-muted-foreground">Upserted</dt><dd>{stats.upserted}</dd>
-                <dt className="text-muted-foreground">Skipped</dt><dd>{stats.skipped}</dd>
-                <dt className="text-muted-foreground">Skipped (existing)</dt><dd>{stats.skipped_existing}</dd>
-                <dt className="text-muted-foreground">Collection</dt><dd>{stats.collection}</dd>
-                <dt className="text-muted-foreground">Errors</dt><dd>{stats.errors}</dd>
+                <dt className="text-muted-foreground">{t("Discovered")}</dt><dd>{stats.discovered}</dd>
+                <dt className="text-muted-foreground">{t("Upserted")}</dt><dd>{stats.upserted}</dd>
+                <dt className="text-muted-foreground">{t("Skipped")}</dt><dd>{stats.skipped}</dd>
+                <dt className="text-muted-foreground">{t("Skipped (existing)")}</dt><dd>{stats.skipped_existing}</dd>
+                <dt className="text-muted-foreground">{t("Collection")}</dt><dd>{stats.collection}</dd>
+                <dt className="text-muted-foreground">{t("Errors")}</dt><dd>{stats.errors}</dd>
               </dl>
             </CardContent>
           </Card>

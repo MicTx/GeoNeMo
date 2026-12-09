@@ -17,6 +17,16 @@ Every GeoNeMo source file carries an SPDX header naming NVIDIA and Apache-2.0.
 third-party item's upstream identity, license, modifications, and where it ships with its
 notice.
 
+## Localization additions in this distribution
+
+The publisher’s independently authored additions for the English and Simplified Chinese
+Console localization are offered under the
+[PolyForm Noncommercial License 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.txt)
+to the extent the publisher controls those rights. Commercial use under this grant
+requires separate written permission. This notice does not relicense any upstream or
+third-party material and does not limit rights granted under Apache-2.0 or another
+existing license. The original license and attribution notices are retained.
+
 ## GeoNeMo license copies
 
 Each published package and each skill carries a copy of the root `LICENSE` and

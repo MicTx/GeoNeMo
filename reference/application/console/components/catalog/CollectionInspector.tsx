@@ -3,6 +3,8 @@
 
 "use client";
 
+import { message, type LocalMessage, type MessageKey } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type OpenSeadragon from "openseadragon";
 import {
@@ -58,6 +60,7 @@ function geometryBounds(geometry: unknown): number[] | null {
 }
 
 function MetadataView({ record }: { record: CollectionRecord }) {
+  const { t } = useLocale();
   const [search, setSearch] = useState("");
   const groups = useMemo(() => {
     const flatten = (value: unknown, prefix = ""): Array<[string, unknown]> => {
@@ -98,12 +101,12 @@ function MetadataView({ record }: { record: CollectionRecord }) {
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search metadata…"
+          placeholder={t("Search metadata…")}
         />
         <Button
           variant="outline"
           size="icon"
-          title="Copy raw metadata JSON"
+          title={t("Copy raw metadata JSON")}
           onClick={() => navigator.clipboard.writeText(JSON.stringify(record.payload, null, 2))}
         >
           <Copy className="h-4 w-4" />
@@ -128,7 +131,7 @@ function MetadataView({ record }: { record: CollectionRecord }) {
                     </dd>
                     <button
                       type="button"
-                      title={`Copy ${key}`}
+                      title={t("Copy {p1}", { p1: key })}
                       onClick={() =>
                         navigator.clipboard.writeText(
                           typeof value === "string" ? value : JSON.stringify(value),
@@ -144,7 +147,7 @@ function MetadataView({ record }: { record: CollectionRecord }) {
           ),
       )}
       <details>
-        <summary className="cursor-pointer text-xs text-muted-foreground">Raw JSON</summary>
+        <summary className="cursor-pointer text-xs text-muted-foreground">{t("Raw JSON")}</summary>
         <pre className="mt-2 max-h-80 overflow-auto rounded-md bg-muted p-3 text-xs">
           {JSON.stringify(record.payload, null, 2)}
         </pre>
@@ -162,6 +165,7 @@ export function CollectionInspector({
   onClose,
   onInspectId,
 }: Props) {
+  const { t, intlLocale, text: localText } = useLocale();
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<OpenSeadragon.Viewer | null>(null);
   const inspectionRequest = useRef(0);
@@ -175,9 +179,9 @@ export function CollectionInspector({
   const [loading, setLoading] = useState(true);
   const [zoom, setZoom] = useState(1);
   const [viewerLoading, setViewerLoading] = useState(true);
-  const [viewerError, setViewerError] = useState<string | null>(null);
+  const [viewerError, setViewerError] = useState<string | null | LocalMessage>(null);
   const [companionFailed, setCompanionFailed] = useState(false);
-  const [assetError, setAssetError] = useState<string | null>(null);
+  const [assetError, setAssetError] = useState<string | null | LocalMessage>(null);
 
   const resetInspectionState = useCallback(() => {
     companionRequest.current += 1;
@@ -233,7 +237,7 @@ export function CollectionInspector({
       })
       .catch(() => {
         if (inspectionRequest.current === request) {
-          setAssetError("The selected asset could not be opened. The previous asset remains active.");
+          setAssetError(message("The selected asset could not be opened. The previous asset remains active."));
         }
       })
       .finally(() => {
@@ -306,11 +310,11 @@ export function CollectionInspector({
       });
       next.addHandler("tile-load-failed", () => {
         setViewerLoading(false);
-        setViewerError("Some image tiles timed out. The viewer will retry them.");
+        setViewerError(message("Some image tiles timed out. The viewer will retry them."));
       });
       next.addHandler("open-failed", () => {
         setViewerLoading(false);
-        setViewerError("The source image could not be opened.");
+        setViewerError(message("The source image could not be opened."));
       });
       viewer.current = next;
     });
@@ -335,7 +339,7 @@ export function CollectionInspector({
   const catalogBounds = geometryBounds(detail?.record.payload.geometry);
   const locationBounds = detail?.source?.geo_bbox ?? catalogBounds;
   const links = collectionMapLinks(locationBounds, pixel);
-  const tabs: Array<[Tab, string]> = [
+  const tabs: Array<[Tab, MessageKey]> = [
     ["visual", "Visual"],
     ["metadata", "Metadata"],
     ["location", "Location"],
@@ -345,10 +349,10 @@ export function CollectionInspector({
   return (
     <aside className="fixed inset-0 z-40 flex min-h-0 flex-col bg-background lg:static lg:z-auto lg:h-full lg:min-w-0 lg:border-l lg:border-border">
       <header className="flex items-center gap-2 border-b border-border px-3 py-2">
-        <Button variant="ghost" size="icon" onClick={onPrevious} disabled={!hasPrevious}>
+        <Button aria-label={t("Previous records")} variant="ghost" size="icon" onClick={onPrevious} disabled={!hasPrevious}>
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" onClick={onNext} disabled={!hasNext}>
+        <Button aria-label={t("Next records")} variant="ghost" size="icon" onClick={onNext} disabled={!hasNext}>
           <ChevronRight className="h-4 w-4" />
         </Button>
         <div className="min-w-0 flex-1">
@@ -357,12 +361,12 @@ export function CollectionInspector({
         </div>
         {detail?.source && (
           <a href={api.collectionDownloadUrl(record.id, selectedAsset)}>
-            <Button variant="outline" size="icon" title="Download selected asset" aria-label="Download selected asset">
+            <Button variant="outline" size="icon" title={t("Download selected asset")} aria-label={t("Download selected asset")}>
               <Download className="h-4 w-4" />
             </Button>
           </a>
         )}
-        <Button variant="ghost" size="icon" onClick={onClose}>
+        <Button aria-label={t("Close")} variant="ghost" size="icon" onClick={onClose}>
           <X className="h-4 w-4" />
         </Button>
       </header>
@@ -375,7 +379,7 @@ export function CollectionInspector({
             size="sm"
             onClick={() => setTab(value)}
           >
-            {label}
+            {t(label)}
           </Button>
         ))}
       </div>
@@ -389,21 +393,18 @@ export function CollectionInspector({
         {!loading && detail && !detail.source && tab === "visual" && (
           <div className="space-y-3">
             <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-              The native {String(detail.record.payload.product ?? "source")} raster is unavailable.
-              Showing the configured same-scene companion preview; native bands, pixels,
-              histograms, tiles, and download remain unavailable.
+              {t("The native {p1} raster is unavailable. Showing the configured same-scene companion preview; native bands, pixels, histograms, tiles, and download remain unavailable.", { p1: String(detail.record.payload.product ?? "source") })}
             </p>
             {!companionFailed ? (
               <img
                 src={detail.record.src}
-                alt={`Same-scene companion preview for ${detail.record.filename}`}
+                alt={t("Same-scene companion preview for {p1}", { p1: detail.record.filename })}
                 className="max-h-[65vh] w-full rounded-md bg-black object-contain"
                 onError={() => setCompanionFailed(true)}
               />
             ) : (
               <p role="alert" className="rounded-md border border-border p-4 text-sm text-muted-foreground">
-                Neither the native source nor a configured companion preview is available.
-                Metadata and location inspection remain available.
+                {t("Neither the native source nor a configured companion preview is available. Metadata and location inspection remain available.")}
               </p>
             )}
           </div>
@@ -412,13 +413,13 @@ export function CollectionInspector({
           <div className="space-y-3">
             {assetError && (
               <p role="alert" className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
-                {assetError}
+                {localText(assetError)}
               </p>
             )}
             {detail.source.assets.filter((asset) => asset.roles.includes("inspection") || asset.roles.includes("raw")).length > 1 && (
               <div>
                 <label className="mb-1 block text-[11px] text-muted-foreground" htmlFor="inspection-asset">
-                  Inspection asset
+                  {t("Inspection asset")}
                 </label>
                 <Select
                   id="inspection-asset"
@@ -439,34 +440,34 @@ export function CollectionInspector({
                 <div
                   className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-md bg-black/55 text-white"
                   role="status"
-                  aria-label="Loading full-resolution image"
+                  aria-label={t("Loading full-resolution image")}
                 >
                   <Loader2 className="h-8 w-8 animate-spin" />
-                  <span className="text-sm">Loading full-resolution image…</span>
+                  <span className="text-sm">{t("Loading full-resolution image…")}</span>
                 </div>
               )}
             </div>
             {viewerError && (
               <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
-                {viewerError}
+                {localText(viewerError)}
               </p>
             )}
             <div className="flex flex-wrap items-end gap-2">
               <div>
-                <label className="mb-1 block text-[11px] text-muted-foreground">Bands</label>
+                <label className="mb-1 block text-[11px] text-muted-foreground">{t("Bands")}</label>
                 <Input
                   value={bands}
                   onChange={(event) => setBands(event.target.value)}
                   className="w-28"
-                  title="One grayscale band or three RGB bands, e.g. 1,2,3"
+                  title={t("One grayscale band or three RGB bands, e.g. 1,2,3")}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-muted-foreground">Stretch</label>
+                <label className="mb-1 block text-[11px] text-muted-foreground">{t("Stretch")}</label>
                 <Select value={stretch} onChange={(event) => setStretch(event.target.value)}>
-                  <option value="percentile">2–98% display</option>
-                  <option value="minmax">Global min/max</option>
-                  <option value="none">Native dtype range</option>
+                  <option value="percentile">{t("2–98% display")}</option>
+                  <option value="minmax">{t("Global min/max")}</option>
+                  <option value="none">{t("Native dtype range")}</option>
                 </Select>
               </div>
               <Button
@@ -481,10 +482,10 @@ export function CollectionInspector({
                 }}
               >
                 <BarChart3 className="h-4 w-4" />
-                Analyze
+                {t("Analyze")}
               </Button>
               <Button variant="outline" onClick={() => viewer.current?.viewport.goHome()}>
-                Fit
+                {t("Fit")}
               </Button>
               <Button
                 variant="outline"
@@ -494,56 +495,54 @@ export function CollectionInspector({
                   current.viewport.zoomTo(current.viewport.imageToViewportZoom(1));
                 }}
               >
-                1:1 pixels
+                {t("1:1 pixels")}
               </Button>
               <Button
                 variant="outline"
                 onClick={() => host.current?.requestFullscreen()}
               >
-                Fullscreen
+                {t("Fullscreen")}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
               {detail.source.assets.find((asset) => asset.id === selectedAsset)?.label && `${detail.source.assets.find((asset) => asset.id === selectedAsset)?.label} · `}
-              {detail.source.width}×{detail.source.height} · {detail.source.band_count} band(s) ·
+              {t("{p1}×{p2} · {p3} band(s) ·", { p1: detail.source.width, p2: detail.source.height, p3: detail.source.band_count })}
               {detail.source.assets.find((asset) => asset.id === selectedAsset)?.resolution_m != null && `${detail.source.assets.find((asset) => asset.id === selectedAsset)?.resolution_m} m · `}
-              {zoom.toFixed(2)}× native scale · click the image for exact{" "}
-              {detail.source.native_values ? "source" : "display"} values
+              {t("{p1}× native scale · click the image for exact", { p1: zoom.toFixed(2) }) + " "}
+              {detail.source.native_values ? t("source") : t("display")}{" " + t("values")}
             </p>
             {detail.source.remote_rendered && (
               <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
-                Production compatibility mode: this is a full-size, display-rendered image from
-                the production media service. Native source band values are unavailable until the
-                inspection API is deployed there.
+                {t("Production compatibility mode: this is a full-size, display-rendered image from the production media service. Native source band values are unavailable until the inspection API is deployed there.")}
               </p>
             )}
             {pixel && (
               <div className="rounded-md border border-border p-2 text-xs">
-                Pixel ({pixel.x}, {pixel.y}) · values {pixel.values.join(", ")}
-                {pixel.nodata ? " · nodata" : ""}
-                {pixel.lonlat && ` · lon/lat ${pixel.lonlat[0].toFixed(6)}, ${pixel.lonlat[1].toFixed(6)}`}
+                {t("Pixel ({p1}, {p2}) · values", { p1: pixel.x, p2: pixel.y }) + " "}{pixel.values.join(", ")}
+                {pixel.nodata ? t("· nodata") : ""}
+                {pixel.lonlat && t("· lon/lat {p1}, {p2}", { p1: pixel.lonlat[0].toFixed(6), p2: pixel.lonlat[1].toFixed(6) })}
               </div>
             )}
             {histogram && (
               <div className="space-y-1 rounded-md border border-border p-2 text-xs">
                 <p className="text-muted-foreground">
                   {histogram.value_kind === "display_rgb_uint8"
-                    ? "Sampled display RGB statistics"
-                    : "Sampled native statistics"}
-                  {" · "}{histogram.sample_size.toLocaleString()} channel-value samples
+                    ? t("Sampled display RGB statistics")
+                    : t("Sampled native statistics")}
+                  {" " + t("· {p1} channel-value samples", { p1: histogram.sample_size.toLocaleString(intlLocale) })}
                 </p>
                 {histogram.bands.map((band) => (
                   <div key={band.band} className="space-y-1">
                     <p>
-                      {histogram.channel_names[band.band - 1] ?? `Band ${band.band}`}: min{" "}
-                      {band.min.toPrecision(5)} · max{" "}
-                      {band.max.toPrecision(5)} · mean {band.mean.toPrecision(5)} · σ{" "}
+                      {histogram.channel_names[band.band - 1] ?? t("Band {p1}", { p1: band.band })}{t(": min") + " "}
+                      {band.min.toPrecision(5)}{" " + t("· max") + " "}
+                      {band.max.toPrecision(5)}{" " + t("· mean") + " "}{band.mean.toPrecision(5)} · σ{" "}
                       {band.stddev.toPrecision(5)}
                     </p>
                     <div
                       className="flex h-16 items-end gap-px"
                       role="img"
-                      aria-label={`Sampled histogram for ${histogram.channel_names[band.band - 1] ?? `band ${band.band}`}`}
+                      aria-label={t("Sampled histogram for {p1}", { p1: histogram.channel_names[band.band - 1] ?? `band ${band.band}` })}
                     >
                       {band.counts.map((count, index) => {
                         const peak = Math.max(...band.counts, 1);
@@ -566,32 +565,31 @@ export function CollectionInspector({
         {!loading && detail && tab === "location" && (
           <div className="space-y-3 text-sm">
             <dl className="grid grid-cols-[8rem_1fr] gap-2 rounded-md border border-border p-3">
-              <dt className="text-muted-foreground">CRS</dt>
-              <dd>{detail.source?.crs ?? "Not georeferenced"}</dd>
-              <dt className="text-muted-foreground">Footprint</dt>
-              <dd className="break-all">{locationBounds?.join(", ") ?? "Unavailable"}</dd>
-              <dt className="text-muted-foreground">Inspection point</dt>
-              <dd>{links ? `${links.lat.toFixed(6)}, ${links.lon.toFixed(6)}` : "Unavailable"}</dd>
+              <dt className="text-muted-foreground">{t("CRS")}</dt>
+              <dd>{detail.source?.crs ?? t("Not georeferenced")}</dd>
+              <dt className="text-muted-foreground">{t("Footprint")}</dt>
+              <dd className="break-all">{locationBounds?.join(", ") ?? t("Unavailable")}</dd>
+              <dt className="text-muted-foreground">{t("Inspection point")}</dt>
+              <dd>{links ? `${links.lat.toFixed(6)}, ${links.lon.toFixed(6)}` : t("Unavailable")}</dd>
             </dl>
             {links && (
               <div className="flex flex-wrap gap-2">
                 <a href={links.satellite} target="_blank" rel="noreferrer">
                   <Button>
                     <ExternalLink className="h-4 w-4" />
-                    Google Maps Satellite
+                    {t("Google Maps Satellite")}
                   </Button>
                 </a>
                 <a href={links.street} target="_blank" rel="noreferrer">
                   <Button variant="outline">
                     <ExternalLink className="h-4 w-4" />
-                    Street View
+                    {t("Street View")}
                   </Button>
                 </a>
               </div>
             )}
             <p className="text-xs text-muted-foreground">
-              Opens currently available external imagery; it may not match the source acquisition
-              date, and Street View coverage varies.
+              {t("Opens currently available external imagery; it may not match the source acquisition date, and Street View coverage varies.")}
             </p>
           </div>
         )}

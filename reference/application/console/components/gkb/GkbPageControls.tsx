@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+"use client";
+
+import { useLocale } from "@/components/locale-provider";
 import type { GkbCatalogResponse } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -21,15 +24,16 @@ export function GkbPageControls({
   onCursor(cursor: string): void;
   onRefresh(): void;
 }) {
+  const { t } = useLocale();
   return (
     <nav
-      aria-label="Viewer pages"
+      aria-label={t("Viewer pages")}
       className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"
     >
       <label className="flex items-center gap-2 text-xs">
-        Page size
+        {t("Page size")}
         <Select
-          aria-label="Viewer page size"
+          aria-label={t("Viewer page size")}
           value={size}
           onChange={(e) => onSize(pageSize(e.target.value))}
         >
@@ -41,10 +45,10 @@ export function GkbPageControls({
         </Select>
       </label>
       <span aria-live="polite" className="text-xs text-muted-foreground">
-        {loading ? "Loading… " : ""}
+        {loading ? t("Loading…") : ""}
         {result
-          ? `${result.rows.length} loaded · ${result.next_cursor ? "more results available" : "end of results"}`
-          : "No page loaded"}
+          ? t("{p1} loaded · {p2}", { p1: result.rows.length, p2: result.next_cursor ? t("more results available") : t("end of results") })
+          : t("No page loaded")}
       </span>
       <div className="flex gap-2">
         <Button
@@ -52,17 +56,17 @@ export function GkbPageControls({
           disabled={loading || !result?.previous_cursor}
           onClick={() => onCursor(result?.previous_cursor ?? "")}
         >
-          Previous
+          {t("Previous")}
         </Button>
         <Button
           variant="outline"
           disabled={loading || !result?.next_cursor}
           onClick={() => onCursor(result?.next_cursor ?? "")}
         >
-          Next
+          {t("Next")}
         </Button>
         <Button variant="outline" onClick={onRefresh}>
-          Refresh results
+          {t("Refresh results")}
         </Button>
       </div>
     </nav>

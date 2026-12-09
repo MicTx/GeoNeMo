@@ -3,6 +3,8 @@
 
 "use client";
 
+import type { MessageKey } from "@/lib/i18n/messages";
+import { useLocale } from "@/components/locale-provider";
 import dynamic from "next/dynamic";
 import {
   Component,
@@ -72,7 +74,7 @@ class GraphRendererBoundary extends Component<
   }
 }
 
-const COLOR_MODES: Array<{ value: GraphColorMode; label: string }> = [
+const COLOR_MODES: Array<{ value: GraphColorMode; label: MessageKey }> = [
   { value: "document_type", label: "Document type" },
   { value: "producer", label: "Producer" },
   { value: "agent", label: "Agent" },
@@ -143,6 +145,7 @@ export function GkbGraphView({
   selectedNodeId,
   onSelectedNodeChange,
 }: GkbGraphViewProps) {
+  const { t } = useLocale();
   const [relationType, setRelationType] = useState("all");
   const [minimumDegree, setMinimumDegree] = useState(0);
   const [showMissing, setShowMissing] = useState(true);
@@ -274,66 +277,64 @@ export function GkbGraphView({
 
   if (rendererStatus === "error") {
     return (
-      <section aria-labelledby="graph-heading" aria-label="Relationship graph" className="space-y-4">
+      <section aria-labelledby="graph-heading" aria-label={t("Relationship graph")} className="space-y-4">
         <div>
-          <h2 id="graph-heading" className="text-lg font-semibold">Relationship graph</h2>
-          <p className="text-sm text-muted-foreground">Interactive WebGL relationship explorer.</p>
+          <h2 id="graph-heading" className="text-lg font-semibold">{t("Relationship graph")}</h2>
+          <p className="text-sm text-muted-foreground">{t("Interactive WebGL relationship explorer.")}</p>
         </div>
         <div role="alert" className="rounded-lg border border-destructive bg-destructive/5 p-5">
-          <h3 className="font-semibold">Interactive graph unavailable</h3>
+          <h3 className="font-semibold">{t("Interactive graph unavailable")}</h3>
           <p className="mt-2 text-sm">
-            WebGL or hardware acceleration is unavailable, so this graph cannot be initialized safely.
-            Enable browser hardware acceleration, update your browser or graphics driver, or check whether
-            an administrator policy blocks WebGL, then try again.
+            {t("WebGL or hardware acceleration is unavailable, so this graph cannot be initialized safely. Enable browser hardware acceleration, update your browser or graphics driver, or check whether an administrator policy blocks WebGL, then try again.")}
           </p>
           {rendererError?.message && <p className="mt-2 text-xs text-muted-foreground">{rendererError.message}</p>}
           <Button className="mt-4" onClick={() => {
             setRendererError(null);
             setRendererStatus("initializing");
             setRendererRevision((current) => current + 1);
-          }}>Retry initialization</Button>
+          }}>{t("Retry initialization")}</Button>
         </div>
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="graph-heading" aria-label="Relationship graph" className="space-y-4">
+    <section aria-labelledby="graph-heading" aria-label={t("Relationship graph")} className="space-y-4">
       <div>
-        <h2 id="graph-heading" className="text-lg font-semibold">Relationship graph</h2>
+        <h2 id="graph-heading" className="text-lg font-semibold">{t("Relationship graph")}</h2>
         <p className="text-sm text-muted-foreground">
           {canRankByTotalDegree
-            ? "Node size uses persisted incoming plus outgoing degree. Ranking is among loaded primary artifacts, not the whole corpus."
-            : "Complete incoming counts and loaded-set hub ranking are unavailable for this partial result."}
-          {" "}Pan, zoom, drag nodes, or use the equivalent controls and lists.
+            ? t("Node size uses persisted incoming plus outgoing degree. Ranking is among loaded primary artifacts, not the whole corpus.")
+            : t("Complete incoming counts and loaded-set hub ranking are unavailable for this partial result.")}
+          {" " + t("Pan, zoom, drag nodes, or use the equivalent controls and lists.")}
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-3">
         <label className="space-y-1 text-xs">
-          <span>Relation type</span>
+          <span>{t("Relation type")}</span>
           <Select value={relationType} onChange={(event) => setRelationType(event.target.value)}>
-            <option value="all">All persisted types</option>
+            <option value="all">{t("All persisted types")}</option>
             {relationTypes.map((type) => <option key={type} value={type}>{type}</option>)}
           </Select>
         </label>
         <label className="space-y-1 text-xs">
-          <span>Minimum total degree</span>
+          <span>{t("Minimum total degree")}</span>
           <Input className="w-32" type="number" min={0} max={9999}
             disabled={!canRankByTotalDegree} value={canRankByTotalDegree ? minimumDegree : 0}
             onChange={(event) => setMinimumDegree(Math.max(0, Number(event.target.value) || 0))} />
         </label>
         <label className="space-y-1 text-xs">
-          <span>Color by</span>
+          <span>{t("Color by")}</span>
           <Select value={colorMode} onChange={(event) => setColorMode(event.target.value as GraphColorMode)}>
-            {COLOR_MODES.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}
+            {COLOR_MODES.map((mode) => <option key={mode.value} value={mode.value}>{t(mode.label)}</option>)}
           </Select>
         </label>
         <label className="flex h-9 items-center gap-2 text-xs">
           <input type="checkbox" checked={showMissing} onChange={(event) => setShowMissing(event.target.checked)} />
-          Show missing-target stubs
+          {t("Show missing-target stubs")}
         </label>
         <div className="w-full min-w-0 space-y-1 text-xs sm:w-auto">
-          <label htmlFor="gkb-graph-node-search">Search loaded artifacts</label>
+          <label htmlFor="gkb-graph-node-search">{t("Search loaded artifacts")}</label>
           <div className="flex min-w-0 flex-col gap-1 sm:flex-row">
             <div className="relative min-w-0 flex-1">
               <Search className="absolute left-2 top-2 h-4 w-4 text-muted-foreground" />
@@ -355,31 +356,31 @@ export function GkbGraphView({
               const match = data.artifacts.find((artifact) => visibleLoadedIds.has(artifact.artifact_id) &&
                 (artifact.artifact_id.toLocaleLowerCase() === value || artifactLabel(artifact).toLocaleLowerCase().includes(value)));
               if (match) focusSelection(match.artifact_id);
-            }}>Select</Button>
+            }}>{t("Select")}</Button>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2" aria-label="Graph camera controls">
-        <Button size="sm" variant="outline" aria-label="Zoom in" onClick={() => canvasRef.current?.zoomIn()}><ZoomIn className="h-4 w-4" /></Button>
-        <Button size="sm" variant="outline" aria-label="Zoom out" onClick={() => canvasRef.current?.zoomOut()}><ZoomOut className="h-4 w-4" /></Button>
-        <Button size="sm" variant="outline" onClick={() => canvasRef.current?.fit()}><Maximize2 className="mr-1 h-4 w-4" /> Fit graph</Button>
-        <Button size="sm" variant="outline" onClick={() => canvasRef.current?.resetCamera()}><Crosshair className="mr-1 h-4 w-4" /> Reset camera</Button>
-        <Button size="sm" variant="outline" onClick={() => setLayoutRevision((current) => current + 1)}><RotateCcw className="mr-1 h-4 w-4" /> Reset layout</Button>
-        <Button size="sm" variant="outline" disabled={!selectedNodeId} onClick={() => focusSelection(null)}><X className="mr-1 h-4 w-4" /> Clear selection</Button>
+      <div className="flex flex-wrap gap-2" aria-label={t("Graph camera controls")}>
+        <Button size="sm" variant="outline" aria-label={t("Zoom in")} onClick={() => canvasRef.current?.zoomIn()}><ZoomIn className="h-4 w-4" /></Button>
+        <Button size="sm" variant="outline" aria-label={t("Zoom out")} onClick={() => canvasRef.current?.zoomOut()}><ZoomOut className="h-4 w-4" /></Button>
+        <Button size="sm" variant="outline" onClick={() => canvasRef.current?.fit()}><Maximize2 className="mr-1 h-4 w-4" />{" " + t("Fit graph")}</Button>
+        <Button size="sm" variant="outline" onClick={() => canvasRef.current?.resetCamera()}><Crosshair className="mr-1 h-4 w-4" />{" " + t("Reset camera")}</Button>
+        <Button size="sm" variant="outline" onClick={() => setLayoutRevision((current) => current + 1)}><RotateCcw className="mr-1 h-4 w-4" />{" " + t("Reset layout")}</Button>
+        <Button size="sm" variant="outline" disabled={!selectedNodeId} onClick={() => focusSelection(null)}><X className="mr-1 h-4 w-4" />{" " + t("Clear selection")}</Button>
         <Button size="sm" variant="outline" disabled={!canRankByTotalDegree || !ranked.length}
-          onClick={() => focusSelection(ranked[0]?.artifact_id ?? null)}><Focus className="mr-1 h-4 w-4" /> Focus top loaded hub</Button>
+          onClick={() => focusSelection(ranked[0]?.artifact_id ?? null)}><Focus className="mr-1 h-4 w-4" />{" " + t("Focus top loaded hub")}</Button>
       </div>
 
       <div className="rounded-lg border border-border p-3 space-y-2">
-        <Legend title={COLOR_MODES.find((mode) => mode.value === colorMode)?.label ?? "Nodes"} entries={nodeLegend} />
-        <Legend title="Persisted relation type" entries={model.edgeLegend} />
-        <p className="text-xs text-muted-foreground">Circles are loaded artifacts; squares are explicit targets outside the loaded set. Arrows show direction. Parallel relations curve independently.</p>
+        <Legend title={COLOR_MODES.find((mode) => mode.value === colorMode)?.label ?? t("Nodes")} entries={nodeLegend} />
+        <Legend title={t("Persisted relation type")} entries={model.edgeLegend} />
+        <p className="text-xs text-muted-foreground">{t("Circles are loaded artifacts; squares are explicit targets outside the loaded set. Arrows show direction. Parallel relations curve independently.")}</p>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         <div className="relative min-w-0 overflow-hidden rounded-lg border border-border bg-muted/20">
-          {!visibleLoadedIds.size && <p className="absolute inset-0 z-10 grid place-items-center text-sm text-muted-foreground">No loaded artifacts meet the current graph controls.</p>}
+          {!visibleLoadedIds.size && <p className="absolute inset-0 z-10 grid place-items-center text-sm text-muted-foreground">{t("No loaded artifacts meet the current graph controls.")}</p>}
           <GraphRendererBoundary key={`${layoutRevision}:${rendererRevision}`} onError={(error) => handleRendererStatus("error", error)}>
             <GkbSigmaCanvas ref={canvasRef} model={model} active={active}
               colorVersion={`${colorMode}:${nodePalette.categories.join(":")}`}
@@ -394,13 +395,13 @@ export function GkbGraphView({
               data-testid="gkb-edge-hover-popup"
               className="pointer-events-none absolute right-3 top-3 z-20 max-w-[min(24rem,calc(100%-1.5rem))] rounded-lg border border-primary/70 bg-background/95 p-3 shadow-xl backdrop-blur"
             >
-              <Badge>Hovered relation</Badge>
+              <Badge>{t("Hovered relation")}</Badge>
               <h3 className="mt-2 font-medium">{hoveredRelation.relation_type}</h3>
               <p className="mt-1 break-all text-xs">
                 {hoveredRelation.source_artifact_id} → {hoveredRelation.target_artifact_id}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Confidence {Math.round(hoveredRelation.confidence * 100)}%
+                {t("Confidence") + " "}{Math.round(hoveredRelation.confidence * 100)}%
               </p>
             </div>
           )}
@@ -409,52 +410,52 @@ export function GkbGraphView({
         <div className="space-y-4">
           {(selectedArtifact || selectedStub) && (
             <div data-testid="gkb-graph-inspector" className="rounded-lg border border-primary p-3">
-              <Badge>{selectedArtifact ? "Selected" : "Selected missing target"}</Badge>
+              <Badge>{selectedArtifact ? t("Selected") : t("Selected missing target")}</Badge>
               <h3 className="mt-2 break-all font-medium">{selectedArtifact ? artifactLabel(selectedArtifact) : selectedStub}</h3>
               {selectedArtifact ? (
                 <>
                   <p className="mt-1 text-xs text-muted-foreground">{selectedArtifact.summary}</p>
-                  <p className="mt-2 text-xs">{canRankByTotalDegree ? `${selectedArtifact.incoming_relation_count ?? "Unknown"} incoming` : "Incoming unavailable"} · {selectedArtifact.outgoing_relation_count ?? "Unknown"} outgoing · {neighborIds.size} visible neighbors</p>
+                  <p className="mt-2 text-xs">{canRankByTotalDegree ? t("{p1} incoming", { p1: selectedArtifact.incoming_relation_count ?? "Unknown" }) : t("Incoming unavailable")} · {selectedArtifact.outgoing_relation_count ?? t("Unknown")}{" " + t("outgoing · {p1} visible neighbors", { p1: neighborIds.size })}</p>
                   <a className="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
-                    href={artifactHref(selectedArtifact.artifact_id)} target="_blank" rel="noopener noreferrer">Open artifact <ExternalLink className="h-3.5 w-3.5" /></a>
+                    href={artifactHref(selectedArtifact.artifact_id)} target="_blank" rel="noopener noreferrer">{t("Open artifact") + " "}<ExternalLink className="h-3.5 w-3.5" /></a>
                 </>
-              ) : <p className="mt-1 text-xs text-muted-foreground">This explicit relation target is outside the bounded loaded set and is not navigable.</p>}
+              ) : <p className="mt-1 text-xs text-muted-foreground">{t("This explicit relation target is outside the bounded loaded set and is not navigable.")}</p>}
             </div>
           )}
           {selectedRelation && (
             <div data-testid="gkb-edge-inspector" className="rounded-lg border border-primary p-3">
-              <Badge>Selected relation</Badge>
+              <Badge>{t("Selected relation")}</Badge>
               <h3 className="mt-2 font-medium">{selectedRelation.relation_type}</h3>
               <p className="mt-1 break-all text-xs">{selectedRelation.source_artifact_id} → {selectedRelation.target_artifact_id}</p>
-              <p className="mt-1 text-xs text-muted-foreground">Confidence {Math.round(selectedRelation.confidence * 100)}%</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("Confidence") + " "}{Math.round(selectedRelation.confidence * 100)}%</p>
             </div>
           )}
           <div>
-            <h3 className="font-medium">Loaded artifact ranking</h3>
-            <p className="text-xs text-muted-foreground">{canRankByTotalDegree ? "Ranked only among loaded primary artifacts by total persisted degree." : "Unranked because complete incoming counts are unavailable."}</p>
+            <h3 className="font-medium">{t("Loaded artifact ranking")}</h3>
+            <p className="text-xs text-muted-foreground">{canRankByTotalDegree ? t("Ranked only among loaded primary artifacts by total persisted degree.") : t("Unranked because complete incoming counts are unavailable.")}</p>
             <ol className="mt-2 max-h-[22rem] space-y-1 overflow-auto">
               {(canRankByTotalDegree ? ranked.filter((artifact) => visibleLoadedIds.has(artifact.artifact_id)) : data.artifacts.filter((artifact) => visibleLoadedIds.has(artifact.artifact_id))).map((artifact, index) => (
                 <li key={artifact.artifact_id}><button type="button"
                   className="w-full rounded border border-border p-2 text-left text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => focusSelection(artifact.artifact_id)} aria-pressed={selectedNodeId === artifact.artifact_id}>
                   <span className="font-medium">{canRankByTotalDegree ? `${index + 1}. ` : ""}{artifactLabel(artifact)}</span>
-                  <span className="block text-muted-foreground">{canRankByTotalDegree ? artifact.incoming_relation_count ?? "Unknown" : "Incoming unavailable"} in / {artifact.outgoing_relation_count ?? "Unknown"} out</span>
+                  <span className="block text-muted-foreground">{canRankByTotalDegree ? artifact.incoming_relation_count ?? t("Unknown") : t("Incoming unavailable")}{" " + t("in /") + " "}{artifact.outgoing_relation_count ?? t("Unknown")}{" " + t("out")}</span>
                 </button></li>
               ))}
             </ol>
           </div>
           <div>
-            <h3 className="font-medium">Visible persisted relations</h3>
+            <h3 className="font-medium">{t("Visible persisted relations")}</h3>
             {visibleRelations.length ? <ul className="mt-2 max-h-[18rem] space-y-1 overflow-auto text-xs">
               {visibleRelations.map((relation, index) => <li key={`${relation.source_artifact_id}:${relation.relation_type}:${relation.target_artifact_id}:${index}`}>
                 <button type="button" className="w-full rounded border border-border p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => { focusSelection(relation.target_artifact_id); setSelectedRelation(relation); }}
                   aria-pressed={selectedRelation === relation}>
                   <span className="break-all">{relation.source_artifact_id}</span><span className="mx-1 font-medium text-primary">—{relation.relation_type}→</span><span className="break-all">{relation.target_artifact_id}</span>
-                  <span className="mt-1 block text-muted-foreground">Confidence {Math.round(relation.confidence * 100)}%{!relation.target_loaded ? " · Missing target outside loaded set" : ""}</span>
+                  <span className="mt-1 block text-muted-foreground">{t("Confidence") + " "}{Math.round(relation.confidence * 100)}%{!relation.target_loaded ? t("· Missing target outside loaded set") : ""}</span>
                 </button>
               </li>)}
-            </ul> : <p className="mt-2 text-xs text-muted-foreground">No persisted relations match the current controls.</p>}
+            </ul> : <p className="mt-2 text-xs text-muted-foreground">{t("No persisted relations match the current controls.")}</p>}
           </div>
         </div>
       </div>

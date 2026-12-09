@@ -3,6 +3,7 @@
 
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Maximize2, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
@@ -24,7 +25,8 @@ const GlobeCanvas = dynamic(
   { ssr: false },
 );
 
-type ColorBy = "project" | "kind" | "producer";
+const colorLabels = { project: "Project", kind: "Kind", producer: "Producer" } as const;
+type ColorBy = keyof typeof colorLabels;
 
 function category(artifact: GkbVisualizationArtifact, colorBy: ColorBy) {
   if (colorBy === "project") return artifact.project_id || "Project not recorded";
@@ -84,6 +86,7 @@ export function globeBounds(
 }
 
 export function GkbMapView({ data, active = true, onViewportChange, initialCamera }: { data: GkbVisualizationResponse; active?: boolean; onViewportChange?: (bounds: CatalogGlobeBounds, camera: CatalogGlobeCamera) => void; initialCamera?: CatalogGlobeCamera | null }) {
+  const { t } = useLocale();
   const [colorBy, setColorBy] = useState<ColorBy>("project");
   const [selected, setSelected] = useState<string | null>(null);
   const globeRef = useRef<CatalogGlobeCanvasHandle>(null);
@@ -140,38 +143,38 @@ export function GkbMapView({ data, active = true, onViewportChange, initialCamer
   return (
     <section aria-labelledby="map-heading" className="space-y-4">
       <div>
-        <h2 id="map-heading" className="text-lg font-semibold">Geographic extent map</h2>
+        <h2 id="map-heading" className="text-lg font-semibold">{t("Geographic extent map")}</h2>
         <p className="text-sm text-muted-foreground">
-          Only canonical WGS84 geometry bounds are shown. No location or coordinate system is inferred from names or other metadata.
+          {t("Only canonical WGS84 geometry bounds are shown. No location or coordinate system is inferred from names or other metadata.")}
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-3">
         <label className="space-y-1 text-xs">
-          <span>Color by</span>
+          <span>{t("Color by")}</span>
           <Select value={colorBy} onChange={(event) => setColorBy(event.target.value as ColorBy)}>
-            <option value="project">Project</option>
-            <option value="kind">Kind</option>
-            <option value="producer">Producer</option>
+            <option value="project">{t("Project")}</option>
+            <option value="kind">{t("Kind")}</option>
+            <option value="producer">{t("Producer")}</option>
           </Select>
         </label>
         <Button variant="outline" size="sm" disabled={!ready || !located.length} onClick={() => { setSelected(null); fit(boxes); }}>
-          <Maximize2 className="mr-1 h-4 w-4" /> Fit loaded extents
+          <Maximize2 className="mr-1 h-4 w-4" />{" " + t("Fit loaded extents")}
         </Button>
         <Button variant="outline" size="sm" disabled={!ready} onClick={() => globeRef.current?.worldOverview()}>
-          <RotateCcw className="mr-1 h-4 w-4" /> World overview
+          <RotateCcw className="mr-1 h-4 w-4" />{" " + t("World overview")}
         </Button>
         <Button variant="outline" size="sm" disabled={!ready} onClick={() => globeRef.current?.zoomIn()}>
-          <ZoomIn className="mr-1 h-4 w-4" /> Zoom in
+          <ZoomIn className="mr-1 h-4 w-4" />{" " + t("Zoom in")}
         </Button>
         <Button variant="outline" size="sm" disabled={!ready} onClick={() => globeRef.current?.zoomOut()}>
-          <ZoomOut className="mr-1 h-4 w-4" /> Zoom out
+          <ZoomOut className="mr-1 h-4 w-4" />{" " + t("Zoom out")}
         </Button>
-        <Badge>{located.length} with usable geometry</Badge>
-        <Badge>{data.artifacts.length - located.length} without usable geometry</Badge>
+        <Badge>{t("{p1} with usable geometry", { p1: located.length })}</Badge>
+        <Badge>{data.artifacts.length - located.length}{" " + t("without usable geometry")}</Badge>
       </div>
       {!data.capabilities.map ? (
         <p className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">
-          Geometry bounds are unavailable for the current access path.
+          {t("Geometry bounds are unavailable for the current access path.")}
         </p>
       ) : (
         <>
@@ -189,12 +192,12 @@ export function GkbMapView({ data, active = true, onViewportChange, initialCamer
                 featureColors
                 reducedMotion={reducedMotion}
                 className="h-[32rem] min-h-[24rem] w-full"
-                ariaLabel="Interactive GKB artifact globe"
-                fallbackDetails="Artifact details and numeric bounds remain available in the list below."
+                ariaLabel={t("Interactive GKB artifact globe")}
+                fallbackDetails={t("Artifact details and numeric bounds remain available in the list below.")}
               />
             </div>
             <div className="rounded-lg border border-border p-3">
-              <h3 className="font-medium">Legend: {colorBy}</h3>
+              <h3 className="font-medium">{t("Legend:") + " "}{t(colorLabels[colorBy])}</h3>
               <ul className="mt-2 space-y-2 text-xs">
                 {categories.map((value) => (
                   <li key={value} className="flex items-center gap-2">
@@ -204,17 +207,17 @@ export function GkbMapView({ data, active = true, onViewportChange, initialCamer
                 ))}
               </ul>
               <p className="mt-4 text-xs text-muted-foreground">
-                Rectangles encode canonical bounds; labels and the list do not rely on color.
+                {t("Rectangles encode canonical bounds; labels and the list do not rely on color.")}
               </p>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Drag to rotate the globe; scroll or use the zoom buttons to zoom. Select an artifact in the list to focus its bounds.
+            {t("Drag to rotate the globe; scroll or use the zoom buttons to zoom. Select an artifact in the list to focus its bounds.")}
           </p>
-          {!located.length && <p className="text-sm text-muted-foreground">None of the loaded artifacts has usable canonical WGS84 geometry.</p>}
+          {!located.length && <p className="text-sm text-muted-foreground">{t("None of the loaded artifacts has usable canonical WGS84 geometry.")}</p>}
           <div>
-            <h3 className="font-medium">Artifacts with canonical WGS84 bounds</h3>
-            <ul className="mt-2 grid gap-2 md:grid-cols-2" aria-label="Selectable mapped artifacts">
+            <h3 className="font-medium">{t("Artifacts with canonical WGS84 bounds")}</h3>
+            <ul className="mt-2 grid gap-2 md:grid-cols-2" aria-label={t("Selectable mapped artifacts")}>
               {located.map((artifact) => (
                 <li key={artifact.artifact_id} className={`rounded-lg border p-3 text-sm ${selected === artifact.artifact_id ? "border-primary" : "border-border"}`}>
                   <button
@@ -229,9 +232,9 @@ export function GkbMapView({ data, active = true, onViewportChange, initialCamer
                     </span>
                   </button>
                   <a href={artifactHref(artifact.artifact_id)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                    Open artifact <ExternalLink className="h-3 w-3" />
+                    {t("Open artifact") + " "}<ExternalLink className="h-3 w-3" />
                   </a>
-                  {artifact.geometry_bounds!.crosses_antimeridian && <Badge className="mt-2">Crosses antimeridian</Badge>}
+                  {artifact.geometry_bounds!.crosses_antimeridian && <Badge className="mt-2">{t("Crosses antimeridian")}</Badge>}
                 </li>
               ))}
             </ul>
@@ -239,7 +242,7 @@ export function GkbMapView({ data, active = true, onViewportChange, initialCamer
           {located.length < data.artifacts.length && (
             <details className="rounded-lg border border-border p-3">
               <summary className="cursor-pointer text-sm font-medium">
-                {data.artifacts.length - located.length} loaded artifacts without usable geometry
+                {data.artifacts.length - located.length}{" " + t("loaded artifacts without usable geometry")}
               </summary>
               <ul className="mt-2 space-y-1 text-xs">
                 {data.artifacts.filter((artifact) => !artifact.geometry_bounds?.boxes.length).map((artifact) => (

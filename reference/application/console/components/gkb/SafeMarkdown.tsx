@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+"use client";
+
+import { useLocale } from "@/components/locale-provider";
 import type { Root } from "mdast";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -132,6 +135,7 @@ export function SafeMarkdown({
   availableInternalHrefs?: ReadonlySet<string>;
   internalLinkLabels?: ReadonlyMap<string, string>;
 }) {
+  const { t } = useLocale();
   return (
     <div className="prose prose-sm max-w-none dark:prose-invert">
       <ReactMarkdown
@@ -155,13 +159,13 @@ export function SafeMarkdown({
                 {label}
                 {external && (
                   <span className="ml-1 text-[0.7em] font-medium uppercase">
-                    External
+                    {t("External")}
                   </span>
                 )}
               </a>
             );
           },
-          img: ({ alt }) => <span>{alt ? `[Image: ${alt}]` : "[Image omitted]"}</span>,
+          img: ({ alt }) => <span>{alt ? t("[Image: {p1}]", { p1: alt }) : t("[Image omitted]")}</span>,
         }}
       >
         {children}

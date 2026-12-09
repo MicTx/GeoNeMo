@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 "use client";
+import { useLocale } from "@/components/locale-provider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   useQuery,
@@ -70,6 +71,7 @@ export function GkbMapExplorer({
   active: boolean;
   onPageSize(size: PageSize): void;
 }) {
+  const { t } = useLocale();
   const session = useGkbSession();
   const client = useQueryClient();
   useEffect(() => {
@@ -179,21 +181,19 @@ export function GkbMapExplorer({
         <div role="alert" className="rounded-lg border border-destructive p-3">
           {browse.error.message}{" "}
           {result
-            ? "The last loaded area remains visible."
-            : "No area has loaded."}{" "}
-          Use Refresh results to retry.
+            ? t("The last loaded area remains visible.")
+            : t("No area has loaded.")}{" " + t("Use Refresh results to retry.")}
         </div>
       )}
       {browse.isPlaceholderData && (
-        <p role="status">Updating area; the previous results remain visible.</p>
+        <p role="status">{t("Updating area; the previous results remain visible.")}</p>
       )}
       {result?.next_cursor && (
         <p
           role="status"
           className="rounded-lg border border-amber-400 bg-amber-500/10 p-3"
         >
-          Showing {result.rows.length} records in this area; more are available.
-          Narrow the area or use Next.
+          {t("Showing {p1} records in this area; more are available. Narrow the area or use Next.", { p1: result.rows.length })}
         </p>
       )}
       {result?.warnings.map((warning) => (
